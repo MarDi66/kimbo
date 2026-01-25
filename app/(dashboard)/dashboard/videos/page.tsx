@@ -42,14 +42,16 @@ export default async function VideosPage() {
 
   return (
     <div>
-      <div className="mb-8 flex items-center justify-between">
+      <div className="mb-4 space-y-3 sm:mb-8 sm:flex sm:items-center sm:justify-between sm:space-y-0">
         <div>
-          <h1 className="text-2xl font-bold text-foreground">Videos</h1>
+          <h1 className="text-xl font-bold text-foreground sm:text-2xl">
+            Videos
+          </h1>
           <p className="mt-1 text-sm text-muted-foreground">
             Manage your YouTube videos and their Hybrid Pages
           </p>
         </div>
-        <Button asChild>
+        <Button asChild className="w-full sm:w-auto">
           <Link href="/dashboard/videos/new">
             <svg
               className="mr-2 h-4 w-4"
@@ -71,10 +73,10 @@ export default async function VideosPage() {
 
       {!videos || videos.length === 0 ? (
         <Card className="border-dashed border-border/50">
-          <CardContent className="flex flex-col items-center justify-center py-16">
-            <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-muted">
+          <CardContent className="flex flex-col items-center justify-center py-12 sm:py-16">
+            <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-muted sm:h-14 sm:w-14">
               <svg
-                className="h-7 w-7 text-muted-foreground"
+                className="h-6 w-6 text-muted-foreground sm:h-7 sm:w-7"
                 fill="none"
                 viewBox="0 0 24 24"
                 stroke="currentColor"
@@ -87,13 +89,13 @@ export default async function VideosPage() {
                 />
               </svg>
             </div>
-            <h3 className="text-lg font-semibold text-foreground">
+            <h3 className="text-base font-semibold text-foreground sm:text-lg">
               No videos yet
             </h3>
             <p className="mt-1 text-sm text-muted-foreground">
               Get started by adding your first YouTube video
             </p>
-            <Button className="mt-6" asChild>
+            <Button className="mt-4 w-full sm:mt-6 sm:w-auto" asChild>
               <Link href="/dashboard/videos/new">
                 <svg
                   className="mr-2 h-4 w-4"
@@ -114,28 +116,28 @@ export default async function VideosPage() {
           </CardContent>
         </Card>
       ) : (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-3 sm:gap-4 md:grid-cols-2 lg:grid-cols-3">
           {videos.map((video) => (
             <Link
               key={video.id}
               href={`/dashboard/videos/${video.id}`}
               className="group block"
             >
-              <Card className="h-full border-border/50 transition-colors hover:border-primary/50 hover:bg-accent/50">
+              <Card className="h-full border-border/50 pt-0 transition-colors hover:border-primary/50 hover:bg-accent/50">
                 {video.thumbnail_url && (
                   <div className="relative aspect-video overflow-hidden rounded-t-lg bg-muted">
                     <Image
                       src={video.thumbnail_url}
                       alt={video.title}
                       className="h-full w-full object-cover transition-transform group-hover:scale-105"
-                      sizes="fill"
+                      fill
                     />
                     <div className="absolute inset-0 bg-linear-to-t from-black/60 to-transparent opacity-0 transition-opacity group-hover:opacity-100" />
                   </div>
                 )}
-                <CardHeader className="pb-2">
+                <CardHeader className="p-3 pb-2 sm:p-6 sm:pb-2">
                   <div className="flex items-start justify-between gap-2">
-                    <CardTitle className="line-clamp-1 text-base group-hover:text-primary transition-colors">
+                    <CardTitle className="line-clamp-2 text-sm font-semibold transition-colors group-hover:text-primary sm:text-base">
                       {video.title}
                     </CardTitle>
                     <Badge
@@ -155,13 +157,13 @@ export default async function VideosPage() {
                       {video.status}
                     </Badge>
                   </div>
-                  <CardDescription className="line-clamp-2">
+                  <CardDescription className="line-clamp-2 text-xs sm:text-sm">
                     {video.target_question}
                   </CardDescription>
                 </CardHeader>
-                <CardContent className="pt-0">
-                  <div className="flex items-center gap-4 text-xs text-muted-foreground">
-                    <span className="flex items-center gap-1">
+                <CardContent className="p-3 pt-0 sm:p-6 sm:pt-0">
+                  <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground sm:gap-4">
+                    <span className="flex items-center gap-1 whitespace-nowrap">
                       <svg
                         className="h-3.5 w-3.5"
                         fill="none"
@@ -178,10 +180,9 @@ export default async function VideosPage() {
                       {new Date(video.created_at).toLocaleDateString("en-US", {
                         month: "short",
                         day: "numeric",
-                        year: "numeric",
                       })}
                     </span>
-                    <span className="flex items-center gap-1">
+                    <span className="flex items-center gap-1 truncate">
                       <svg
                         className="h-3.5 w-3.5"
                         fill="none"
@@ -195,7 +196,7 @@ export default async function VideosPage() {
                           d="M13.19 8.688a4.5 4.5 0 011.242 7.244l-4.5 4.5a4.5 4.5 0 01-6.364-6.364l1.757-1.757m13.35-.622l1.757-1.757a4.5 4.5 0 00-6.364-6.364l-4.5 4.5a4.5 4.5 0 001.242 7.244"
                         />
                       </svg>
-                      {video.slug}
+                      <span className="truncate">{video.slug}</span>
                     </span>
                   </div>
                 </CardContent>
