@@ -4,6 +4,8 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { slugify } from "@/lib/utils";
+import { parseSrt, validateSrt } from "@/lib/srt-parser";
+import type { Video } from "@/types/database";
 
 export type ActionState = {
   error?: string;
@@ -14,6 +16,119 @@ export type ActionState = {
 // ============================================================================
 // Video Actions
 // ============================================================================
+
+export async function uploadTranscript(
+  videoId: string,
+  formData: FormData,
+): Promise<ActionState> {
+  const supabase = await createClient();
+
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    return { error: "Not authenticated" };
+  }
+
+  const file = formData.get("transcript_file") as File;
+
+  if (!file || file.size === 0) {
+    return { error: "Please select an SRT file" };
+  }
+
+  // Validate file type
+  const validExtensions = [".srt", ".txt"];
+  const fileName = file.name.toLowerCase();
+  const hasValidExtension = validExtensions.some((ext) =>
+    fileName.endsWith(ext),
+  );
+
+  if (!hasValidExtension) {
+    return { error: "Please upload an SRT file (.srt or .txt)" };
+  }
+
+  // Validate file size (max 5MB)
+  const maxSize = 5 * 1024 * 1024;
+  if (file.size > maxSize) {
+    return { error: "File must be less than 5MB" };
+  }
+
+  // Read file content
+  const content = await file.text();
+
+  // Validate SRT format
+  const validation = validateSrt(content);
+  if (!validation.valid) {
+    return { error: validation.error || "Invalid SRT file format" };
+  }
+
+  // Parse SRT to extract transcript text
+  const parsed = parseSrt(content);
+
+  // Verify video ownership
+  const { data: video } = await supabase
+    .from("videos")
+    .select("id, duration_seconds")
+    .eq("id", videoId)
+    .eq("user_id", user.id)
+    .single<Pick<Video, "id" | "duration_seconds">>();
+
+  if (!video) {
+    return { error: "Video not found" };
+  }
+
+  // Update video with transcript
+  const { error } = await supabase
+    .from("videos")
+    .update({
+      transcript: parsed.text,
+      duration_seconds: video.duration_seconds || Math.round(parsed.duration),
+      updated_at: new Date().toISOString(),
+    } as never)
+    .eq("id", videoId)
+    .eq("user_id", user.id);
+
+  if (error) {
+    return { error: error.message };
+  }
+
+  revalidatePath(`/dashboard/videos/${videoId}`);
+
+  return {
+    success: true,
+    message: `Transcript uploaded successfully (${validation.entryCount} entries)`,
+  };
+}
+
+export async function clearTranscript(videoId: string): Promise<ActionState> {
+  const supabase = await createClient();
+
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    return { error: "Not authenticated" };
+  }
+
+  const { error } = await supabase
+    .from("videos")
+    .update({
+      transcript: null,
+      updated_at: new Date().toISOString(),
+    } as never)
+    .eq("id", videoId)
+    .eq("user_id", user.id);
+
+  if (error) {
+    return { error: error.message };
+  }
+
+  revalidatePath(`/dashboard/videos/${videoId}`);
+
+  return { success: true, message: "Transcript cleared" };
+}
 
 export async function updateVideo(
   videoId: string,

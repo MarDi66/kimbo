@@ -13,7 +13,6 @@ interface VideoDetailsEditorProps {
   initialData: {
     title: string;
     description: string | null;
-    transcript: string | null;
     target_question: string;
   };
 }
@@ -25,7 +24,6 @@ export function VideoDetailsEditor({
   const [isPending, startTransition] = useTransition();
   const [title, setTitle] = useState(initialData.title);
   const [description, setDescription] = useState(initialData.description || "");
-  const [transcript, setTranscript] = useState(initialData.transcript || "");
   const [targetQuestion, setTargetQuestion] = useState(
     initialData.target_question,
   );
@@ -92,24 +90,6 @@ export function VideoDetailsEditor({
         />
         <p className="text-sm text-muted-foreground">
           A short summary of what viewers will learn from this video.
-        </p>
-      </div>
-
-      <div className="space-y-2">
-        <Label htmlFor="transcript">Video Transcript</Label>
-        <Textarea
-          id="transcript"
-          name="transcript"
-          placeholder="Paste the full transcript of your video here..."
-          value={transcript}
-          onChange={(e) => setTranscript(e.target.value)}
-          rows={10}
-          className="font-mono text-xs sm:text-sm"
-        />
-        <p className="text-sm text-muted-foreground">
-          The full transcript helps AI bots understand and cite your content
-          accurately. You can get this from YouTube&apos;s auto-generated
-          captions.
         </p>
       </div>
 

@@ -478,7 +478,8 @@ export default async function HybridPageView({ params }: { params: Params }) {
                   src={profile.avatar_url}
                   alt={authorName}
                   className="h-6 w-6 rounded-full sm:h-8 sm:w-8"
-                  fill
+                  width={24}
+                  height={24}
                 />
               ) : (
                 <div className="flex h-6 w-6 items-center justify-center rounded-full bg-primary/10 text-xs text-primary sm:h-8 sm:w-8">

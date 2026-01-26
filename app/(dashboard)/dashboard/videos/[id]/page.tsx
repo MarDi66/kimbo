@@ -11,6 +11,7 @@ import {
   ConstraintsEditor,
   VideoDetailsEditor,
   PublishToggle,
+  TranscriptUpload,
 } from "@/components/hybrid-page";
 import { Metadata } from "next";
 
@@ -228,46 +229,50 @@ export default async function VideoEditPage({ params }: VideoEditPageProps) {
       {/* Tabbed Editor */}
       <div className="rounded-lg border border-border bg-card sm:rounded-xl">
         <Tabs defaultValue="introduction" className="w-full">
-          <div className="border-b border-border overflow-x-auto">
-            <TabsList className="h-12 w-full justify-start gap-2 rounded-none bg-transparent p-0 px-2 sm:h-14 sm:gap-4 sm:px-4">
-              <TabsTrigger
-                value="introduction"
-                className="relative h-12 whitespace-nowrap rounded-none border-b-2 border-transparent bg-transparent px-3 text-sm font-medium text-muted-foreground data-[state=active]:border-primary data-[state=active]:text-foreground data-[state=active]:shadow-none sm:h-14 sm:px-4 sm:text-base"
-              >
-                Intro
-              </TabsTrigger>
-              <TabsTrigger
-                value="takeaways"
-                className="relative h-12 whitespace-nowrap rounded-none border-b-2 border-transparent bg-transparent px-3 text-sm font-medium text-muted-foreground data-[state=active]:border-primary data-[state=active]:text-foreground data-[state=active]:shadow-none sm:h-14 sm:px-4 sm:text-base"
-              >
-                Takeaways
-              </TabsTrigger>
-              <TabsTrigger
-                value="steps"
-                className="relative h-12 whitespace-nowrap rounded-none border-b-2 border-transparent bg-transparent px-3 text-sm font-medium text-muted-foreground data-[state=active]:border-primary data-[state=active]:text-foreground data-[state=active]:shadow-none sm:h-14 sm:px-4 sm:text-base"
-              >
-                Steps
-              </TabsTrigger>
-              <TabsTrigger
-                value="tools"
-                className="relative h-12 whitespace-nowrap rounded-none border-b-2 border-transparent bg-transparent px-3 text-sm font-medium text-muted-foreground data-[state=active]:border-primary data-[state=active]:text-foreground data-[state=active]:shadow-none sm:h-14 sm:px-4 sm:text-base"
-              >
-                Tools
-              </TabsTrigger>
-              <TabsTrigger
-                value="notes"
-                className="relative h-12 whitespace-nowrap rounded-none border-b-2 border-transparent bg-transparent px-3 text-sm font-medium text-muted-foreground data-[state=active]:border-primary data-[state=active]:text-foreground data-[state=active]:shadow-none sm:h-14 sm:px-4 sm:text-base"
-              >
-                Notes
-              </TabsTrigger>
-              <TabsTrigger
-                value="details"
-                className="relative h-12 whitespace-nowrap rounded-none border-b-2 border-transparent bg-transparent px-3 text-sm font-medium text-muted-foreground data-[state=active]:border-primary data-[state=active]:text-foreground data-[state=active]:shadow-none sm:h-14 sm:px-4 sm:text-base"
-              >
-                Details
-              </TabsTrigger>
-            </TabsList>
-          </div>
+          <TabsList className="w-full justify-start gap-2 rounded-none bg-transparent p-0 px-2 sm:gap-4 sm:px-4">
+            <TabsTrigger
+              value="introduction"
+              className="relative whitespace-nowrap rounded-none border-b-2 border-transparent bg-transparent px-3 text-sm font-medium text-muted-foreground data-[state=active]:border-primary data-[state=active]:text-foreground data-[state=active]:shadow-none sm:px-4 sm:text-base"
+            >
+              Intro
+            </TabsTrigger>
+            <TabsTrigger
+              value="takeaways"
+              className="relative whitespace-nowrap rounded-none border-b-2 border-transparent bg-transparent px-3 text-sm font-medium text-muted-foreground data-[state=active]:border-primary data-[state=active]:text-foreground data-[state=active]:shadow-none sm:px-4 sm:text-base"
+            >
+              Takeaways
+            </TabsTrigger>
+            <TabsTrigger
+              value="steps"
+              className="relative whitespace-nowrap rounded-none border-b-2 border-transparent bg-transparent px-3 text-sm font-medium text-muted-foreground data-[state=active]:border-primary data-[state=active]:text-foreground data-[state=active]:shadow-none sm:px-4 sm:text-base"
+            >
+              Steps
+            </TabsTrigger>
+            <TabsTrigger
+              value="tools"
+              className="relative whitespace-nowrap rounded-none border-b-2 border-transparent bg-transparent px-3 text-sm font-medium text-muted-foreground data-[state=active]:border-primary data-[state=active]:text-foreground data-[state=active]:shadow-none sm:px-4 sm:text-base"
+            >
+              Tools
+            </TabsTrigger>
+            <TabsTrigger
+              value="notes"
+              className="relative whitespace-nowrap rounded-none border-b-2 border-transparent bg-transparent px-3 text-sm font-medium text-muted-foreground data-[state=active]:border-primary data-[state=active]:text-foreground data-[state=active]:shadow-none sm:px-4 sm:text-base"
+            >
+              Notes
+            </TabsTrigger>
+            <TabsTrigger
+              value="transcript"
+              className="relative whitespace-nowrap rounded-none border-b-2 border-transparent bg-transparent px-3 text-sm font-medium text-muted-foreground data-[state=active]:border-primary data-[state=active]:text-foreground data-[state=active]:shadow-none sm:px-4 sm:text-base"
+            >
+              Transcript
+            </TabsTrigger>
+            <TabsTrigger
+              value="details"
+              className="relative whitespace-nowrap rounded-none border-b-2 border-transparent bg-transparent px-3 text-sm font-medium text-muted-foreground data-[state=active]:border-primary data-[state=active]:text-foreground data-[state=active]:shadow-none sm:px-4 sm:text-base"
+            >
+              Details
+            </TabsTrigger>
+          </TabsList>
 
           <div className="p-4 sm:p-6">
             <TabsContent value="introduction" className="mt-0">
@@ -303,13 +308,19 @@ export default async function VideoEditPage({ params }: VideoEditPageProps) {
               />
             </TabsContent>
 
+            <TabsContent value="transcript" className="mt-0">
+              <TranscriptUpload
+                videoId={video.id}
+                transcript={video.transcript}
+              />
+            </TabsContent>
+
             <TabsContent value="details" className="mt-0">
               <VideoDetailsEditor
                 videoId={video.id}
                 initialData={{
                   title: video.title,
                   description: video.description,
-                  transcript: video.transcript,
                   target_question: video.target_question,
                 }}
               />
