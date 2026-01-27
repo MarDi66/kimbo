@@ -80,9 +80,8 @@ export default async function DashboardLayout({
       ),
     },
     {
-      href: "/dashboard/analytics",
+      href: "/dashboard/analytics/dashboard",
       label: "Analytics",
-      badge: "Soon",
       icon: (
         <svg
           className="h-5 w-5"
@@ -157,11 +156,6 @@ export default async function DashboardLayout({
               >
                 {item.icon}
                 {item.label}
-                {item.badge && (
-                  <span className="ml-auto rounded-md bg-muted px-1.5 py-0.5 text-xs font-medium text-muted-foreground">
-                    {item.badge}
-                  </span>
-                )}
               </Link>
             ))}
           </nav>
