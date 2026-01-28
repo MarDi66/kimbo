@@ -1,4 +1,18 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import type { LucideIcon } from "lucide-react";
+import {
+  BarChart3,
+  Bird,
+  BookOpen,
+  Bot,
+  Brain,
+  Briefcase,
+  Globe,
+  MessageCircle,
+  Search,
+  Smile,
+  User,
+} from "lucide-react";
 
 interface CrawlerStat {
   bot_name: string;
@@ -11,27 +25,26 @@ interface CrawlerStatsProps {
   totalVisits: number;
 }
 
-const BOT_ICONS: Record<string, string> = {
-  ChatGPT: "🤖",
-  GPTBot: "🤖",
-  Claude: "🧠",
-  Anthropic: "🧠",
-  Perplexity: "🔍",
-  PerplexityBot: "🔍",
-  Googlebot: "🔎",
-  Bingbot: "🔎",
-  "Google-Extended": "🔎",
-  CCBot: "📚",
-  Cohere: "🤖",
-  FacebookBot: "👤",
-  Twitterbot: "🐦",
-  Slackbot: "💬",
-  Discordbot: "💬",
-  LinkedInBot: "💼",
-  WhatsApp: "💬",
-  TelegramBot: "💬",
-  DuckDuckBot: "🦆",
-  default: "🌐",
+const BOT_ICONS: Record<string, LucideIcon> = {
+  ChatGPT: Bot,
+  GPTBot: Bot,
+  Claude: Brain,
+  Anthropic: Brain,
+  Perplexity: Search,
+  PerplexityBot: Search,
+  Googlebot: Globe,
+  Bingbot: Globe,
+  "Google-Extended": Globe,
+  CCBot: BookOpen,
+  Cohere: Bot,
+  FacebookBot: User,
+  Twitterbot: Bird,
+  Slackbot: MessageCircle,
+  Discordbot: MessageCircle,
+  LinkedInBot: Briefcase,
+  WhatsApp: MessageCircle,
+  TelegramBot: MessageCircle,
+  DuckDuckBot: Search,
 };
 
 const AI_BOTS = [
@@ -91,38 +104,14 @@ export function CrawlerStats({ stats, totalVisits }: CrawlerStatsProps) {
       <Card className="border-border/50">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <svg
-              className="h-5 w-5 text-muted-foreground"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"
-              />
-            </svg>
+            <BarChart3 className="h-5 w-5 text-muted-foreground" />
             Crawler Activity
           </CardTitle>
         </CardHeader>
         <CardContent>
           <div className="flex flex-col items-center justify-center py-8 text-center">
             <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-muted">
-              <svg
-                className="h-6 w-6 text-muted-foreground"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
-                />
-              </svg>
+              <Smile className="h-6 w-6 text-muted-foreground" />
             </div>
             <p className="text-sm font-medium text-foreground">
               No crawler activity yet
@@ -141,19 +130,7 @@ export function CrawlerStats({ stats, totalVisits }: CrawlerStatsProps) {
       <CardHeader>
         <CardTitle className="flex items-center justify-between">
           <span className="flex items-center gap-2">
-            <svg
-              className="h-5 w-5 text-primary"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"
-              />
-            </svg>
+            <BarChart3 className="h-5 w-5 text-primary" />
             Crawler Activity
           </span>
           <span className="text-sm font-normal text-muted-foreground">
@@ -196,9 +173,10 @@ export function CrawlerStats({ stats, totalVisits }: CrawlerStatsProps) {
                 className="flex items-center justify-between rounded-lg border border-border bg-card/50 p-3"
               >
                 <div className="flex items-center gap-3">
-                  <span className="text-lg">
-                    {BOT_ICONS[stat.bot_name] || BOT_ICONS.default}
-                  </span>
+                  {(() => {
+                    const Icon = BOT_ICONS[stat.bot_name] ?? Globe;
+                    return <Icon className="h-5 w-5 text-muted-foreground" />;
+                  })()}
                   <div>
                     <div className="flex items-center gap-2">
                       <span className="text-sm font-medium text-foreground">

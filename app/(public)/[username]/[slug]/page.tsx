@@ -5,6 +5,15 @@ import { createClient } from "@/lib/supabase/server";
 import type { Metadata } from "next";
 import type { Profile, Video, HybridPage } from "@/types/database";
 import Image from "next/image";
+import {
+  AlertTriangle,
+  Check,
+  CircleHelp,
+  ExternalLink,
+  Layers3,
+  Play,
+  Youtube,
+} from "lucide-react";
 
 type Params = Promise<{ username: string; slug: string }>;
 
@@ -422,13 +431,7 @@ export default async function HybridPageView({ params }: { params: Params }) {
               href="/"
               className="flex items-center gap-1.5 text-lg font-bold text-foreground sm:gap-2 sm:text-xl"
             >
-              <svg
-                className="h-5 w-5 text-primary sm:h-6 sm:w-6"
-                viewBox="0 0 24 24"
-                fill="currentColor"
-              >
-                <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" />
-              </svg>
+              <Layers3 className="h-5 w-5 text-primary sm:h-6 sm:w-6" />
               Kimbo
             </Link>
             <nav className="flex items-center gap-2 sm:gap-4">
@@ -466,19 +469,7 @@ export default async function HybridPageView({ params }: { params: Params }) {
           {/* Target Question Badge */}
           <div className="mb-3 sm:mb-4">
             <span className="inline-flex items-center rounded-full bg-primary/10 px-3 py-1 text-xs font-medium text-primary sm:px-4 sm:py-1.5 sm:text-sm">
-              <svg
-                className="mr-1.5 h-3.5 w-3.5 sm:mr-2 sm:h-4 sm:w-4"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
-                />
-              </svg>
+              <CircleHelp className="mr-1.5 h-3.5 w-3.5 sm:mr-2 sm:h-4 sm:w-4" />
               {video.target_question}
             </span>
           </div>
@@ -568,7 +559,7 @@ export default async function HybridPageView({ params }: { params: Params }) {
                 {keyTakeaways.map((takeaway, index) => (
                   <li key={index} className="flex items-start gap-2 sm:gap-3">
                     <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-green-500/10 text-xs font-medium text-green-600 dark:text-green-400 sm:mt-0 sm:h-6 sm:w-6 sm:text-sm">
-                      ✓
+                      <Check className="h-3.5 w-3.5" />
                     </span>
                     <span className="text-sm text-muted-foreground leading-relaxed sm:text-base">
                       {takeaway}
@@ -629,19 +620,7 @@ export default async function HybridPageView({ params }: { params: Params }) {
                         className="flex items-center justify-between text-sm font-medium text-primary hover:underline sm:text-base"
                       >
                         <span className="truncate">{tool.name}</span>
-                        <svg
-                          className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4"
-                          fill="none"
-                          viewBox="0 0 24 24"
-                          stroke="currentColor"
-                        >
-                          <path
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            strokeWidth={2}
-                            d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"
-                          />
-                        </svg>
+                        <ExternalLink className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" />
                       </a>
                     ) : (
                       <span className="text-sm font-medium text-foreground sm:text-base">
@@ -667,19 +646,7 @@ export default async function HybridPageView({ params }: { params: Params }) {
                       key={index}
                       className="flex items-start gap-2 text-sm text-yellow-700 dark:text-yellow-300 sm:text-base"
                     >
-                      <svg
-                        className="mt-0.5 h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4"
-                        fill="none"
-                        viewBox="0 0 24 24"
-                        stroke="currentColor"
-                      >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          strokeWidth={2}
-                          d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"
-                        />
-                      </svg>
+                      <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" />
                       <span>{constraint}</span>
                     </li>
                   ))}
@@ -727,27 +694,9 @@ export default async function HybridPageView({ params }: { params: Params }) {
                 }`}
               >
                 {provider === "youtube" ? (
-                  <svg
-                    className="h-4 w-4 sm:h-5 sm:w-5"
-                    fill="currentColor"
-                    viewBox="0 0 24 24"
-                  >
-                    <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z" />
-                  </svg>
+                  <Youtube className="h-4 w-4 sm:h-5 sm:w-5" />
                 ) : (
-                  <svg
-                    className="h-4 w-4 sm:h-5 sm:w-5"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    stroke="currentColor"
-                    strokeWidth={2}
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      d="M5.25 5.25v13.5L19.5 12 5.25 5.25z"
-                    />
-                  </svg>
+                  <Play className="h-4 w-4 sm:h-5 sm:w-5" />
                 )}
                 {ctaLabel}
               </a>

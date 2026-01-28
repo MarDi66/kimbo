@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { LoginForm } from "@/components/auth/login-form";
 import { Metadata } from "next";
+import { Layers3 } from "lucide-react";
 
 export const metadata: Metadata = {
   title: "Log in",
@@ -28,13 +29,7 @@ export default function LoginPage({
             href="/"
             className="inline-flex items-center gap-2 text-2xl font-bold text-foreground"
           >
-            <svg
-              className="h-8 w-8 text-primary"
-              viewBox="0 0 24 24"
-              fill="currentColor"
-            >
-              <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" />
-            </svg>
+            <Layers3 className="h-8 w-8 text-primary" />
             Kimbo
           </Link>
         </div>

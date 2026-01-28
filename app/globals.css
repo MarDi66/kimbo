@@ -60,9 +60,9 @@
     --brand-muted: oklch(0.696 0.17 162.48 / 10%);
 
     /* Light theme - Clean white with subtle warmth */
-    --background: oklch(0.995 0.001 286);
+    --background: oklch(1 0 0);
     --foreground: oklch(0.145 0.015 286);
-    --card: oklch(1 0 0);
+    --card: oklch(0.9851 0 0);
     --card-foreground: oklch(0.145 0.015 286);
     --popover: oklch(1 0 0);
     --popover-foreground: oklch(0.145 0.015 286);
@@ -99,7 +99,7 @@
     --chart-5: oklch(0.7 0.18 30);
 
     /* Sidebar */
-    --sidebar: oklch(0.985 0 0);
+    --sidebar: oklch(0.9851 0 0);
     --sidebar-foreground: oklch(0.145 0.015 286);
     --sidebar-primary: oklch(0.696 0.17 162.48);
     --sidebar-primary-foreground: oklch(1 0 0);
@@ -116,11 +116,11 @@
     --brand-muted: oklch(0.75 0.18 162.48 / 15%);
 
     /* Dark theme - Supabase dark palette */
-    --background: oklch(0.13 0.015 286);
+    --background: oklch(0.145 0 0);
     --foreground: oklch(0.985 0.001 286);
-    --card: oklch(0.17 0.015 286);
+    --card: oklch(0.205 0 0);
     --card-foreground: oklch(0.985 0.001 286);
-    --popover: oklch(0.17 0.015 286);
+    --popover: oklch(0.269 0 0);
     --popover-foreground: oklch(0.985 0.001 286);
 
     /* Primary - Supabase Emerald (lighter for dark mode) */
@@ -155,7 +155,7 @@
     --chart-5: oklch(0.75 0.2 30);
 
     /* Sidebar */
-    --sidebar: oklch(0.15 0.015 286);
+    --sidebar: oklch(0.205 0 0);
     --sidebar-foreground: oklch(0.985 0.001 286);
     --sidebar-primary: oklch(0.75 0.18 162.48);
     --sidebar-primary-foreground: oklch(0.145 0.02 162);
