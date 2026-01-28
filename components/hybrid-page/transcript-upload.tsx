@@ -121,7 +121,7 @@ export function TranscriptUpload({
 
   return (
     <Card className="border-border/50">
-      <CardHeader className="p-4 sm:p-6">
+      <CardHeader>
         <div className="flex items-start justify-between">
           <div>
             <CardTitle className="text-lg sm:text-xl">Transcript</CardTitle>
@@ -136,7 +136,7 @@ export function TranscriptUpload({
           )}
         </div>
       </CardHeader>
-      <CardContent className="p-4 pt-0 sm:p-6 sm:pt-0">
+      <CardContent>
         {transcript ? (
           <div className="space-y-4">
             {/* Transcript Preview */}
