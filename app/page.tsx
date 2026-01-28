@@ -8,6 +8,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import Image from "next/image";
 
 export default function HomePage() {
   return (
@@ -25,13 +26,7 @@ export default function HomePage() {
             href="/"
             className="flex items-center gap-2 text-xl font-bold text-foreground"
           >
-            <svg
-              className="h-7 w-7 text-primary"
-              viewBox="0 0 24 24"
-              fill="currentColor"
-            >
-              <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" />
-            </svg>
+            <Image src="/kimbo_logo.webp" alt="Kimbo Logo" width={40} height={40} className="h-5 w-5" />
             Kimbo
           </Link>
           <nav className="flex items-center gap-3">

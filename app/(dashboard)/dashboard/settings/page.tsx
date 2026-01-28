@@ -6,13 +6,20 @@ import type { Profile } from "@/types/database";
 import { ProfileForm } from "@/components/settings/profile-form";
 import { AvatarUpload } from "@/components/settings/avatar-upload";
 import { DangerZone } from "@/components/settings/danger-zone";
+import { YoutubeConnectionCard } from "@/components/settings/youtube-connection-card";
 
 export const metadata: Metadata = {
   title: "Settings | Kimbo",
   description: "Manage your profile and account settings",
 };
 
-export default async function SettingsPage() {
+export default async function SettingsPage({
+  searchParams,
+}: {
+  searchParams?: Promise<{ youtube_error?: string }>;
+}) {
+  const searchParamsData = await searchParams;
+  const youtubeError = searchParamsData?.youtube_error;
   const supabase = await createClient();
   const {
     data: { user },
@@ -32,6 +39,16 @@ export default async function SettingsPage() {
   if (!profile) {
     redirect("/login");
   }
+
+  const { data: youtubeConnection } = await supabase
+    .from("youtube_accounts")
+    .select("channel_id, channel_title, scopes")
+    .eq("user_id", user.id)
+    .maybeSingle<{
+      channel_id: string | null;
+      channel_title: string | null;
+      scopes: string[] | null;
+    }>();
 
   return (
     <div className="space-y-4 sm:space-y-6 md:space-y-8">
@@ -91,8 +108,25 @@ export default async function SettingsPage() {
         </div>
       </div>
 
+      {youtubeError ? (
+        <div className="rounded-lg border border-destructive/40 bg-destructive/10 p-4 text-sm text-destructive">
+          {youtubeError === "missing_scopes"
+            ? "YouTube connection failed: required permissions were not granted. Please reconnect and allow all requested scopes."
+            : youtubeError === "invalid_state"
+              ? "YouTube connection failed: session expired. Please try again."
+              : youtubeError === "missing_oauth"
+                ? "YouTube connection failed: OAuth client is not configured."
+                : youtubeError === "callback_failed"
+                  ? "YouTube connection failed: insufficient permissions or an expired token. Please reconnect and approve all permissions."
+                  : "YouTube connection failed. Please try again."}
+        </div>
+      ) : null}
+
       {/* Profile Picture */}
       <AvatarUpload profile={profile} />
+
+      {/* YouTube Connection */}
+      <YoutubeConnectionCard connection={youtubeConnection || null} />
 
       {/* Profile Information */}
       <ProfileForm profile={profile} />

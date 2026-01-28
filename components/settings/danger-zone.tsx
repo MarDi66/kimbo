@@ -62,7 +62,7 @@ export function DangerZone({ username }: DangerZoneProps) {
 
   return (
     <Card className="border-destructive/50 bg-destructive/5">
-      <CardHeader className="p-4 sm:p-6">
+      <CardHeader>
         <CardTitle className="text-lg text-destructive sm:text-xl">
           Danger Zone
         </CardTitle>
@@ -70,7 +70,7 @@ export function DangerZone({ username }: DangerZoneProps) {
           Irreversible and destructive actions
         </CardDescription>
       </CardHeader>
-      <CardContent className="p-4 pt-0 sm:p-6 sm:pt-0">
+      <CardContent>
         <div className="space-y-4">
           {/* Delete Account */}
           <div className="flex flex-col gap-3 rounded-lg border border-destructive/30 p-4 sm:flex-row sm:items-center sm:justify-between">

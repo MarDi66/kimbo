@@ -375,27 +375,10 @@ export function TranscriptUpload({
               </p>
               <ul className="mt-1 list-disc space-y-0.5 pl-4">
                 <li>
-                  Download from YouTube Studio (Subtitles → Download → .srt)
+                  Download captions from your video host in SRT format
                 </li>
                 <li>
-                  Use tools like{" "}
-                  <a
-                    href="https://downsub.com"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-primary hover:underline"
-                  >
-                    DownSub
-                  </a>{" "}
-                  or{" "}
-                  <a
-                    href="https://savesubs.com"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-primary hover:underline"
-                  >
-                    SaveSubs
-                  </a>
+                  Export from transcription tools like Whisper or Descript
                 </li>
                 <li>Generate with transcription services like Whisper</li>
               </ul>

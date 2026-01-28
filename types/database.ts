@@ -42,8 +42,15 @@ export type Database = {
         Row: {
           id: string;
           user_id: string;
-          youtube_url: string;
-          youtube_id: string;
+          youtube_url: string | null;
+          youtube_id: string | null;
+          video_provider: "youtube" | "api_video";
+          api_video_id: string | null;
+          api_video_status: string | null;
+          api_video_player_url: string | null;
+          api_video_mp4_url: string | null;
+          api_video_hls_url: string | null;
+          api_video_language: string | null;
           title: string;
           slug: string;
           description: string | null;
@@ -52,6 +59,7 @@ export type Database = {
           published_at: string | null;
           duration_seconds: number | null;
           target_question: string;
+          captions_status: "unknown" | "available" | "unavailable";
           status: "draft" | "published" | "archived";
           created_at: string;
           updated_at: string;
@@ -59,8 +67,15 @@ export type Database = {
         Insert: {
           id?: string;
           user_id: string;
-          youtube_url: string;
-          youtube_id: string;
+          youtube_url?: string | null;
+          youtube_id?: string | null;
+          video_provider?: "youtube" | "api_video";
+          api_video_id?: string | null;
+          api_video_status?: string | null;
+          api_video_player_url?: string | null;
+          api_video_mp4_url?: string | null;
+          api_video_hls_url?: string | null;
+          api_video_language?: string | null;
           title: string;
           slug: string;
           description?: string | null;
@@ -69,6 +84,7 @@ export type Database = {
           published_at?: string | null;
           duration_seconds?: number | null;
           target_question: string;
+          captions_status?: "unknown" | "available" | "unavailable";
           status?: "draft" | "published" | "archived";
           created_at?: string;
           updated_at?: string;
@@ -76,8 +92,15 @@ export type Database = {
         Update: {
           id?: string;
           user_id?: string;
-          youtube_url?: string;
-          youtube_id?: string;
+          youtube_url?: string | null;
+          youtube_id?: string | null;
+          video_provider?: "youtube" | "api_video";
+          api_video_id?: string | null;
+          api_video_status?: string | null;
+          api_video_player_url?: string | null;
+          api_video_mp4_url?: string | null;
+          api_video_hls_url?: string | null;
+          api_video_language?: string | null;
           title?: string;
           slug?: string;
           description?: string | null;
@@ -86,7 +109,49 @@ export type Database = {
           published_at?: string | null;
           duration_seconds?: number | null;
           target_question?: string;
+          captions_status?: "unknown" | "available" | "unavailable";
           status?: "draft" | "published" | "archived";
+          created_at?: string;
+          updated_at?: string;
+        };
+      };
+      youtube_accounts: {
+        Row: {
+          id: string;
+          user_id: string;
+          google_subject: string;
+          channel_id: string | null;
+          channel_title: string | null;
+          refresh_token: string;
+          access_token: string | null;
+          access_token_expires_at: string | null;
+          scopes: string[];
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          user_id: string;
+          google_subject: string;
+          channel_id?: string | null;
+          channel_title?: string | null;
+          refresh_token: string;
+          access_token?: string | null;
+          access_token_expires_at?: string | null;
+          scopes?: string[];
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          user_id?: string;
+          google_subject?: string;
+          channel_id?: string | null;
+          channel_title?: string | null;
+          refresh_token?: string;
+          access_token?: string | null;
+          access_token_expires_at?: string | null;
+          scopes?: string[];
           created_at?: string;
           updated_at?: string;
         };

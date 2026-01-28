@@ -60,6 +60,14 @@ export default async function VideoEditPage({ params }: VideoEditPageProps) {
     ? `/${profile.username}/${video.slug}`
     : null;
 
+  const provider = video.video_provider || "youtube";
+  const embedUrl =
+    provider === "api_video"
+      ? video.api_video_player_url || video.api_video_mp4_url || null
+      : video.youtube_id
+        ? `https://www.youtube.com/embed/${video.youtube_id}`
+        : null;
+
   // Extract typed data from hybrid page
   const keyTakeaways = (hybridPage?.key_takeaways as string[]) || [];
   const steps =
@@ -113,13 +121,28 @@ export default async function VideoEditPage({ params }: VideoEditPageProps) {
       <div className="grid gap-4 lg:grid-cols-3 lg:gap-6">
         <div className="lg:col-span-2">
           <div className="aspect-video overflow-hidden rounded-lg bg-muted sm:rounded-xl">
-            <iframe
-              src={`https://www.youtube.com/embed/${video.youtube_id}`}
-              title={video.title}
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-              allowFullScreen
-              className="h-full w-full"
-            />
+            {embedUrl ? (
+              provider === "api_video" && embedUrl.includes(".mp4") ? (
+                <video
+                  src={embedUrl}
+                  controls
+                  className="h-full w-full"
+                  poster={video.thumbnail_url || undefined}
+                />
+              ) : (
+                <iframe
+                  src={embedUrl}
+                  title={video.title}
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                  allowFullScreen
+                  className="h-full w-full"
+                />
+              )
+            ) : (
+              <div className="flex h-full w-full items-center justify-center text-sm text-muted-foreground">
+                Video preview unavailable
+              </div>
+            )}
           </div>
         </div>
         <div className="space-y-3 lg:space-y-4">
@@ -127,11 +150,33 @@ export default async function VideoEditPage({ params }: VideoEditPageProps) {
             <h3 className="font-medium text-foreground">Video Info</h3>
             <dl className="mt-3 space-y-2 text-sm">
               <div>
-                <dt className="text-muted-foreground">YouTube ID</dt>
-                <dd className="font-mono text-foreground">
-                  {video.youtube_id}
-                </dd>
+                <dt className="text-muted-foreground">Provider</dt>
+                <dd className="font-mono text-foreground">{provider}</dd>
               </div>
+              {provider === "youtube" && video.youtube_id && (
+                <div>
+                  <dt className="text-muted-foreground">YouTube ID</dt>
+                  <dd className="font-mono text-foreground">
+                    {video.youtube_id}
+                  </dd>
+                </div>
+              )}
+              {provider === "api_video" && video.api_video_id && (
+                <div>
+                  <dt className="text-muted-foreground">api.video ID</dt>
+                  <dd className="font-mono text-foreground">
+                    {video.api_video_id}
+                  </dd>
+                </div>
+              )}
+              {provider === "api_video" && video.api_video_status && (
+                <div>
+                  <dt className="text-muted-foreground">Status</dt>
+                  <dd className="font-mono text-foreground">
+                    {video.api_video_status}
+                  </dd>
+                </div>
+              )}
               <div>
                 <dt className="text-muted-foreground">Slug</dt>
                 <dd className="font-mono text-foreground">{video.slug}</dd>

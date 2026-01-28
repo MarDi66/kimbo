@@ -3,8 +3,18 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { slugify } from "@/lib/utils";
 import { parseSrt, validateSrt } from "@/lib/srt-parser";
+import {
+  fetchYoutubeTranscript,
+  fetchYoutubeVideoDetails,
+  getYoutubeAccessToken,
+} from "@/lib/youtube";
+import {
+  generateHybridDraft,
+  type HybridDraft,
+} from "@/lib/ai/generate-hybrid-draft";
 import type { Video } from "@/types/database";
 
 export type ActionState = {
@@ -16,6 +26,223 @@ export type ActionState = {
 // ============================================================================
 // Video Actions
 // ============================================================================
+
+type CreateVideoResult = ActionState & {
+  videoId?: string;
+  existingVideoId?: string;
+};
+
+async function ensureUniqueSlug(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  userId: string,
+  title: string,
+) {
+  const base = slugify(title) || "video";
+  let candidate = base;
+
+  for (let attempt = 0; attempt < 25; attempt += 1) {
+    const { data } = await supabase
+      .from("videos")
+      .select("id")
+      .eq("user_id", userId)
+      .eq("slug", candidate)
+      .maybeSingle<{ id: string }>();
+
+    if (!data) {
+      return candidate;
+    }
+
+    candidate = `${base}-${attempt + 1}`;
+  }
+
+  throw new Error("Unable to generate unique slug");
+}
+
+function fallbackTargetQuestion(title: string) {
+  if (!title.trim()) {
+    return "What does this video teach?";
+  }
+  return `What does this video teach about ${title.trim()}?`;
+}
+
+function buildHybridInsertPayload(draft: HybridDraft | null) {
+  if (!draft) {
+    return {
+      introduction: null,
+      key_takeaways: null,
+      steps: null,
+      tools_mentioned: null,
+      constraints: null,
+      meta_title: null,
+      meta_description: null,
+    };
+  }
+
+  return {
+    introduction: draft.introduction,
+    key_takeaways: draft.key_takeaways,
+    steps: draft.steps,
+    tools_mentioned: draft.tools_mentioned,
+    constraints: draft.constraints,
+    meta_title: draft.meta_title,
+    meta_description: draft.meta_description,
+  };
+}
+
+export async function createVideoFromYoutube(
+  youtubeId: string,
+): Promise<CreateVideoResult> {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    return { error: "Not authenticated" };
+  }
+
+  if (!youtubeId) {
+    return { error: "Missing YouTube video ID" };
+  }
+
+  const { data: existing } = await supabase
+    .from("videos")
+    .select("id")
+    .eq("user_id", user.id)
+    .eq("youtube_id", youtubeId)
+    .maybeSingle<{ id: string }>();
+
+  if (existing?.id) {
+    return {
+      error: "This YouTube video is already imported",
+      existingVideoId: existing.id,
+    };
+  }
+
+  let accessToken = "";
+  try {
+    accessToken = await getYoutubeAccessToken(user.id);
+  } catch (error) {
+    console.error("Missing YouTube connection:", error);
+    return { error: "YouTube account not connected" };
+  }
+
+  let details: Awaited<ReturnType<typeof fetchYoutubeVideoDetails>>;
+  try {
+    details = await fetchYoutubeVideoDetails(accessToken, youtubeId);
+  } catch (error) {
+    console.error("Failed to fetch YouTube details:", error);
+    return { error: "Unable to read YouTube video details" };
+  }
+
+  const admin = createAdminClient();
+  const { data: account } = await admin
+    .from("youtube_accounts")
+    .select("channel_id")
+    .eq("user_id", user.id)
+    .maybeSingle<{ channel_id: string | null }>();
+
+  if (
+    account?.channel_id &&
+    details.channel_id &&
+    account.channel_id !== details.channel_id
+  ) {
+    return { error: "This video is not from your channel" };
+  }
+
+  const captionsStatus = details.has_captions ? "available" : "unavailable";
+  let transcript: string | null = null;
+
+  if (details.has_captions) {
+    try {
+      transcript = await fetchYoutubeTranscript(accessToken, youtubeId);
+    } catch (error) {
+      console.error("Failed to fetch YouTube captions:", error);
+    }
+  }
+
+  let draft: HybridDraft | null = null;
+  try {
+    draft = await generateHybridDraft({
+      title: details.title,
+      description: details.description || null,
+      transcript,
+    });
+  } catch (error) {
+    console.error("Hybrid draft generation failed:", error);
+  }
+
+  const slug = await ensureUniqueSlug(supabase, user.id, details.title);
+  const targetQuestion = draft?.target_question || fallbackTargetQuestion(details.title);
+
+  const insertPayload = {
+    user_id: user.id,
+    youtube_url: `https://www.youtube.com/watch?v=${youtubeId}`,
+    youtube_id: youtubeId,
+    video_provider: "youtube",
+    title: details.title,
+    slug,
+    description: details.description || null,
+    transcript,
+    thumbnail_url: details.thumbnail_url,
+    published_at: details.published_at,
+    duration_seconds: details.duration_seconds,
+    target_question: targetQuestion,
+    captions_status: captionsStatus,
+    status: "draft",
+  };
+
+  let { data: video, error: insertError } = await supabase
+    .from("videos")
+    .insert(insertPayload as never)
+    .select("id")
+    .single<{ id: string }>();
+
+  if (
+    insertError &&
+    insertError.code === "PGRST204" &&
+    insertError.message?.includes("video_provider")
+  ) {
+    const fallbackPayload = {
+      ...insertPayload,
+      video_provider: undefined,
+    };
+
+    const retry = await supabase
+      .from("videos")
+      .insert(fallbackPayload as never)
+      .select("id")
+      .single<{ id: string }>();
+
+    video = retry.data;
+    insertError = retry.error;
+  }
+
+  if (insertError || !video) {
+    console.error("Failed to create YouTube video record:", insertError);
+    return { error: "Failed to create video" };
+  }
+
+  const hybridPayload = buildHybridInsertPayload(draft);
+  const { error: hybridError } = await supabase.from("hybrid_pages").insert({
+    video_id: video.id,
+    ...hybridPayload,
+  } as never);
+
+  if (hybridError) {
+    console.error("Failed to create hybrid page:", hybridError);
+  }
+
+  revalidatePath(`/dashboard/videos/${video.id}`);
+  revalidatePath("/dashboard/videos");
+  revalidatePath("/dashboard");
+
+  return {
+    success: true,
+    message: "Video created successfully",
+    videoId: video.id,
+  };
+}
 
 export async function uploadTranscript(
   videoId: string,

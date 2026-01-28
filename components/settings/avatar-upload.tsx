@@ -140,13 +140,13 @@ export function AvatarUpload({ profile }: AvatarUploadProps) {
 
   return (
     <Card className="border-border/50">
-      <CardHeader className="p-4 sm:p-6">
+      <CardHeader>
         <CardTitle className="text-lg sm:text-xl">Profile Picture</CardTitle>
         <CardDescription className="text-sm">
           Upload a photo to personalize your profile
         </CardDescription>
       </CardHeader>
-      <CardContent className="p-4 pt-0 sm:p-6 sm:pt-0">
+      <CardContent>
         <div className="flex flex-col items-center gap-4 sm:flex-row sm:gap-6">
           {/* Avatar Preview */}
           <div className="relative">

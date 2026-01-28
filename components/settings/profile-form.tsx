@@ -166,7 +166,7 @@ export function ProfileForm({ profile }: ProfileFormProps) {
 
   return (
     <Card className="border-border/50">
-      <CardHeader className="p-4 sm:p-6">
+      <CardHeader>
         <CardTitle className="text-lg sm:text-xl">
           Profile Information
         </CardTitle>
@@ -174,7 +174,7 @@ export function ProfileForm({ profile }: ProfileFormProps) {
           Update your public profile information
         </CardDescription>
       </CardHeader>
-      <CardContent className="p-4 pt-0 sm:p-6 sm:pt-0">
+      <CardContent>
         <form action={formAction} className="space-y-4 sm:space-y-6">
           {/* Username */}
           <div className="space-y-2">

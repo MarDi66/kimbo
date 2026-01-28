@@ -19,8 +19,15 @@ CREATE TABLE public.profiles (
 CREATE TABLE public.videos (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   user_id UUID REFERENCES public.profiles(id) ON DELETE CASCADE NOT NULL,
-  youtube_url TEXT NOT NULL,
-  youtube_id TEXT NOT NULL,
+  youtube_url TEXT,
+  youtube_id TEXT,
+  video_provider TEXT DEFAULT 'youtube' CHECK (video_provider IN ('youtube', 'api_video')),
+  api_video_id TEXT,
+  api_video_status TEXT,
+  api_video_player_url TEXT,
+  api_video_mp4_url TEXT,
+  api_video_hls_url TEXT,
+  api_video_language TEXT,
   title TEXT NOT NULL,
   slug TEXT NOT NULL,
   description TEXT,
@@ -128,6 +135,7 @@ CREATE INDEX idx_videos_user_id ON public.videos(user_id);
 CREATE INDEX idx_videos_slug ON public.videos(slug);
 CREATE INDEX idx_videos_status ON public.videos(status);
 CREATE INDEX idx_videos_youtube_id ON public.videos(youtube_id);
+CREATE INDEX idx_videos_api_video_id ON public.videos(api_video_id);
 CREATE INDEX idx_hybrid_pages_video_id ON public.hybrid_pages(video_id);
 CREATE INDEX idx_crawler_logs_video_id ON public.crawler_logs(video_id);
 CREATE INDEX idx_crawler_logs_timestamp ON public.crawler_logs(timestamp);

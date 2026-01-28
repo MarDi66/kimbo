@@ -1,6 +1,11 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  experimental: {
+    serverActions: {
+      bodySizeLimit: "500mb",
+    },
+  },
   images: {
     remotePatterns: [
       {
@@ -10,7 +15,17 @@ const nextConfig: NextConfig = {
       },
       {
         protocol: "https",
+        hostname: "i.ytimg.com",
+        pathname: "/**",
+      },
+      {
+        protocol: "https",
         hostname: "gqwcpylobarnnlyarfad.supabase.co",
+        pathname: "/**",
+      },
+      {
+        protocol: "https",
+        hostname: "cdn.api.video",
         pathname: "/**",
       },
     ],

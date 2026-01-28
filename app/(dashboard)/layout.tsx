@@ -14,6 +14,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import Image from "next/image";
 
 export default async function DashboardLayout({
   children,
@@ -131,13 +132,7 @@ export default async function DashboardLayout({
         <div className="flex h-full flex-col">
           {/* Logo */}
           <div className="flex h-16 items-center gap-2 border-b border-border px-6">
-            <svg
-              className="h-7 w-7 text-primary"
-              viewBox="0 0 24 24"
-              fill="currentColor"
-            >
-              <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" />
-            </svg>
+            <Image src="/kimbo_logo.webp" alt="Kimbo Logo" width={40} height={40} className="h-5 w-5" />
             <Link
               href="/dashboard"
               className="text-xl font-bold text-foreground"

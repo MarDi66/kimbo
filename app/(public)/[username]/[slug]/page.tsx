@@ -209,6 +209,24 @@ export default async function HybridPageView({ params }: { params: Params }) {
     (hybridPage?.tools_mentioned as { name: string; url?: string }[]) || [];
   const constraints = (hybridPage?.constraints as string[]) || [];
 
+  const provider = video.video_provider || "youtube";
+  const embedUrl =
+    provider === "api_video"
+      ? video.api_video_player_url || undefined
+      : video.youtube_id
+        ? `https://www.youtube.com/embed/${video.youtube_id}`
+        : undefined;
+  const contentUrl =
+    provider === "api_video"
+      ? video.api_video_mp4_url || video.api_video_player_url || undefined
+      : video.youtube_url || undefined;
+  const ctaUrl =
+    provider === "api_video"
+      ? video.api_video_player_url || video.api_video_mp4_url || undefined
+      : video.youtube_url || undefined;
+  const ctaLabel =
+    provider === "api_video" ? "Watch full video" : "Watch on YouTube";
+
   const canonicalUrl = `${process.env.NEXT_PUBLIC_APP_URL}/${username}/${slug}`;
   const authorName = profile.display_name || profile.username;
 
@@ -233,7 +251,7 @@ export default async function HybridPageView({ params }: { params: Params }) {
           url: process.env.NEXT_PUBLIC_APP_URL,
           name: "Kimbo",
           description:
-            "Make your YouTube videos discoverable by AI search engines",
+            "Make your videos discoverable by AI search engines",
         },
         primaryImageOfPage: video.thumbnail_url
           ? {
@@ -252,8 +270,8 @@ export default async function HybridPageView({ params }: { params: Params }) {
         description: video.description || video.target_question,
         thumbnailUrl: video.thumbnail_url,
         uploadDate: video.published_at || video.created_at,
-        contentUrl: video.youtube_url,
-        embedUrl: `https://www.youtube.com/embed/${video.youtube_id}`,
+        contentUrl,
+        embedUrl,
         duration: video.duration_seconds
           ? `PT${Math.floor(video.duration_seconds / 60)}M${video.duration_seconds % 60}S`
           : undefined,
@@ -502,13 +520,28 @@ export default async function HybridPageView({ params }: { params: Params }) {
 
           {/* Video Embed */}
           <div className="mt-4 aspect-video overflow-hidden rounded-lg bg-muted shadow-lg sm:mt-8 sm:rounded-xl">
-            <iframe
-              src={`https://www.youtube.com/embed/${video.youtube_id}`}
-              title={video.title}
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-              allowFullScreen
-              className="h-full w-full"
-            />
+            {embedUrl ? (
+              provider === "api_video" && embedUrl.includes(".mp4") ? (
+                <video
+                  src={embedUrl}
+                  controls
+                  className="h-full w-full"
+                  poster={video.thumbnail_url || undefined}
+                />
+              ) : (
+                <iframe
+                  src={embedUrl}
+                  title={video.title}
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                  allowFullScreen
+                  className="h-full w-full"
+                />
+              )
+            ) : (
+              <div className="flex h-full w-full items-center justify-center text-sm text-muted-foreground">
+                Video unavailable
+              </div>
+            )}
           </div>
 
           {/* Introduction */}
@@ -680,24 +713,45 @@ export default async function HybridPageView({ params }: { params: Params }) {
               Found this helpful?
             </h2>
             <p className="mt-2 text-sm text-muted-foreground sm:text-base">
-              Watch the full video on YouTube for more details and visual
-              demonstrations.
+              Watch the full video for more details and visual demonstrations.
             </p>
-            <a
-              href={video.youtube_url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="mt-4 inline-flex items-center gap-2 rounded-full bg-red-600 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-red-500 sm:px-6 sm:py-3"
-            >
-              <svg
-                className="h-4 w-4 sm:h-5 sm:w-5"
-                fill="currentColor"
-                viewBox="0 0 24 24"
+            {ctaUrl && (
+              <a
+                href={ctaUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={`mt-4 inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold text-white transition-colors sm:px-6 sm:py-3 ${
+                  provider === "youtube"
+                    ? "bg-red-600 hover:bg-red-500"
+                    : "bg-primary hover:bg-primary/90"
+                }`}
               >
-                <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z" />
-              </svg>
-              Watch on YouTube
-            </a>
+                {provider === "youtube" ? (
+                  <svg
+                    className="h-4 w-4 sm:h-5 sm:w-5"
+                    fill="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z" />
+                  </svg>
+                ) : (
+                  <svg
+                    className="h-4 w-4 sm:h-5 sm:w-5"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                    strokeWidth={2}
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      d="M5.25 5.25v13.5L19.5 12 5.25 5.25z"
+                    />
+                  </svg>
+                )}
+                {ctaLabel}
+              </a>
+            )}
           </section>
 
           {/* Table of Contents (for long pages) */}

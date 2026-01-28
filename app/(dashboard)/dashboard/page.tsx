@@ -137,7 +137,7 @@ export default async function DashboardPage() {
   const quickActions = [
     {
       href: "/dashboard/videos/new",
-      title: "Add New Video",
+      title: "Import YouTube Video",
       description: "Create a hybrid page",
       icon: (
         <svg
@@ -314,8 +314,8 @@ export default async function DashboardPage() {
               {[
                 {
                   step: 1,
-                  title: "Add your YouTube video",
-                  description: "Paste the URL and we'll extract the metadata.",
+                  title: "Connect YouTube",
+                  description: "Link your channel and import a video.",
                 },
                 {
                   step: 2,

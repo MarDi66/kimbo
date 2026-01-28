@@ -48,7 +48,7 @@ export default async function VideosPage() {
             Videos
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Manage your YouTube videos and their Hybrid Pages
+            Manage your videos and their Hybrid Pages
           </p>
         </div>
         <Button asChild className="w-full sm:w-auto">
@@ -66,7 +66,7 @@ export default async function VideosPage() {
                 d="M12 4.5v15m7.5-7.5h-15"
               />
             </svg>
-            Add Video
+            Import Video
           </Link>
         </Button>
       </div>
@@ -93,7 +93,7 @@ export default async function VideosPage() {
               No videos yet
             </h3>
             <p className="mt-1 text-sm text-muted-foreground">
-              Get started by adding your first YouTube video
+              Get started by importing your first YouTube video
             </p>
             <Button className="mt-4 w-full sm:mt-6 sm:w-auto" asChild>
               <Link href="/dashboard/videos/new">
@@ -110,7 +110,7 @@ export default async function VideosPage() {
                     d="M12 4.5v15m7.5-7.5h-15"
                   />
                 </svg>
-                Add Your First Video
+                Import Your First Video
               </Link>
             </Button>
           </CardContent>
