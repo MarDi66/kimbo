@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { slugify } from "@/lib/utils";
 import { parseSrt, validateSrt } from "@/lib/srt-parser";
+import { parseChaptersFromDescription } from "@/lib/chapters";
 import {
   fetchYoutubeTranscript,
   fetchYoutubeVideoDetails,
@@ -69,10 +70,17 @@ function buildHybridInsertPayload(draft: HybridDraft | null) {
   if (!draft) {
     return {
       introduction: null,
+      summary: null,
+      who_its_for: null,
       key_takeaways: null,
+      key_outcomes: null,
       steps: null,
       tools_mentioned: null,
       constraints: null,
+      time_required_minutes: null,
+      troubleshooting: null,
+      final_checklist: null,
+      faq: null,
       meta_title: null,
       meta_description: null,
     };
@@ -80,10 +88,17 @@ function buildHybridInsertPayload(draft: HybridDraft | null) {
 
   return {
     introduction: draft.introduction,
+    summary: draft.summary,
+    who_its_for: draft.who_its_for,
     key_takeaways: draft.key_takeaways,
+    key_outcomes: draft.key_outcomes,
     steps: draft.steps,
     tools_mentioned: draft.tools_mentioned,
     constraints: draft.constraints,
+    time_required_minutes: draft.time_required_minutes,
+    troubleshooting: draft.troubleshooting,
+    final_checklist: draft.final_checklist,
+    faq: draft.faq,
     meta_title: draft.meta_title,
     meta_description: draft.meta_description,
   };
@@ -91,6 +106,7 @@ function buildHybridInsertPayload(draft: HybridDraft | null) {
 
 export async function createVideoFromYoutube(
   youtubeId: string,
+  userDescription?: string | null,
 ): Promise<CreateVideoResult> {
   const supabase = await createClient();
   const {
@@ -161,12 +177,14 @@ export async function createVideoFromYoutube(
     }
   }
 
+  const normalizedUserDescription = userDescription?.trim() || null;
   let draft: HybridDraft | null = null;
   try {
     draft = await generateHybridDraft({
       title: details.title,
       description: details.description || null,
       transcript,
+      userDescription: normalizedUserDescription,
     });
   } catch (error) {
     console.error("Hybrid draft generation failed:", error);
@@ -174,6 +192,7 @@ export async function createVideoFromYoutube(
 
   const slug = await ensureUniqueSlug(supabase, user.id, details.title);
   const targetQuestion = draft?.target_question || fallbackTargetQuestion(details.title);
+  const chapters = parseChaptersFromDescription(details.description || null);
 
   const insertPayload = {
     user_id: user.id,
@@ -184,6 +203,7 @@ export async function createVideoFromYoutube(
     slug,
     description: details.description || null,
     transcript,
+    chapters: chapters.length > 0 ? chapters : null,
     thumbnail_url: details.thumbnail_url,
     published_at: details.published_at,
     duration_seconds: details.duration_seconds,
@@ -401,6 +421,68 @@ export async function updateVideo(
   revalidatePath("/dashboard/videos");
 
   return { success: true, message: "Video updated successfully" };
+}
+
+export async function updateVideoChapters(
+  videoId: string,
+  chapters: { start_seconds: number; title: string }[],
+): Promise<ActionState> {
+  const supabase = await createClient();
+
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    return { error: "Not authenticated" };
+  }
+
+  const { data: video } = await supabase
+    .from("videos")
+    .select("id")
+    .eq("id", videoId)
+    .eq("user_id", user.id)
+    .single<Pick<Video, "id">>();
+
+  if (!video) {
+    return { error: "Video not found" };
+  }
+
+  const cleaned = chapters
+    .map((chapter) => ({
+      start_seconds: Math.max(0, Math.floor(chapter.start_seconds)),
+      title: chapter.title.trim(),
+    }))
+    .filter((chapter) => chapter.title !== "");
+
+  const deduped = new Map<number, { start_seconds: number; title: string }>();
+  for (const chapter of cleaned) {
+    if (!deduped.has(chapter.start_seconds)) {
+      deduped.set(chapter.start_seconds, chapter);
+    }
+  }
+
+  const normalized = Array.from(deduped.values()).sort(
+    (a, b) => a.start_seconds - b.start_seconds,
+  );
+
+  const { error } = await supabase
+    .from("videos")
+    .update({
+      chapters: normalized.length > 0 ? normalized : null,
+      updated_at: new Date().toISOString(),
+    } as never)
+    .eq("id", videoId)
+    .eq("user_id", user.id);
+
+  if (error) {
+    return { error: error.message };
+  }
+
+  revalidatePath(`/dashboard/videos/${videoId}`);
+  revalidatePath(`/dashboard/videos`);
+
+  return { success: true, message: "Chapters saved" };
 }
 
 export async function publishVideo(videoId: string): Promise<ActionState> {
@@ -815,12 +897,19 @@ export async function updateHybridPage(
   videoId: string,
   data: {
     introduction?: string;
+    summary?: string;
+    who_its_for?: string;
     meta_title?: string;
     meta_description?: string;
     key_takeaways?: string[];
+    key_outcomes?: string[];
     steps?: { title: string; description: string }[];
     tools_mentioned?: { name: string; url?: string }[];
     constraints?: string[];
+    time_required_minutes?: number | null;
+    troubleshooting?: { problem: string; fix: string }[];
+    final_checklist?: string[];
+    faq?: { question: string; answer: string }[];
   },
 ): Promise<ActionState> {
   const supabase = await createClient();
@@ -853,6 +942,12 @@ export async function updateHybridPage(
   if (data.introduction !== undefined) {
     updateData.introduction = data.introduction || null;
   }
+  if (data.summary !== undefined) {
+    updateData.summary = data.summary || null;
+  }
+  if (data.who_its_for !== undefined) {
+    updateData.who_its_for = data.who_its_for || null;
+  }
   if (data.meta_title !== undefined) {
     updateData.meta_title = data.meta_title || null;
   }
@@ -863,6 +958,9 @@ export async function updateHybridPage(
     updateData.key_takeaways = data.key_takeaways.filter(
       (t) => t.trim() !== "",
     );
+  }
+  if (data.key_outcomes !== undefined) {
+    updateData.key_outcomes = data.key_outcomes.filter((t) => t.trim() !== "");
   }
   if (data.steps !== undefined) {
     updateData.steps = data.steps.filter(
@@ -876,6 +974,24 @@ export async function updateHybridPage(
   }
   if (data.constraints !== undefined) {
     updateData.constraints = data.constraints.filter((c) => c.trim() !== "");
+  }
+  if (data.time_required_minutes !== undefined) {
+    updateData.time_required_minutes = data.time_required_minutes;
+  }
+  if (data.troubleshooting !== undefined) {
+    updateData.troubleshooting = data.troubleshooting.filter(
+      (t) => t.problem.trim() !== "" || t.fix.trim() !== "",
+    );
+  }
+  if (data.final_checklist !== undefined) {
+    updateData.final_checklist = data.final_checklist.filter(
+      (item) => item.trim() !== "",
+    );
+  }
+  if (data.faq !== undefined) {
+    updateData.faq = data.faq.filter(
+      (item) => item.question.trim() !== "" || item.answer.trim() !== "",
+    );
   }
 
   const { error } = await supabase

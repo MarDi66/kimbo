@@ -36,7 +36,7 @@ export async function GET(request: Request) {
         .select("id, youtube_id")
         .eq("user_id", user.id)
         .in("youtube_id", ids)
-        .returns<{ id: string; youtube_id: string | null }[]>();
+        .overrideTypes<{ id: string; youtube_id: string | null }[]>();
 
       importedMap = new Map(
         (imported || [])

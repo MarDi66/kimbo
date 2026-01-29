@@ -4,11 +4,16 @@ import { createClient } from "@/lib/supabase/server";
 import type { Profile, Video, HybridPage } from "@/types/database";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
+  AtAGlanceEditor,
+  ChecklistEditor,
+  ChaptersEditor,
+  FaqEditor,
   IntroductionEditor,
   TakeawaysEditor,
   StepsEditor,
   ToolsEditor,
   ConstraintsEditor,
+  TroubleshootingEditor,
   VideoDetailsEditor,
   PublishToggle,
   TranscriptUpload,
@@ -71,11 +76,18 @@ export default async function VideoEditPage({ params }: VideoEditPageProps) {
 
   // Extract typed data from hybrid page
   const keyTakeaways = (hybridPage?.key_takeaways as string[]) || [];
+  const keyOutcomes = (hybridPage?.key_outcomes as string[]) || [];
   const steps =
     (hybridPage?.steps as { title: string; description: string }[]) || [];
   const toolsMentioned =
     (hybridPage?.tools_mentioned as { name: string; url?: string }[]) || [];
   const constraints = (hybridPage?.constraints as string[]) || [];
+  const troubleshooting =
+    (hybridPage?.troubleshooting as { problem: string; fix: string }[]) || [];
+  const finalChecklist = (hybridPage?.final_checklist as string[]) || [];
+  const faq = (hybridPage?.faq as { question: string; answer: string }[]) || [];
+  const chapters =
+    (video.chapters as { start_seconds: number; title: string }[]) || [];
 
   return (
     <div className="space-y-4 md:space-y-8">
@@ -262,8 +274,14 @@ export default async function VideoEditPage({ params }: VideoEditPageProps) {
 
       {/* Tabbed Editor */}
       <div className="rounded-lg border border-border bg-card sm:rounded-xl">
-        <Tabs defaultValue="introduction" className="w-full">
-          <TabsList className="w-full justify-start gap-2 rounded-none bg-transparent p-0 px-2 sm:gap-4 sm:px-4">
+        <Tabs defaultValue="overview" className="w-full">
+          <TabsList className="w-full flex-wrap justify-start gap-2 rounded-none bg-transparent p-0 px-2 sm:gap-4 sm:px-4">
+            <TabsTrigger
+              value="overview"
+              className="relative whitespace-nowrap rounded-none border-b-2 border-transparent bg-transparent px-3 text-sm font-medium text-muted-foreground data-[state=active]:border-primary data-[state=active]:text-foreground data-[state=active]:shadow-none sm:px-4 sm:text-base"
+            >
+              Overview
+            </TabsTrigger>
             <TabsTrigger
               value="introduction"
               className="relative whitespace-nowrap rounded-none border-b-2 border-transparent bg-transparent px-3 text-sm font-medium text-muted-foreground data-[state=active]:border-primary data-[state=active]:text-foreground data-[state=active]:shadow-none sm:px-4 sm:text-base"
@@ -283,6 +301,18 @@ export default async function VideoEditPage({ params }: VideoEditPageProps) {
               Steps
             </TabsTrigger>
             <TabsTrigger
+              value="troubleshooting"
+              className="relative whitespace-nowrap rounded-none border-b-2 border-transparent bg-transparent px-3 text-sm font-medium text-muted-foreground data-[state=active]:border-primary data-[state=active]:text-foreground data-[state=active]:shadow-none sm:px-4 sm:text-base"
+            >
+              Troubleshooting
+            </TabsTrigger>
+            <TabsTrigger
+              value="checklist"
+              className="relative whitespace-nowrap rounded-none border-b-2 border-transparent bg-transparent px-3 text-sm font-medium text-muted-foreground data-[state=active]:border-primary data-[state=active]:text-foreground data-[state=active]:shadow-none sm:px-4 sm:text-base"
+            >
+              Checklist
+            </TabsTrigger>
+            <TabsTrigger
               value="tools"
               className="relative whitespace-nowrap rounded-none border-b-2 border-transparent bg-transparent px-3 text-sm font-medium text-muted-foreground data-[state=active]:border-primary data-[state=active]:text-foreground data-[state=active]:shadow-none sm:px-4 sm:text-base"
             >
@@ -293,6 +323,18 @@ export default async function VideoEditPage({ params }: VideoEditPageProps) {
               className="relative whitespace-nowrap rounded-none border-b-2 border-transparent bg-transparent px-3 text-sm font-medium text-muted-foreground data-[state=active]:border-primary data-[state=active]:text-foreground data-[state=active]:shadow-none sm:px-4 sm:text-base"
             >
               Notes
+            </TabsTrigger>
+            <TabsTrigger
+              value="faq"
+              className="relative whitespace-nowrap rounded-none border-b-2 border-transparent bg-transparent px-3 text-sm font-medium text-muted-foreground data-[state=active]:border-primary data-[state=active]:text-foreground data-[state=active]:shadow-none sm:px-4 sm:text-base"
+            >
+              FAQ
+            </TabsTrigger>
+            <TabsTrigger
+              value="chapters"
+              className="relative whitespace-nowrap rounded-none border-b-2 border-transparent bg-transparent px-3 text-sm font-medium text-muted-foreground data-[state=active]:border-primary data-[state=active]:text-foreground data-[state=active]:shadow-none sm:px-4 sm:text-base"
+            >
+              Chapters
             </TabsTrigger>
             <TabsTrigger
               value="transcript"
@@ -309,6 +351,18 @@ export default async function VideoEditPage({ params }: VideoEditPageProps) {
           </TabsList>
 
           <div className="p-4 sm:p-6">
+            <TabsContent value="overview" className="mt-0">
+              <AtAGlanceEditor
+                videoId={video.id}
+                initialData={{
+                  summary: hybridPage?.summary || null,
+                  who_its_for: hybridPage?.who_its_for || null,
+                  time_required_minutes:
+                    hybridPage?.time_required_minutes ?? null,
+                  key_outcomes: keyOutcomes,
+                }}
+              />
+            </TabsContent>
             <TabsContent value="introduction" className="mt-0">
               <IntroductionEditor
                 videoId={video.id}
@@ -331,6 +385,20 @@ export default async function VideoEditPage({ params }: VideoEditPageProps) {
               <StepsEditor videoId={video.id} initialSteps={steps} />
             </TabsContent>
 
+            <TabsContent value="troubleshooting" className="mt-0">
+              <TroubleshootingEditor
+                videoId={video.id}
+                initialItems={troubleshooting}
+              />
+            </TabsContent>
+
+            <TabsContent value="checklist" className="mt-0">
+              <ChecklistEditor
+                videoId={video.id}
+                initialChecklist={finalChecklist}
+              />
+            </TabsContent>
+
             <TabsContent value="tools" className="mt-0">
               <ToolsEditor videoId={video.id} initialTools={toolsMentioned} />
             </TabsContent>
@@ -340,6 +408,14 @@ export default async function VideoEditPage({ params }: VideoEditPageProps) {
                 videoId={video.id}
                 initialConstraints={constraints}
               />
+            </TabsContent>
+
+            <TabsContent value="faq" className="mt-0">
+              <FaqEditor videoId={video.id} initialFaq={faq} />
+            </TabsContent>
+
+            <TabsContent value="chapters" className="mt-0">
+              <ChaptersEditor videoId={video.id} initialChapters={chapters} />
             </TabsContent>
 
             <TabsContent value="transcript" className="mt-0">

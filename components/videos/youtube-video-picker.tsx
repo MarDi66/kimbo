@@ -8,12 +8,23 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import {
+  AlertDialog,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import {
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 import { cn, formatDuration } from "@/lib/utils";
 import { createVideoFromYoutube } from "@/app/(dashboard)/dashboard/videos/actions";
 
@@ -47,6 +58,8 @@ export function YoutubeVideoPicker({
   const [selected, setSelected] = useState<YoutubeVideoItem | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isLoadingMore, setIsLoadingMore] = useState(false);
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [userDescription, setUserDescription] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [createError, setCreateError] = useState<string | null>(null);
   const [isCreating, startTransition] = useTransition();
@@ -98,6 +111,12 @@ export function YoutubeVideoPicker({
     return () => clearTimeout(timeout);
   }, [fetchVideos]);
 
+  useEffect(() => {
+    setDialogOpen(false);
+    setUserDescription("");
+    setCreateError(null);
+  }, [selected?.id]);
+
   const handleLoadMore = async () => {
     if (!nextPageToken) return;
     setIsLoadingMore(true);
@@ -115,10 +134,20 @@ export function YoutubeVideoPicker({
   const handleCreateVideo = () => {
     if (!selected) return;
     setCreateError(null);
+    setDialogOpen(true);
+  };
+
+  const handleLaunchAi = () => {
+    if (!selected) return;
+    setCreateError(null);
 
     startTransition(async () => {
-      const result = await createVideoFromYoutube(selected.id);
+      const result = await createVideoFromYoutube(
+        selected.id,
+        userDescription.trim() ? userDescription.trim() : null,
+      );
       if (result.error) {
+        console.error("Failed to create video:", result.error);
         setCreateError(result.error);
         if (result.existingVideoId) {
           router.push(`/dashboard/videos/${result.existingVideoId}`);
@@ -129,6 +158,14 @@ export function YoutubeVideoPicker({
         router.push(`/dashboard/videos/${result.videoId}`);
       }
     });
+  };
+
+  const handleDialogChange = (nextOpen: boolean) => {
+    if (isCreating) return;
+    setDialogOpen(nextOpen);
+    if (!nextOpen) {
+      setCreateError(null);
+    }
   };
 
   return (
@@ -194,18 +231,21 @@ export function YoutubeVideoPicker({
                           {video.title}
                         </p>
                         {isImported ? (
-                          <Badge className="bg-green-500/10 text-green-600">Imported</Badge>
+                          <Badge className="bg-green-500/10 text-green-600">
+                            Imported
+                          </Badge>
                         ) : (
-                        <Badge
-                          variant={video.has_captions ? "default" : "outline"}
-                          className={
-                            video.has_captions
-                              ? "bg-green-500/10 text-green-600"
-                              : "text-yellow-600 dark:text-yellow-400"
-                          }
-                        >
-                          {video.has_captions ? "Captions available" : "No captions"}
-                        </Badge>)}
+                          <Badge
+                            variant={video.has_captions ? "default" : "outline"}
+                            className={
+                              video.has_captions
+                                ? "bg-green-500/10 text-green-600"
+                                : "text-yellow-600 dark:text-yellow-400"
+                            }
+                          >
+                            {video.has_captions ? "Captions available" : "No captions"}
+                          </Badge>
+                        )}
                       </div>
                       <p className="line-clamp-2 text-xs text-muted-foreground">
                         {video.description || "No description available"}
@@ -365,6 +405,86 @@ export function YoutubeVideoPicker({
           )}
         </CardContent>
       </Card>
+
+      <AlertDialog open={dialogOpen} onOpenChange={handleDialogChange}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Add details for better AI results</AlertDialogTitle>
+            <AlertDialogDescription>
+              Be precise. The more detail you provide about what the video teaches,
+              the better the AI draft will be.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+
+          {selected ? (
+            <div className="space-y-4">
+              <div className="flex flex-col gap-3 sm:flex-row">
+                <div className="relative aspect-video w-full overflow-hidden rounded-lg bg-muted sm:h-28 sm:w-44 sm:shrink-0">
+                  {selected.thumbnail_url ? (
+                    <Image
+                      src={selected.thumbnail_url}
+                      alt={selected.title}
+                      fill
+                      className="object-cover"
+                    />
+                  ) : null}
+                </div>
+                <div className="space-y-2">
+                  <div>
+                    <p className="text-sm font-semibold text-foreground">
+                      {selected.title}
+                    </p>
+                    <p className="line-clamp-3 text-xs text-muted-foreground">
+                      {selected.description || "No description available."}
+                    </p>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+                    {selected.duration_seconds && (
+                      <span>{formatDuration(selected.duration_seconds)}</span>
+                    )}
+                    {selected.published_at && (
+                      <span>
+                        {new Date(selected.published_at).toLocaleDateString(
+                          "en-US",
+                          { month: "short", day: "numeric", year: "numeric" },
+                        )}
+                      </span>
+                    )}
+                  </div>
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="video-description">Your description (optional)</Label>
+                <Textarea
+                  id="video-description"
+                  value={userDescription}
+                  onChange={(event) => setUserDescription(event.target.value)}
+                  placeholder="Explain the key steps, tools, constraints, and outcomes. Mention who it’s for and any prerequisites."
+                  className="min-h-32"
+                  disabled={isCreating}
+                />
+                <p className="text-xs text-muted-foreground">
+                  This will be used alongside the YouTube title and description.
+                </p>
+              </div>
+
+              {createError ? (
+                <div className="rounded-lg border border-destructive/30 bg-destructive/10 p-3 text-xs text-destructive">
+                  {createError}
+                </div>
+              ) : null}
+            </div>
+          ) : null}
+
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={isCreating}>Cancel</AlertDialogCancel>
+            <Button type="button" onClick={handleLaunchAi} disabled={isCreating}>
+              {isCreating ? "Launching AI..." : "Launch AI"}
+            </Button>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

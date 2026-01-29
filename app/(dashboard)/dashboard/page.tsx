@@ -340,7 +340,7 @@ async function RecentVideosList({ userId }: { userId: string }) {
     .eq("user_id", userId)
     .order("created_at", { ascending: false })
     .limit(5)
-    .returns<RecentVideo[]>();
+    .overrideTypes<RecentVideo[]>();
 
   if (!videos || videos.length === 0) {
     return (

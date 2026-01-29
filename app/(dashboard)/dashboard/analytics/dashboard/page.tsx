@@ -239,7 +239,7 @@ export default async function AnalyticsDashboardPage() {
     .eq("videos.user_id", user.id)
     .gte("timestamp", previousPeriodStart.toISOString())
     .order("timestamp", { ascending: true })
-    .returns<CrawlerLogRow[]>();
+    .overrideTypes<CrawlerLogRow[]>();
 
   if (error) {
     console.error("Error fetching crawler logs:", error);
@@ -532,7 +532,7 @@ export default async function AnalyticsDashboardPage() {
             </p>
           ) : (
             <div className="overflow-x-auto">
-              <div className="min-w-[720px]">
+              <div className="min-w-180">
                 <div className="grid grid-cols-[minmax(0,2fr)_repeat(4,auto)] gap-4 border-b border-border pb-2 text-xs font-medium text-muted-foreground">
                   <span>Video</span>
                   <span className="text-right">Total</span>

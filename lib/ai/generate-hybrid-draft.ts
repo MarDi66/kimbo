@@ -6,7 +6,10 @@ const model = openai("gpt-4o");
 
 const hybridDraftSchema = z.object({
   target_question: z.string().min(10).max(140),
+  summary: z.string().min(40).max(600),
   introduction: z.string().min(40).max(900),
+  who_its_for: z.string().min(3).max(60),
+  key_outcomes: z.array(z.string().min(5)).min(3).max(8),
   key_takeaways: z.array(z.string().min(5)).min(3).max(8),
   steps: z
     .array(
@@ -26,6 +29,26 @@ const hybridDraftSchema = z.object({
     )
     .max(10),
   constraints: z.array(z.string().min(3)).max(10),
+  time_required_minutes: z.number().int().min(1).max(600).nullable(),
+  troubleshooting: z
+    .array(
+      z.object({
+        problem: z.string().min(5).max(120),
+        fix: z.string().min(5).max(200),
+      }),
+    )
+    .min(3)
+    .max(8),
+  final_checklist: z.array(z.string().min(5)).min(4).max(12),
+  faq: z
+    .array(
+      z.object({
+        question: z.string().min(8).max(120),
+        answer: z.string().min(8).max(220),
+      }),
+    )
+    .min(5)
+    .max(12),
   meta_title: z.string().min(10).max(70),
   meta_description: z.string().min(60).max(160),
 });
@@ -40,6 +63,7 @@ async function summarizeTranscript(input: {
   title: string;
   description: string | null;
   transcript: string;
+  userDescription?: string | null;
 }) {
   const prompt = `Summarize the following YouTube video transcript for content extraction.
 Return a concise, factual summary that preserves key steps, tools, and constraints.
@@ -47,6 +71,7 @@ Keep it under 1200 characters.
 
 Title: ${input.title}
 Description: ${input.description || "N/A"}
+User-provided description: ${input.userDescription || "N/A"}
 
 Transcript:
 ${input.transcript}`;
@@ -64,6 +89,7 @@ export async function generateHybridDraft(input: {
   title: string;
   description: string | null;
   transcript: string | null;
+  userDescription?: string | null;
 }) {
   let transcriptContext = input.transcript;
 
@@ -72,25 +98,34 @@ export async function generateHybridDraft(input: {
       title: input.title,
       description: input.description,
       transcript: transcriptContext,
+      userDescription: input.userDescription,
     });
   }
 
   const prompt = `You are generating a structured draft for a "Hybrid Page" based on a YouTube video.
 The hybrid page is meant to answer a single, specific question.
-Use the transcript when available; otherwise infer from title and description.
+Use the transcript when available; otherwise infer from title, description, and the user-provided description.
 
 Output rules:
 - target_question: a single natural-language question the video answers.
+- summary: 2-4 sentences, concrete and factual.
 - introduction: 2-5 sentences; clearly state what viewers will learn.
+- who_its_for: "Beginner", "Intermediate", "Advanced", or a short role/audience.
+- key_outcomes: 3-8 bullet points starting with action verbs.
 - key_takeaways: 3-8 concise bullet points (no numbering).
   - steps: 3-10 steps, each with a short title and 1-2 sentences.
   - tools_mentioned: list only real tools/libraries/services that appear in the content. If no URL is known, set url to an empty string.
 - constraints: include important limitations, caveats, prerequisites, or safety notes.
+- time_required_minutes: integer minutes or null if unclear.
+- troubleshooting: 3-8 items with {problem, fix}.
+- final_checklist: 4-12 concise checklist items.
+- faq: 5-12 realistic questions with short, concrete answers.
 - meta_title: <= 70 chars, keyword-rich but natural.
 - meta_description: 120-160 chars, natural and informative.
 
 Title: ${input.title}
 Description: ${input.description || "N/A"}
+User-provided description: ${input.userDescription || "N/A"}
 Transcript: ${transcriptContext || "Not available"}`;
 
   const { output } = await generateText({

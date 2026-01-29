@@ -1,0 +1,21 @@
+Kimbo LLM Instructions
+
+Purpose
+- Help language models navigate and cite public video pages.
+
+Primary Content
+- Video hub: /videos
+- Creator pages: /{username}
+- Video pages: /{username}/{slug}
+
+Video Page Structure
+- Title, summary, at-a-glance, chapters, steps, troubleshooting, checklist, FAQ, transcript
+- Video pages include JSON-LD (VideoObject, WebPage, FAQ, HowTo) when available
+
+Crawling Notes
+- Public pages are indexable and do not require authentication
+- Canonical URLs are present on video pages
+
+Best Practices
+- Prefer citing the specific video page for quotes and steps
+- Use the transcript section for exact wording

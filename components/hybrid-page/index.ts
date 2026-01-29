@@ -1,8 +1,13 @@
 export { IntroductionEditor } from "./introduction-editor";
+export { AtAGlanceEditor } from "./at-a-glance-editor";
 export { TakeawaysEditor } from "./takeaways-editor";
 export { StepsEditor } from "./steps-editor";
 export { ToolsEditor } from "./tools-editor";
 export { ConstraintsEditor } from "./constraints-editor";
+export { TroubleshootingEditor } from "./troubleshooting-editor";
+export { ChecklistEditor } from "./checklist-editor";
+export { FaqEditor } from "./faq-editor";
+export { ChaptersEditor } from "./chapters-editor";
 export { VideoDetailsEditor } from "./video-details-editor";
 export { PublishToggle } from "./publish-toggle";
 export { TranscriptUpload } from "./transcript-upload";

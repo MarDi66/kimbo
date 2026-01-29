@@ -10,7 +10,6 @@ import {
   Check,
   CircleHelp,
   ExternalLink,
-  Layers3,
   Play,
   Youtube,
 } from "lucide-react";
@@ -57,6 +56,46 @@ function detectBot(userAgent: string): string | null {
     }
   }
   return null;
+}
+
+function formatChapterTimestamp(totalSeconds: number) {
+  const hours = Math.floor(totalSeconds / 3600);
+  const minutes = Math.floor((totalSeconds % 3600) / 60);
+  const seconds = totalSeconds % 60;
+  const pad = (value: number) => String(value).padStart(2, "0");
+
+  if (hours > 0) {
+    return `${hours}:${pad(minutes)}:${pad(seconds)}`;
+  }
+  return `${minutes}:${pad(seconds)}`;
+}
+
+function buildChapterLink(url: string | undefined, seconds: number) {
+  if (!url) return null;
+  if (!url.includes("youtube.com/watch")) return null;
+  const separator = url.includes("?") ? "&" : "?";
+  return `${url}${separator}t=${seconds}s`;
+}
+
+function formatDurationIso(totalSeconds: number | null) {
+  if (!totalSeconds || totalSeconds <= 0) return undefined;
+  const hours = Math.floor(totalSeconds / 3600);
+  const minutes = Math.floor((totalSeconds % 3600) / 60);
+  const seconds = totalSeconds % 60;
+  const hourPart = hours > 0 ? `${hours}H` : "";
+  const minutePart = minutes > 0 ? `${minutes}M` : "";
+  const secondPart = seconds > 0 ? `${seconds}S` : "";
+  return `PT${hourPart}${minutePart}${secondPart || "0S"}`;
+}
+
+function buildSeekToAction(url: string | undefined) {
+  if (!url || !url.includes("youtube.com/watch")) return undefined;
+  const separator = url.includes("?") ? "&" : "?";
+  return {
+    "@type": "SeekToAction",
+    target: `${url}${separator}t={seek_to_second_number}s`,
+    "startOffset-input": "required name=seek_to_second_number",
+  };
 }
 
 async function logCrawlerVisit(
@@ -212,11 +251,21 @@ export default async function HybridPageView({ params }: { params: Params }) {
 
   const hybridPage = video.hybrid_pages;
   const keyTakeaways = (hybridPage?.key_takeaways as string[]) || [];
+  const keyOutcomes = (hybridPage?.key_outcomes as string[]) || [];
   const steps =
     (hybridPage?.steps as { title: string; description: string }[]) || [];
   const toolsMentioned =
     (hybridPage?.tools_mentioned as { name: string; url?: string }[]) || [];
   const constraints = (hybridPage?.constraints as string[]) || [];
+  const summary = hybridPage?.summary || null;
+  const whoItsFor = hybridPage?.who_its_for || null;
+  const timeRequiredMinutes = hybridPage?.time_required_minutes ?? null;
+  const troubleshooting =
+    (hybridPage?.troubleshooting as { problem: string; fix: string }[]) || [];
+  const finalChecklist = (hybridPage?.final_checklist as string[]) || [];
+  const faq = (hybridPage?.faq as { question: string; answer: string }[]) || [];
+  const chapters =
+    (video.chapters as { start_seconds: number; title: string }[]) || [];
 
   const provider = video.video_provider || "youtube";
   const embedUrl =
@@ -238,8 +287,54 @@ export default async function HybridPageView({ params }: { params: Params }) {
 
   const canonicalUrl = `${process.env.NEXT_PUBLIC_APP_URL}/${username}/${slug}`;
   const authorName = profile.display_name || profile.username;
+  type RelatedVideo = Pick<
+    Video,
+    "id" | "slug" | "title" | "thumbnail_url" | "published_at" | "created_at"
+  >;
+
+  const { data: relatedVideos, error: relatedError } = await supabase
+    .from("videos")
+    .select("id, slug, title, thumbnail_url, published_at, created_at")
+    .eq("user_id", profile.id)
+    .eq("status", "published")
+    .neq("id", video.id)
+    .order("published_at", { ascending: false })
+    .limit(6)
+    .overrideTypes<RelatedVideo[]>();
+
+  if (relatedError) {
+    console.error("Failed to load related videos:", relatedError);
+  }
+
+  const relatedItems = relatedVideos || [];
+
+  const chapterClips = chapters.map((chapter, index) => {
+    const next = chapters[index + 1];
+    const endOffset =
+      next?.start_seconds ??
+      (video.duration_seconds ? Math.max(video.duration_seconds - 1, 0) : null);
+    const clipUrl = buildChapterLink(contentUrl, chapter.start_seconds);
+
+    return {
+      "@type": "Clip",
+      "@id": `${canonicalUrl}#clip-${index + 1}`,
+      name: chapter.title,
+      startOffset: chapter.start_seconds,
+      ...(endOffset !== null ? { endOffset } : {}),
+      url: clipUrl || canonicalUrl,
+    };
+  });
 
   // Build comprehensive JSON-LD Schema for AI bots
+  const faqEntities = faq.map((item) => ({
+    "@type": "Question",
+    name: item.question,
+    acceptedAnswer: {
+      "@type": "Answer",
+      text: item.answer,
+    },
+  }));
+
   const jsonLd = {
     "@context": "https://schema.org",
     "@graph": [
@@ -276,14 +371,12 @@ export default async function HybridPageView({ params }: { params: Params }) {
         "@type": "VideoObject",
         "@id": `${canonicalUrl}#video`,
         name: video.title,
-        description: video.description || video.target_question,
-        thumbnailUrl: video.thumbnail_url,
+        description: summary || video.description || video.target_question,
+        thumbnailUrl: video.thumbnail_url ? [video.thumbnail_url] : undefined,
         uploadDate: video.published_at || video.created_at,
         contentUrl,
         embedUrl,
-        duration: video.duration_seconds
-          ? `PT${Math.floor(video.duration_seconds / 60)}M${video.duration_seconds % 60}S`
-          : undefined,
+        duration: formatDurationIso(video.duration_seconds),
         author: {
           "@type": "Person",
           name: authorName,
@@ -293,7 +386,13 @@ export default async function HybridPageView({ params }: { params: Params }) {
           "@type": "Organization",
           name: "Kimbo",
           url: process.env.NEXT_PUBLIC_APP_URL,
+          logo: {
+            "@type": "ImageObject",
+            url: `${process.env.NEXT_PUBLIC_APP_URL}/kimbo_logo.webp`,
+          },
         },
+        potentialAction: buildSeekToAction(contentUrl),
+        ...(chapterClips.length > 0 ? { hasPart: chapterClips } : {}),
       },
       // Article
       {
@@ -334,32 +433,16 @@ export default async function HybridPageView({ params }: { params: Params }) {
           .filter(Boolean)
           .join("\n\n"),
       },
-      // FAQPage
-      {
-        "@type": "FAQPage",
-        "@id": `${canonicalUrl}#faq`,
-        mainEntity: [
-          {
-            "@type": "Question",
-            name: video.target_question,
-            acceptedAnswer: {
-              "@type": "Answer",
-              text:
-                hybridPage?.introduction ||
-                video.description ||
-                `Watch the video "${video.title}" to learn more.`,
+      // FAQPage (only when FAQ entries exist)
+      ...(faqEntities.length > 0
+        ? [
+            {
+              "@type": "FAQPage",
+              "@id": `${canonicalUrl}#faq`,
+              mainEntity: faqEntities,
             },
-          },
-          ...keyTakeaways.slice(0, 3).map((takeaway, index) => ({
-            "@type": "Question",
-            name: `What is key takeaway ${index + 1} from this video?`,
-            acceptedAnswer: {
-              "@type": "Answer",
-              text: takeaway,
-            },
-          })),
-        ],
-      },
+          ]
+        : []),
       // HowTo (if steps exist)
       ...(steps.length > 0
         ? [
@@ -369,9 +452,7 @@ export default async function HybridPageView({ params }: { params: Params }) {
               name: video.title,
               description: video.target_question,
               image: video.thumbnail_url,
-              totalTime: video.duration_seconds
-                ? `PT${Math.floor(video.duration_seconds / 60)}M${video.duration_seconds % 60}S`
-                : undefined,
+              totalTime: formatDurationIso(video.duration_seconds),
               step: steps.map((step, index) => ({
                 "@type": "HowToStep",
                 position: index + 1,
@@ -401,12 +482,18 @@ export default async function HybridPageView({ params }: { params: Params }) {
           {
             "@type": "ListItem",
             position: 2,
+            name: "Videos",
+            item: `${process.env.NEXT_PUBLIC_APP_URL}/videos`,
+          },
+          {
+            "@type": "ListItem",
+            position: 3,
             name: authorName,
             item: `${process.env.NEXT_PUBLIC_APP_URL}/${username}`,
           },
           {
             "@type": "ListItem",
-            position: 3,
+            position: 4,
             name: video.title,
             item: canonicalUrl,
           },
@@ -431,17 +518,23 @@ export default async function HybridPageView({ params }: { params: Params }) {
               href="/"
               className="flex items-center gap-1.5 text-lg font-bold text-foreground sm:gap-2 sm:text-xl"
             >
-              <Layers3 className="h-5 w-5 text-primary sm:h-6 sm:w-6" />
+              <Image src="/kimbo_logo.webp" alt="Kimbo" width={20} height={20} />
               Kimbo
             </Link>
             <nav className="flex items-center gap-2 sm:gap-4">
-              <a
+              <Link
+                href="/videos"
+                className="text-xs text-muted-foreground hover:text-foreground transition-colors sm:text-sm"
+              >
+                All videos
+              </Link>
+              <Link
                 href={`/${username}`}
                 className="text-xs text-muted-foreground hover:text-foreground transition-colors sm:text-sm"
               >
                 <span className="hidden sm:inline">More from </span>
                 {authorName}
-              </a>
+              </Link>
             </nav>
           </div>
         </header>
@@ -456,6 +549,13 @@ export default async function HybridPageView({ params }: { params: Params }) {
               Home
             </Link>
             <span className="hidden sm:inline">/</span>
+            <Link
+              href="/videos"
+              className="hover:text-foreground transition-colors"
+            >
+              Videos
+            </Link>
+            <span>/</span>
             <Link
               href={`/${username}`}
               className="hover:text-foreground transition-colors truncate"
@@ -508,6 +608,74 @@ export default async function HybridPageView({ params }: { params: Params }) {
               })}
             </time>
           </div>
+
+          {/* At a glance */}
+          {(summary ||
+            whoItsFor ||
+            timeRequiredMinutes ||
+            keyOutcomes.length > 0 ||
+            toolsMentioned.length > 0) && (
+            <section className="mt-6 sm:mt-8" id="at-a-glance">
+              <h2 className="text-xl font-bold text-foreground sm:text-2xl">
+                At a glance
+              </h2>
+              {summary && (
+                <p className="mt-3 text-sm text-muted-foreground leading-relaxed sm:text-base">
+                  {summary}
+                </p>
+              )}
+              <dl className="mt-4 grid gap-4 sm:grid-cols-2">
+                {whoItsFor && (
+                  <div className="rounded-lg border border-border bg-card p-3 sm:p-4">
+                    <dt className="text-xs font-semibold uppercase text-muted-foreground">
+                      Who it&apos;s for
+                    </dt>
+                    <dd className="mt-2 text-sm font-medium text-foreground sm:text-base">
+                      {whoItsFor}
+                    </dd>
+                  </div>
+                )}
+                {timeRequiredMinutes ? (
+                  <div className="rounded-lg border border-border bg-card p-3 sm:p-4">
+                    <dt className="text-xs font-semibold uppercase text-muted-foreground">
+                      Time required
+                    </dt>
+                    <dd className="mt-2 text-sm font-medium text-foreground sm:text-base">
+                      About {timeRequiredMinutes} minutes
+                    </dd>
+                  </div>
+                ) : null}
+                {toolsMentioned.length > 0 && (
+                  <div className="rounded-lg border border-border bg-card p-3 sm:p-4">
+                    <dt className="text-xs font-semibold uppercase text-muted-foreground">
+                      Tools & materials
+                    </dt>
+                    <dd className="mt-2">
+                      <ul className="space-y-1 text-sm text-muted-foreground sm:text-base">
+                        {toolsMentioned.slice(0, 4).map((tool) => (
+                          <li key={tool.name}>{tool.name}</li>
+                        ))}
+                      </ul>
+                    </dd>
+                  </div>
+                )}
+                {keyOutcomes.length > 0 && (
+                  <div className="rounded-lg border border-border bg-card p-3 sm:p-4">
+                    <dt className="text-xs font-semibold uppercase text-muted-foreground">
+                      Key outcomes
+                    </dt>
+                    <dd className="mt-2">
+                      <ul className="space-y-1 text-sm text-muted-foreground sm:text-base">
+                        {keyOutcomes.map((outcome, index) => (
+                          <li key={index}>{outcome}</li>
+                        ))}
+                      </ul>
+                    </dd>
+                  </div>
+                )}
+              </dl>
+            </section>
+          )}
 
           {/* Video Embed */}
           <div className="mt-4 aspect-video overflow-hidden rounded-lg bg-muted shadow-lg sm:mt-8 sm:rounded-xl">
@@ -570,6 +738,47 @@ export default async function HybridPageView({ params }: { params: Params }) {
             </section>
           )}
 
+          {/* Chapters */}
+          {chapters.length > 0 && (
+            <section className="mt-8 sm:mt-12" id="chapters">
+              <h2 className="text-xl font-bold text-foreground sm:text-2xl">
+                Chapters
+              </h2>
+              <ol className="mt-3 space-y-2 sm:mt-4">
+                {chapters.map((chapter, index) => {
+                  const chapterLink = buildChapterLink(
+                    contentUrl,
+                    chapter.start_seconds,
+                  );
+                  return (
+                    <li
+                      key={`${chapter.title}-${index}`}
+                      className="flex items-center gap-3 rounded-lg border border-border bg-card p-3 text-sm sm:text-base"
+                    >
+                      <span className="font-mono text-xs text-muted-foreground sm:text-sm">
+                        {formatChapterTimestamp(chapter.start_seconds)}
+                      </span>
+                      {chapterLink ? (
+                        <a
+                          href={chapterLink}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="font-medium text-primary hover:underline"
+                        >
+                          {chapter.title}
+                        </a>
+                      ) : (
+                        <span className="font-medium text-foreground">
+                          {chapter.title}
+                        </span>
+                      )}
+                    </li>
+                  );
+                })}
+              </ol>
+            </section>
+          )}
+
           {/* Step-by-Step Guide */}
           {steps.length > 0 && (
             <section className="mt-8 sm:mt-12" id="steps">
@@ -597,6 +806,51 @@ export default async function HybridPageView({ params }: { params: Params }) {
                   </li>
                 ))}
               </ol>
+            </section>
+          )}
+
+          {/* Troubleshooting */}
+          {troubleshooting.length > 0 && (
+            <section className="mt-8 sm:mt-12" id="troubleshooting">
+              <h2 className="text-xl font-bold text-foreground sm:text-2xl">
+                Troubleshooting
+              </h2>
+              <div className="mt-4 space-y-3">
+                {troubleshooting.map((item, index) => (
+                  <div
+                    key={`${item.problem}-${index}`}
+                    className="rounded-lg border border-border bg-card p-3 sm:p-4"
+                  >
+                    <p className="text-sm font-semibold text-foreground sm:text-base">
+                      {item.problem}
+                    </p>
+                    <p className="mt-2 text-sm text-muted-foreground sm:text-base">
+                      {item.fix}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
+
+          {/* Final Checklist */}
+          {finalChecklist.length > 0 && (
+            <section className="mt-8 sm:mt-12" id="checklist">
+              <h2 className="text-xl font-bold text-foreground sm:text-2xl">
+                Final Checklist
+              </h2>
+              <ul className="mt-3 space-y-2 sm:mt-4">
+                {finalChecklist.map((item, index) => (
+                  <li key={index} className="flex items-start gap-2">
+                    <span className="mt-0.5 inline-flex h-5 w-5 items-center justify-center rounded-full bg-primary/10 text-xs font-semibold text-primary sm:h-6 sm:w-6">
+                      {index + 1}
+                    </span>
+                    <span className="text-sm text-muted-foreground sm:text-base">
+                      {item}
+                    </span>
+                  </li>
+                ))}
+              </ul>
             </section>
           )}
 
@@ -655,6 +909,30 @@ export default async function HybridPageView({ params }: { params: Params }) {
             </section>
           )}
 
+          {/* FAQ */}
+          {faq.length > 0 && (
+            <section className="mt-8 sm:mt-12" id="faq">
+              <h2 className="text-xl font-bold text-foreground sm:text-2xl">
+                FAQ
+              </h2>
+              <div className="mt-4 space-y-3">
+                {faq.map((item, index) => (
+                  <details
+                    key={`${item.question}-${index}`}
+                    className="rounded-lg border border-border bg-card p-3 sm:p-4"
+                  >
+                    <summary className="cursor-pointer text-sm font-semibold text-foreground sm:text-base">
+                      {item.question}
+                    </summary>
+                    <p className="mt-2 text-sm text-muted-foreground sm:text-base">
+                      {item.answer}
+                    </p>
+                  </details>
+                ))}
+              </div>
+            </section>
+          )}
+
           {/* Transcript */}
           {video.transcript && (
             <section className="mt-8 sm:mt-12" id="transcript">
@@ -671,6 +949,66 @@ export default async function HybridPageView({ params }: { params: Params }) {
                   </p>
                 </div>
               </details>
+            </section>
+          )}
+
+          {/* Related Videos */}
+          {relatedItems.length > 0 && (
+            <section className="mt-8 sm:mt-12" id="related">
+              <div className="flex items-center justify-between gap-4">
+                <h2 className="text-xl font-bold text-foreground sm:text-2xl">
+                  More from {authorName}
+                </h2>
+                <Link
+                  href={`/${username}`}
+                  className="text-xs font-medium text-primary hover:underline sm:text-sm"
+                >
+                  View all
+                </Link>
+              </div>
+              <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                {relatedItems.map((relatedVideo) => (
+                  <Link
+                    key={relatedVideo.id}
+                    href={`/${username}/${relatedVideo.slug}`}
+                    className="group rounded-lg border border-border bg-card p-3 transition-colors hover:bg-accent sm:p-4"
+                  >
+                    <div className="flex gap-3">
+                      <div className="relative h-16 w-28 shrink-0 overflow-hidden rounded-md bg-muted sm:h-20 sm:w-32">
+                        {relatedVideo.thumbnail_url ? (
+                          <Image
+                            src={relatedVideo.thumbnail_url}
+                            alt={relatedVideo.title}
+                            fill
+                            className="object-cover transition-transform group-hover:scale-105"
+                          />
+                        ) : (
+                          <div className="flex h-full w-full items-center justify-center text-muted-foreground">
+                            <Play className="h-4 w-4" />
+                          </div>
+                        )}
+                      </div>
+                      <div className="flex-1 space-y-1">
+                        <p className="text-sm font-semibold text-foreground line-clamp-2 sm:text-base">
+                          {relatedVideo.title}
+                        </p>
+                        <time
+                          className="text-xs text-muted-foreground"
+                          dateTime={relatedVideo.published_at || relatedVideo.created_at}
+                        >
+                          {new Date(
+                            relatedVideo.published_at || relatedVideo.created_at,
+                          ).toLocaleDateString("en-US", {
+                            month: "short",
+                            day: "numeric",
+                            year: "numeric",
+                          })}
+                        </time>
+                      </div>
+                    </div>
+                  </Link>
+                ))}
+              </div>
             </section>
           )}
 
@@ -706,6 +1044,14 @@ export default async function HybridPageView({ params }: { params: Params }) {
           {/* Table of Contents (for long pages) */}
           {(keyTakeaways.length > 0 ||
             steps.length > 0 ||
+            keyOutcomes.length > 0 ||
+            summary ||
+            whoItsFor ||
+            timeRequiredMinutes ||
+            chapters.length > 0 ||
+            troubleshooting.length > 0 ||
+            finalChecklist.length > 0 ||
+            faq.length > 0 ||
             toolsMentioned.length > 0 ||
             video.transcript) && (
             <aside className="fixed bottom-4 right-4 hidden xl:block">
@@ -724,6 +1070,20 @@ export default async function HybridPageView({ params }: { params: Params }) {
                       </a>
                     </li>
                   )}
+                  {(summary ||
+                    whoItsFor ||
+                    timeRequiredMinutes ||
+                    keyOutcomes.length > 0 ||
+                    toolsMentioned.length > 0) && (
+                    <li>
+                      <a
+                        href="#at-a-glance"
+                        className="text-muted-foreground hover:text-foreground transition-colors"
+                      >
+                        At a glance
+                      </a>
+                    </li>
+                  )}
                   {keyTakeaways.length > 0 && (
                     <li>
                       <a
@@ -734,6 +1094,16 @@ export default async function HybridPageView({ params }: { params: Params }) {
                       </a>
                     </li>
                   )}
+                  {chapters.length > 0 && (
+                    <li>
+                      <a
+                        href="#chapters"
+                        className="text-muted-foreground hover:text-foreground transition-colors"
+                      >
+                        Chapters
+                      </a>
+                    </li>
+                  )}
                   {steps.length > 0 && (
                     <li>
                       <a
@@ -741,6 +1111,26 @@ export default async function HybridPageView({ params }: { params: Params }) {
                         className="text-muted-foreground hover:text-foreground transition-colors"
                       >
                         Steps
+                      </a>
+                    </li>
+                  )}
+                  {troubleshooting.length > 0 && (
+                    <li>
+                      <a
+                        href="#troubleshooting"
+                        className="text-muted-foreground hover:text-foreground transition-colors"
+                      >
+                        Troubleshooting
+                      </a>
+                    </li>
+                  )}
+                  {finalChecklist.length > 0 && (
+                    <li>
+                      <a
+                        href="#checklist"
+                        className="text-muted-foreground hover:text-foreground transition-colors"
+                      >
+                        Final Checklist
                       </a>
                     </li>
                   )}
@@ -761,6 +1151,16 @@ export default async function HybridPageView({ params }: { params: Params }) {
                         className="text-muted-foreground hover:text-foreground transition-colors"
                       >
                         Notes
+                      </a>
+                    </li>
+                  )}
+                  {faq.length > 0 && (
+                    <li>
+                      <a
+                        href="#faq"
+                        className="text-muted-foreground hover:text-foreground transition-colors"
+                      >
+                        FAQ
                       </a>
                     </li>
                   )}

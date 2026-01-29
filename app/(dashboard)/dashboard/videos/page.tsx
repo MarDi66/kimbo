@@ -13,7 +13,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import Image from "next/image";
 import { Metadata } from "next";
-import { Clock, Link as LinkIcon, Plus, Video } from "lucide-react";
+import { Clock, Link as LinkIcon, Plus, VideoIcon } from "lucide-react";
 
 export const metadata: Metadata = {
   title: "Videos",
@@ -35,7 +35,7 @@ export default async function VideosPage() {
     .select("*")
     .eq("user_id", user.id)
     .order("created_at", { ascending: false })
-    .returns<Video[]>();
+    .overrideTypes<Video[]>();
 
   if (error) {
     console.error("Error fetching videos:", error);
@@ -64,7 +64,7 @@ export default async function VideosPage() {
         <Card className="border-dashed border-border/50">
           <CardContent className="flex flex-col items-center justify-center py-12 sm:py-16">
             <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-muted sm:h-14 sm:w-14">
-              <Video className="h-6 w-6 text-muted-foreground sm:h-7 sm:w-7" />
+              <VideoIcon className="h-6 w-6 text-muted-foreground sm:h-7 sm:w-7" />
             </div>
             <h3 className="text-base font-semibold text-foreground sm:text-lg">
               No videos yet
@@ -100,7 +100,7 @@ export default async function VideosPage() {
                     <div className="absolute inset-0 bg-linear-to-t from-black/60 to-transparent opacity-0 transition-opacity group-hover:opacity-100" />
                   </div>
                 )}
-                <CardHeader className="p-3 pb-2 sm:p-6 sm:pb-2">
+                <CardHeader>
                   <div className="flex items-start justify-between gap-2">
                     <CardTitle className="line-clamp-2 text-sm font-semibold transition-colors group-hover:text-primary sm:text-base">
                       {video.title}
@@ -126,7 +126,7 @@ export default async function VideosPage() {
                     {video.target_question}
                   </CardDescription>
                 </CardHeader>
-                <CardContent className="p-3 pt-0 sm:p-6 sm:pt-0">
+                <CardContent>
                   <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground sm:gap-4">
                     <span className="flex items-center gap-1 whitespace-nowrap">
                       <Clock className="h-3.5 w-3.5" />
