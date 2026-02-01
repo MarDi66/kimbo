@@ -68,7 +68,7 @@ export function TroubleshootingEditor({
   return (
     <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-6">
       <div className="space-y-2">
-        <Label>Troubleshooting</Label>
+        <Label className="sr-only">Troubleshooting</Label>
         <p className="text-sm text-muted-foreground">
           Capture common issues and their fixes so AI answers can quote them
           directly.

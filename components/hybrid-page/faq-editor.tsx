@@ -59,7 +59,7 @@ export function FaqEditor({ videoId, initialFaq }: FaqEditorProps) {
   return (
     <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-6">
       <div className="space-y-2">
-        <Label>FAQ</Label>
+        <Label className="sr-only">FAQ</Label>
         <p className="text-sm text-muted-foreground">
           Add real questions viewers ask. Keep answers short and concrete.
         </p>

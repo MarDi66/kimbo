@@ -47,7 +47,9 @@ export function IntroductionEditor({
   return (
     <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-6">
       <div className="space-y-2">
-        <Label htmlFor="introduction">Introduction</Label>
+        <Label htmlFor="introduction" className="sr-only">
+          Introduction
+        </Label>
         <Textarea
           id="introduction"
           name="introduction"

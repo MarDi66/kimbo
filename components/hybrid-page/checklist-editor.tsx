@@ -58,7 +58,7 @@ export function ChecklistEditor({
   return (
     <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-6">
       <div className="space-y-2">
-        <Label>Final Checklist</Label>
+        <Label className="sr-only">Final Checklist</Label>
         <p className="text-sm text-muted-foreground">
           Provide a concise checklist viewers can follow at the end.
         </p>

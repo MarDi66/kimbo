@@ -124,7 +124,7 @@ export function TranscriptUpload({
       <CardHeader>
         <div className="flex items-start justify-between">
           <div>
-            <CardTitle className="text-lg sm:text-xl">Transcript</CardTitle>
+            <CardTitle className="sr-only">Transcript</CardTitle>
             <CardDescription className="text-sm">
               Upload an SRT file to add captions/transcript to your video
             </CardDescription>

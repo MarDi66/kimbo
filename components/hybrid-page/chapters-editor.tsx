@@ -128,7 +128,7 @@ export function ChaptersEditor({
   return (
     <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-6">
       <div className="space-y-2">
-        <Label>Chapters</Label>
+        <Label className="sr-only">Chapters</Label>
         <p className="text-sm text-muted-foreground">
           Add timestamps like 0:00 or 01:15:30. These power chapter navigation
           and search features.

@@ -56,7 +56,7 @@ export function TakeawaysEditor({
   return (
     <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-6">
       <div className="space-y-2">
-        <Label>Key Takeaways</Label>
+        <Label className="sr-only">Key Takeaways</Label>
         <p className="text-sm text-muted-foreground">
           List the main points viewers will learn from this video. These appear
           as bullet points on your hybrid page.

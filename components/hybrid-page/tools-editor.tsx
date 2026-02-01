@@ -58,7 +58,7 @@ export function ToolsEditor({ videoId, initialTools }: ToolsEditorProps) {
   return (
     <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-6">
       <div className="space-y-2">
-        <Label>Tools & Resources</Label>
+        <Label className="sr-only">Tools & Resources</Label>
         <p className="text-sm text-muted-foreground">
           List any tools, software, or resources mentioned in the video. Adding
           URLs helps both users and AI bots find them.

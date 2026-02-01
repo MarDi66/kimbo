@@ -71,7 +71,7 @@ export function StepsEditor({ videoId, initialSteps }: StepsEditorProps) {
   return (
     <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-6">
       <div className="space-y-2">
-        <Label>Step-by-Step Guide</Label>
+        <Label className="sr-only">Step-by-Step Guide</Label>
         <p className="text-sm text-muted-foreground">
           Break down the video content into actionable steps. This creates a
           HowTo schema that AI bots love to cite.

@@ -56,7 +56,7 @@ export function ConstraintsEditor({
   return (
     <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-6">
       <div className="space-y-2">
-        <Label>Important Notes & Caveats</Label>
+        <Label className="sr-only">Important Notes & Caveats</Label>
         <p className="text-sm text-muted-foreground">
           Add any limitations, prerequisites, or warnings viewers should know
           about. These help set proper expectations.
