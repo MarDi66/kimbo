@@ -4,6 +4,12 @@ import { createClient } from "@/lib/supabase/server";
 import type { Profile, Video, HybridPage } from "@/types/database";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
+import {
   AtAGlanceEditor,
   ChecklistEditor,
   ChaptersEditor,
@@ -274,166 +280,191 @@ export default async function VideoEditPage({ params }: VideoEditPageProps) {
 
       {/* Tabbed Editor */}
       <div className="rounded-lg border border-border bg-card sm:rounded-xl">
-        <Tabs defaultValue="overview" className="w-full">
+        <Tabs defaultValue="content" className="w-full">
           <TabsList className="w-full flex-wrap justify-start gap-2 rounded-none bg-transparent p-0 px-2 sm:gap-4 sm:px-4">
             <TabsTrigger
-              value="overview"
+              value="content"
               className="relative whitespace-nowrap rounded-none border-b-2 border-transparent bg-transparent px-3 text-sm font-medium text-muted-foreground data-[state=active]:border-primary data-[state=active]:text-foreground data-[state=active]:shadow-none sm:px-4 sm:text-base"
             >
-              Overview
+              Content
             </TabsTrigger>
             <TabsTrigger
-              value="introduction"
+              value="structure"
               className="relative whitespace-nowrap rounded-none border-b-2 border-transparent bg-transparent px-3 text-sm font-medium text-muted-foreground data-[state=active]:border-primary data-[state=active]:text-foreground data-[state=active]:shadow-none sm:px-4 sm:text-base"
             >
-              Intro
+              Structure
             </TabsTrigger>
             <TabsTrigger
-              value="takeaways"
+              value="settings"
               className="relative whitespace-nowrap rounded-none border-b-2 border-transparent bg-transparent px-3 text-sm font-medium text-muted-foreground data-[state=active]:border-primary data-[state=active]:text-foreground data-[state=active]:shadow-none sm:px-4 sm:text-base"
             >
-              Takeaways
-            </TabsTrigger>
-            <TabsTrigger
-              value="steps"
-              className="relative whitespace-nowrap rounded-none border-b-2 border-transparent bg-transparent px-3 text-sm font-medium text-muted-foreground data-[state=active]:border-primary data-[state=active]:text-foreground data-[state=active]:shadow-none sm:px-4 sm:text-base"
-            >
-              Steps
-            </TabsTrigger>
-            <TabsTrigger
-              value="troubleshooting"
-              className="relative whitespace-nowrap rounded-none border-b-2 border-transparent bg-transparent px-3 text-sm font-medium text-muted-foreground data-[state=active]:border-primary data-[state=active]:text-foreground data-[state=active]:shadow-none sm:px-4 sm:text-base"
-            >
-              Troubleshooting
-            </TabsTrigger>
-            <TabsTrigger
-              value="checklist"
-              className="relative whitespace-nowrap rounded-none border-b-2 border-transparent bg-transparent px-3 text-sm font-medium text-muted-foreground data-[state=active]:border-primary data-[state=active]:text-foreground data-[state=active]:shadow-none sm:px-4 sm:text-base"
-            >
-              Checklist
-            </TabsTrigger>
-            <TabsTrigger
-              value="tools"
-              className="relative whitespace-nowrap rounded-none border-b-2 border-transparent bg-transparent px-3 text-sm font-medium text-muted-foreground data-[state=active]:border-primary data-[state=active]:text-foreground data-[state=active]:shadow-none sm:px-4 sm:text-base"
-            >
-              Tools
-            </TabsTrigger>
-            <TabsTrigger
-              value="notes"
-              className="relative whitespace-nowrap rounded-none border-b-2 border-transparent bg-transparent px-3 text-sm font-medium text-muted-foreground data-[state=active]:border-primary data-[state=active]:text-foreground data-[state=active]:shadow-none sm:px-4 sm:text-base"
-            >
-              Notes
-            </TabsTrigger>
-            <TabsTrigger
-              value="faq"
-              className="relative whitespace-nowrap rounded-none border-b-2 border-transparent bg-transparent px-3 text-sm font-medium text-muted-foreground data-[state=active]:border-primary data-[state=active]:text-foreground data-[state=active]:shadow-none sm:px-4 sm:text-base"
-            >
-              FAQ
-            </TabsTrigger>
-            <TabsTrigger
-              value="chapters"
-              className="relative whitespace-nowrap rounded-none border-b-2 border-transparent bg-transparent px-3 text-sm font-medium text-muted-foreground data-[state=active]:border-primary data-[state=active]:text-foreground data-[state=active]:shadow-none sm:px-4 sm:text-base"
-            >
-              Chapters
-            </TabsTrigger>
-            <TabsTrigger
-              value="transcript"
-              className="relative whitespace-nowrap rounded-none border-b-2 border-transparent bg-transparent px-3 text-sm font-medium text-muted-foreground data-[state=active]:border-primary data-[state=active]:text-foreground data-[state=active]:shadow-none sm:px-4 sm:text-base"
-            >
-              Transcript
-            </TabsTrigger>
-            <TabsTrigger
-              value="details"
-              className="relative whitespace-nowrap rounded-none border-b-2 border-transparent bg-transparent px-3 text-sm font-medium text-muted-foreground data-[state=active]:border-primary data-[state=active]:text-foreground data-[state=active]:shadow-none sm:px-4 sm:text-base"
-            >
-              Details
+              Settings
             </TabsTrigger>
           </TabsList>
 
           <div className="p-4 sm:p-6">
-            <TabsContent value="overview" className="mt-0">
-              <AtAGlanceEditor
-                videoId={video.id}
-                initialData={{
-                  summary: hybridPage?.summary || null,
-                  who_its_for: hybridPage?.who_its_for || null,
-                  time_required_minutes:
-                    hybridPage?.time_required_minutes ?? null,
-                  key_outcomes: keyOutcomes,
-                }}
-              />
-            </TabsContent>
-            <TabsContent value="introduction" className="mt-0">
-              <IntroductionEditor
-                videoId={video.id}
-                initialData={{
-                  introduction: hybridPage?.introduction || null,
-                  meta_title: hybridPage?.meta_title || null,
-                  meta_description: hybridPage?.meta_description || null,
-                }}
-              />
+            <TabsContent value="content" className="mt-0">
+              <Accordion type="single" collapsible className="w-full">
+                <AccordionItem value="intro">
+                  <AccordionTrigger>Introduction</AccordionTrigger>
+                  <AccordionContent>
+                    <section className="space-y-4">
+                      <IntroductionEditor
+                        videoId={video.id}
+                        initialData={{
+                          introduction: hybridPage?.introduction || null,
+                          meta_title: hybridPage?.meta_title || null,
+                          meta_description: hybridPage?.meta_description || null,
+                        }}
+                      />
+                    </section>
+                  </AccordionContent>
+                </AccordionItem>
+
+                <AccordionItem value="takeaways">
+                  <AccordionTrigger>Takeaways</AccordionTrigger>
+                  <AccordionContent>
+                    <section className="space-y-4">
+                      <TakeawaysEditor
+                        videoId={video.id}
+                        initialTakeaways={keyTakeaways}
+                      />
+                    </section>
+                  </AccordionContent>
+                </AccordionItem>
+
+                <AccordionItem value="steps">
+                  <AccordionTrigger>Steps</AccordionTrigger>
+                  <AccordionContent>
+                    <section className="space-y-4">
+                      <StepsEditor videoId={video.id} initialSteps={steps} />
+                    </section>
+                  </AccordionContent>
+                </AccordionItem>
+
+                <AccordionItem value="troubleshooting">
+                  <AccordionTrigger>Troubleshooting</AccordionTrigger>
+                  <AccordionContent>
+                    <section className="space-y-4">
+                      <TroubleshootingEditor
+                        videoId={video.id}
+                        initialItems={troubleshooting}
+                      />
+                    </section>
+                  </AccordionContent>
+                </AccordionItem>
+
+                <AccordionItem value="checklist">
+                  <AccordionTrigger>Checklist</AccordionTrigger>
+                  <AccordionContent>
+                    <section className="space-y-4">
+                      <ChecklistEditor
+                        videoId={video.id}
+                        initialChecklist={finalChecklist}
+                      />
+                    </section>
+                  </AccordionContent>
+                </AccordionItem>
+
+                <AccordionItem value="tools">
+                  <AccordionTrigger>Tools</AccordionTrigger>
+                  <AccordionContent>
+                    <section className="space-y-4">
+                      <ToolsEditor
+                        videoId={video.id}
+                        initialTools={toolsMentioned}
+                      />
+                    </section>
+                  </AccordionContent>
+                </AccordionItem>
+
+                <AccordionItem value="notes">
+                  <AccordionTrigger>Notes</AccordionTrigger>
+                  <AccordionContent>
+                    <section className="space-y-4">
+                      <ConstraintsEditor
+                        videoId={video.id}
+                        initialConstraints={constraints}
+                      />
+                    </section>
+                  </AccordionContent>
+                </AccordionItem>
+
+                <AccordionItem value="faq">
+                  <AccordionTrigger>FAQ</AccordionTrigger>
+                  <AccordionContent>
+                    <section className="space-y-4">
+                      <FaqEditor videoId={video.id} initialFaq={faq} />
+                    </section>
+                  </AccordionContent>
+                </AccordionItem>
+
+                <AccordionItem value="transcript">
+                  <AccordionTrigger>Transcript</AccordionTrigger>
+                  <AccordionContent>
+                    <section className="space-y-4">
+                      <TranscriptUpload
+                        videoId={video.id}
+                        transcript={video.transcript}
+                      />
+                    </section>
+                  </AccordionContent>
+                </AccordionItem>
+              </Accordion>
             </TabsContent>
 
-            <TabsContent value="takeaways" className="mt-0">
-              <TakeawaysEditor
-                videoId={video.id}
-                initialTakeaways={keyTakeaways}
-              />
+            <TabsContent value="structure" className="mt-0">
+              <Accordion type="single" collapsible className="w-full">
+                <AccordionItem value="overview">
+                  <AccordionTrigger>Overview</AccordionTrigger>
+                  <AccordionContent>
+                    <section className="space-y-4">
+                      <AtAGlanceEditor
+                        videoId={video.id}
+                        initialData={{
+                          summary: hybridPage?.summary || null,
+                          who_its_for: hybridPage?.who_its_for || null,
+                          time_required_minutes:
+                            hybridPage?.time_required_minutes ?? null,
+                          key_outcomes: keyOutcomes,
+                        }}
+                      />
+                    </section>
+                  </AccordionContent>
+                </AccordionItem>
+
+                <AccordionItem value="chapters">
+                  <AccordionTrigger>Chapters</AccordionTrigger>
+                  <AccordionContent>
+                    <section className="space-y-4">
+                      <ChaptersEditor
+                        videoId={video.id}
+                        initialChapters={chapters}
+                      />
+                    </section>
+                  </AccordionContent>
+                </AccordionItem>
+              </Accordion>
             </TabsContent>
 
-            <TabsContent value="steps" className="mt-0">
-              <StepsEditor videoId={video.id} initialSteps={steps} />
-            </TabsContent>
-
-            <TabsContent value="troubleshooting" className="mt-0">
-              <TroubleshootingEditor
-                videoId={video.id}
-                initialItems={troubleshooting}
-              />
-            </TabsContent>
-
-            <TabsContent value="checklist" className="mt-0">
-              <ChecklistEditor
-                videoId={video.id}
-                initialChecklist={finalChecklist}
-              />
-            </TabsContent>
-
-            <TabsContent value="tools" className="mt-0">
-              <ToolsEditor videoId={video.id} initialTools={toolsMentioned} />
-            </TabsContent>
-
-            <TabsContent value="notes" className="mt-0">
-              <ConstraintsEditor
-                videoId={video.id}
-                initialConstraints={constraints}
-              />
-            </TabsContent>
-
-            <TabsContent value="faq" className="mt-0">
-              <FaqEditor videoId={video.id} initialFaq={faq} />
-            </TabsContent>
-
-            <TabsContent value="chapters" className="mt-0">
-              <ChaptersEditor videoId={video.id} initialChapters={chapters} />
-            </TabsContent>
-
-            <TabsContent value="transcript" className="mt-0">
-              <TranscriptUpload
-                videoId={video.id}
-                transcript={video.transcript}
-              />
-            </TabsContent>
-
-            <TabsContent value="details" className="mt-0">
-              <VideoDetailsEditor
-                videoId={video.id}
-                initialData={{
-                  title: video.title,
-                  description: video.description,
-                  target_question: video.target_question,
-                }}
-              />
+            <TabsContent value="settings" className="mt-0">
+              <Accordion type="single" collapsible className="w-full">
+                <AccordionItem value="details">
+                  <AccordionTrigger>Details</AccordionTrigger>
+                  <AccordionContent>
+                    <section className="space-y-4">
+                      <VideoDetailsEditor
+                        videoId={video.id}
+                        initialData={{
+                          title: video.title,
+                          description: video.description,
+                          target_question: video.target_question,
+                        }}
+                      />
+                    </section>
+                  </AccordionContent>
+                </AccordionItem>
+              </Accordion>
             </TabsContent>
           </div>
         </Tabs>
