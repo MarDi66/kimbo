@@ -94,6 +94,9 @@ export default async function VideoEditPage({ params }: VideoEditPageProps) {
   const faq = (hybridPage?.faq as { question: string; answer: string }[]) || [];
   const chapters =
     (video.chapters as { start_seconds: number; title: string }[]) || [];
+  const transcriptWordCount = video.transcript
+    ? video.transcript.split(/\s+/).filter((word) => word.length > 0).length
+    : 0;
 
   return (
     <div className="space-y-4 md:space-y-8">
@@ -125,155 +128,237 @@ export default async function VideoEditPage({ params }: VideoEditPageProps) {
       />
 
       {/* Video Preview */}
-      <div className="grid gap-4 lg:grid-cols-3 lg:gap-6">
-        <div className="lg:col-span-2">
-          <div className="aspect-video overflow-hidden rounded-lg bg-muted sm:rounded-xl">
-            {embedUrl ? (
-              provider === "api_video" && embedUrl.includes(".mp4") ? (
-                <video
-                  src={embedUrl}
-                  controls
-                  className="h-full w-full"
-                  poster={video.thumbnail_url || undefined}
-                />
-              ) : (
-                <iframe
-                  src={embedUrl}
-                  title={video.title}
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                  allowFullScreen
-                  className="h-full w-full"
-                />
-              )
+      <div className="grid gap-4">
+        <div className="aspect-video overflow-hidden rounded-lg bg-muted sm:rounded-xl">
+          {embedUrl ? (
+            provider === "api_video" && embedUrl.includes(".mp4") ? (
+              <video
+                src={embedUrl}
+                controls
+                className="h-full w-full"
+                poster={video.thumbnail_url || undefined}
+              />
             ) : (
-              <div className="flex h-full w-full items-center justify-center text-sm text-muted-foreground">
-                Video preview unavailable
-              </div>
-            )}
-          </div>
+              <iframe
+                src={embedUrl}
+                title={video.title}
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowFullScreen
+                className="h-full w-full"
+              />
+            )
+          ) : (
+            <div className="flex h-full w-full items-center justify-center text-sm text-muted-foreground">
+              Video preview unavailable
+            </div>
+          )}
         </div>
         <div className="space-y-3 lg:space-y-4">
           <div className="rounded-lg border border-border bg-card p-3 sm:p-4 sm:rounded-xl">
-            <h3 className="font-medium text-foreground">Video Info</h3>
-            <dl className="mt-3 space-y-2 text-sm">
-              <div>
-                <dt className="text-muted-foreground">Provider</dt>
-                <dd className="font-mono text-foreground">{provider}</dd>
-              </div>
-              {provider === "youtube" && video.youtube_id && (
-                <div>
-                  <dt className="text-muted-foreground">YouTube ID</dt>
-                  <dd className="font-mono text-foreground">
-                    {video.youtube_id}
-                  </dd>
-                </div>
-              )}
-              {provider === "api_video" && video.api_video_id && (
-                <div>
-                  <dt className="text-muted-foreground">api.video ID</dt>
-                  <dd className="font-mono text-foreground">
-                    {video.api_video_id}
-                  </dd>
-                </div>
-              )}
-              {provider === "api_video" && video.api_video_status && (
-                <div>
-                  <dt className="text-muted-foreground">Status</dt>
-                  <dd className="font-mono text-foreground">
-                    {video.api_video_status}
-                  </dd>
-                </div>
-              )}
-              <div>
-                <dt className="text-muted-foreground">Slug</dt>
-                <dd className="font-mono text-foreground">{video.slug}</dd>
-              </div>
-              <div>
-                <dt className="text-muted-foreground">Created</dt>
-                <dd className="text-foreground">
-                  {new Date(video.created_at).toLocaleDateString()}
-                </dd>
-              </div>
-              {video.published_at && (
-                <div>
-                  <dt className="text-muted-foreground">Published</dt>
-                  <dd className="text-foreground">
-                    {new Date(video.published_at).toLocaleDateString()}
-                  </dd>
-                </div>
-              )}
-            </dl>
-          </div>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h3 className="font-medium text-foreground">Video Overview</h3>
+              <span
+                className={
+                  video.status === "published"
+                    ? "rounded-full bg-green-500/10 px-2.5 py-1 text-xs font-medium text-green-600 dark:text-green-400"
+                    : "rounded-full bg-muted px-2.5 py-1 text-xs font-medium text-muted-foreground"
+                }
+              >
+                {video.status === "published" ? "Published" : "Draft"}
+              </span>
+            </div>
 
-          {/* Quick Stats */}
-          <div className="rounded-lg border border-border bg-card p-3 sm:p-4 sm:rounded-xl">
-            <h3 className="font-medium text-foreground">Content Status</h3>
-            <ul className="mt-3 space-y-2 text-sm">
-              <li className="flex items-center justify-between">
-                <span className="text-muted-foreground">Introduction</span>
-                <span
+            <div className="mt-4 grid gap-3 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+              <div className="rounded-md border border-border/60 bg-muted/30 px-3 py-2">
+                <p className="text-xs text-muted-foreground">Provider</p>
+                <p className="text-sm font-medium text-foreground">
+                  {provider}
+                </p>
+              </div>
+              <div className="rounded-md border border-border/60 bg-muted/30 px-3 py-2">
+                <p className="text-xs text-muted-foreground">Published</p>
+                <p className="text-sm font-medium text-foreground">
+                  {video.published_at
+                    ? new Date(video.published_at).toLocaleDateString()
+                    : "Not yet"}
+                </p>
+              </div>
+              <div className="rounded-md border border-border/60 bg-muted/30 px-3 py-2">
+                <p className="text-xs text-muted-foreground">Slug</p>
+                <p className="text-sm font-medium text-foreground">
+                  {video.slug}
+                </p>
+              </div>
+              <div className="rounded-md border border-border/60 bg-muted/30 px-3 py-2">
+                <p className="text-xs text-muted-foreground">Created</p>
+                <p className="text-sm font-medium text-foreground">
+                  {new Date(video.created_at).toLocaleDateString()}
+                </p>
+              </div>
+            </div>
+
+            <div className="mt-4 grid gap-3 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+              <div className="rounded-md border border-border/60 px-3 py-2">
+                <p className="text-xs text-muted-foreground">Introduction</p>
+                <p
                   className={
                     hybridPage?.introduction
-                      ? "text-green-600 dark:text-green-400"
-                      : "text-yellow-600 dark:text-yellow-400"
+                      ? "text-sm font-medium text-green-600 dark:text-green-400"
+                      : "text-sm font-medium text-muted-foreground"
                   }
                 >
                   {hybridPage?.introduction ? "✓ Added" : "○ Missing"}
-                </span>
-              </li>
-              <li className="flex items-center justify-between">
-                <span className="text-muted-foreground">Key Takeaways</span>
-                <span
+                </p>
+              </div>
+              <div className="rounded-md border border-border/60 px-3 py-2">
+                <p className="text-xs text-muted-foreground">Overview</p>
+                <p
+                  className={
+                    hybridPage?.summary
+                      ? "text-sm font-medium text-green-600 dark:text-green-400"
+                      : "text-sm font-medium text-muted-foreground"
+                  }
+                >
+                  {hybridPage?.summary ? "✓ Added" : "○ Missing"}
+                </p>
+              </div>
+              <div className="rounded-md border border-border/60 px-3 py-2">
+                <p className="text-xs text-muted-foreground">Chapters</p>
+                <p
+                  className={
+                    chapters.length > 0
+                      ? "text-sm font-medium text-green-600 dark:text-green-400"
+                      : "text-sm font-medium text-muted-foreground"
+                  }
+                >
+                  {chapters.length > 0
+                    ? `✓ ${chapters.length} items`
+                    : "○ None"}
+                </p>
+              </div>
+              <div className="rounded-md border border-border/60 px-3 py-2">
+                <p className="text-xs text-muted-foreground">Transcript</p>
+                <p
+                  className={
+                    video.transcript
+                      ? "text-sm font-medium text-green-600 dark:text-green-400"
+                      : "text-sm font-medium text-muted-foreground"
+                  }
+                >
+                  {video.transcript
+                    ? `✓ ${transcriptWordCount.toLocaleString()} words`
+                    : "○ Missing"}
+                </p>
+              </div>
+              <div className="rounded-md border border-border/60 px-3 py-2">
+                <p className="text-xs text-muted-foreground">Key Takeaways</p>
+                <p
                   className={
                     keyTakeaways.length > 0
-                      ? "text-green-600 dark:text-green-400"
-                      : "text-muted-foreground"
+                      ? "text-sm font-medium text-green-600 dark:text-green-400"
+                      : "text-sm font-medium text-muted-foreground"
                   }
                 >
                   {keyTakeaways.length > 0
                     ? `✓ ${keyTakeaways.length} items`
                     : "○ None"}
-                </span>
-              </li>
-              <li className="flex items-center justify-between">
-                <span className="text-muted-foreground">Steps</span>
-                <span
+                </p>
+              </div>
+              <div className="rounded-md border border-border/60 px-3 py-2">
+                <p className="text-xs text-muted-foreground">Key Outcomes</p>
+                <p
+                  className={
+                    keyOutcomes.length > 0
+                      ? "text-sm font-medium text-green-600 dark:text-green-400"
+                      : "text-sm font-medium text-muted-foreground"
+                  }
+                >
+                  {keyOutcomes.length > 0
+                    ? `✓ ${keyOutcomes.length} items`
+                    : "○ None"}
+                </p>
+              </div>
+              <div className="rounded-md border border-border/60 px-3 py-2">
+                <p className="text-xs text-muted-foreground">Steps</p>
+                <p
                   className={
                     steps.length > 0
-                      ? "text-green-600 dark:text-green-400"
-                      : "text-muted-foreground"
+                      ? "text-sm font-medium text-green-600 dark:text-green-400"
+                      : "text-sm font-medium text-muted-foreground"
                   }
                 >
                   {steps.length > 0 ? `✓ ${steps.length} steps` : "○ None"}
-                </span>
-              </li>
-              <li className="flex items-center justify-between">
-                <span className="text-muted-foreground">Tools</span>
-                <span
+                </p>
+              </div>
+              <div className="rounded-md border border-border/60 px-3 py-2">
+                <p className="text-xs text-muted-foreground">Troubleshooting</p>
+                <p
+                  className={
+                    troubleshooting.length > 0
+                      ? "text-sm font-medium text-green-600 dark:text-green-400"
+                      : "text-sm font-medium text-muted-foreground"
+                  }
+                >
+                  {troubleshooting.length > 0
+                    ? `✓ ${troubleshooting.length} items`
+                    : "○ None"}
+                </p>
+              </div>
+              <div className="rounded-md border border-border/60 px-3 py-2">
+                <p className="text-xs text-muted-foreground">Checklist</p>
+                <p
+                  className={
+                    finalChecklist.length > 0
+                      ? "text-sm font-medium text-green-600 dark:text-green-400"
+                      : "text-sm font-medium text-muted-foreground"
+                  }
+                >
+                  {finalChecklist.length > 0
+                    ? `✓ ${finalChecklist.length} items`
+                    : "○ None"}
+                </p>
+              </div>
+              <div className="rounded-md border border-border/60 px-3 py-2">
+                <p className="text-xs text-muted-foreground">Notes</p>
+                <p
+                  className={
+                    constraints.length > 0
+                      ? "text-sm font-medium text-green-600 dark:text-green-400"
+                      : "text-sm font-medium text-muted-foreground"
+                  }
+                >
+                  {constraints.length > 0
+                    ? `✓ ${constraints.length} notes`
+                    : "○ None"}
+                </p>
+              </div>
+              <div className="rounded-md border border-border/60 px-3 py-2">
+                <p className="text-xs text-muted-foreground">Tools</p>
+                <p
                   className={
                     toolsMentioned.length > 0
-                      ? "text-green-600 dark:text-green-400"
-                      : "text-muted-foreground"
+                      ? "text-sm font-medium text-green-600 dark:text-green-400"
+                      : "text-sm font-medium text-muted-foreground"
                   }
                 >
                   {toolsMentioned.length > 0
                     ? `✓ ${toolsMentioned.length} tools`
                     : "○ None"}
-                </span>
-              </li>
-              <li className="flex items-center justify-between">
-                <span className="text-muted-foreground">Transcript</span>
-                <span
+                </p>
+              </div>
+              <div className="rounded-md border border-border/60 px-3 py-2">
+                <p className="text-xs text-muted-foreground">FAQ</p>
+                <p
                   className={
-                    video.transcript
-                      ? "text-green-600 dark:text-green-400"
-                      : "text-muted-foreground"
+                    faq.length > 0
+                      ? "text-sm font-medium text-green-600 dark:text-green-400"
+                      : "text-sm font-medium text-muted-foreground"
                   }
                 >
-                  {video.transcript ? "✓ Added" : "○ Missing"}
-                </span>
-              </li>
-            </ul>
+                  {faq.length > 0 ? `✓ ${faq.length} items` : "○ None"}
+                </p>
+              </div>
+            </div>
           </div>
         </div>
       </div>
