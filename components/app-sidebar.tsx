@@ -52,7 +52,7 @@ const navItems = [
     icon: Video,
   },
   {
-    href: "/dashboard/analytics/dashboard",
+    href: "/dashboard/analytics",
     label: "Analytics",
     icon: BarChart3,
   },

@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import type { Metadata } from "next";
 import type { Profile, Video, HybridPage } from "@/types/database";
 import Image from "next/image";
+import { PublicPageAnalytics } from "@/components/analytics/public-page-analytics";
 import {
   AlertTriangle,
   Check,
@@ -103,8 +104,9 @@ async function logCrawlerVisit(
   path: string,
   userAgent: string,
   ipAddress: string | null,
+  botNameOverride?: string | null,
 ) {
-  const botName = detectBot(userAgent);
+  const botName = botNameOverride ?? detectBot(userAgent);
 
   // Only log if it's a known bot
   if (!botName) return;
@@ -221,6 +223,8 @@ export default async function HybridPageView({ params }: { params: Params }) {
   const userAgent = headersList.get("user-agent") || "";
   const forwardedFor = headersList.get("x-forwarded-for");
   const ipAddress = forwardedFor ? forwardedFor.split(",")[0].trim() : null;
+  const botName = detectBot(userAgent);
+  const shouldTrackHuman = !botName;
 
   // Fetch profile by username
   const { data: profile } = await supabase
@@ -247,7 +251,7 @@ export default async function HybridPageView({ params }: { params: Params }) {
   }
 
   // Log crawler visit asynchronously (don't await)
-  logCrawlerVisit(video.id, `/${username}/${slug}`, userAgent, ipAddress);
+  logCrawlerVisit(video.id, `/${username}/${slug}`, userAgent, ipAddress, botName);
 
   const hybridPage = video.hybrid_pages;
   const keyTakeaways = (hybridPage?.key_takeaways as string[]) || [];
@@ -509,6 +513,15 @@ export default async function HybridPageView({ params }: { params: Params }) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
+
+      {shouldTrackHuman && (
+        <PublicPageAnalytics
+          ownerUserId={profile.id}
+          videoId={video.id}
+          videoSlug={video.slug}
+          videoProvider={provider}
+        />
+      )}
 
       <div className="min-h-screen bg-background">
         {/* Header */}

@@ -3,6 +3,7 @@ import { createClient } from "@/lib/supabase/server"
 import type { Profile } from "@/types/database"
 import { AppSidebar } from "@/components/app-sidebar"
 import { Separator } from "@/components/ui/separator"
+import { PostHogIdentify } from "@/components/analytics/posthog-identify"
 import {
   SidebarInset,
   SidebarProvider,
@@ -31,6 +32,11 @@ export default async function DashboardLayout({
 
   return (
     <SidebarProvider>
+      <PostHogIdentify
+        userId={user.id}
+        username={profile?.username || null}
+        displayName={profile?.display_name || null}
+      />
       <AppSidebar user={user} profile={profile} />
       <SidebarInset>
         <header className="flex h-14 items-center gap-2 border-b border-border/60 bg-background/70 px-4 backdrop-blur">
