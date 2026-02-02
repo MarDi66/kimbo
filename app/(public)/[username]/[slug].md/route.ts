@@ -75,6 +75,18 @@ function renderList(items: string[], prefix = "-") {
   return items.map((item) => `${prefix} ${item}`).join("\n");
 }
 
+function toSingleLine(value: string | null | undefined) {
+  if (!value) return "";
+  return value.replace(/\s+/g, " ").trim();
+}
+
+function toYamlValue(value: string | number | null | undefined) {
+  if (value === null || value === undefined || value === "") return "null";
+  if (typeof value === "number") return String(value);
+  const escaped = toSingleLine(value).replace(/"/g, '\\"');
+  return `"${escaped}"`;
+}
+
 function toHybridMarkdown({
   profile,
   video,
@@ -88,6 +100,18 @@ function toHybridMarkdown({
   const summary =
     hybridPage?.summary || video.description || video.target_question;
   const canonicalUrl = `${process.env.NEXT_PUBLIC_APP_URL}/${profile.username}/${video.slug}`;
+  const sourceUrl =
+    video.youtube_url ||
+    video.api_video_player_url ||
+    video.api_video_mp4_url ||
+    video.api_video_hls_url ||
+    null;
+  const publishedAt = video.published_at || video.created_at;
+  const durationSeconds = video.duration_seconds ?? null;
+  const durationMinutes =
+    durationSeconds && durationSeconds > 0
+      ? Math.round(durationSeconds / 60)
+      : null;
 
   const keyTakeaways = asStringArray(hybridPage?.key_takeaways);
   const keyOutcomes = asStringArray(hybridPage?.key_outcomes);
@@ -100,34 +124,55 @@ function toHybridMarkdown({
   const chapters =
     (video.chapters as { start_seconds: number; title: string }[]) || [];
 
-  const sections = [
-    "Introduction",
-    "At a glance",
-    "Key takeaways",
-    "Key outcomes",
-    "Who it's for",
-    "Time required",
-    "Chapters",
-    "Steps",
-    "Tools mentioned",
-    "Constraints",
-    "Troubleshooting",
-    "Final checklist",
-    "FAQ",
-    "Transcript",
-  ];
+  const metadata: string[] = [];
+  const addMeta = (key: string, value: string | number | null | undefined) => {
+    if (value === null || value === undefined || value === "") return;
+    metadata.push(`${key}: ${toYamlValue(value)}`);
+  };
 
-  const markdownParts = [
-    `# ${title}`,
-    "",
-    `Summary: ${summary || "Not provided."}`,
-    `URL: ${canonicalUrl}`,
+  addMeta("type", "video");
+  addMeta("title", title);
+  addMeta("summary", summary);
+  addMeta("canonical_url", canonicalUrl);
+  addMeta("creator", profile.display_name || profile.username);
+  addMeta("username", profile.username);
+  addMeta("slug", video.slug);
+  addMeta("video_provider", video.video_provider);
+  addMeta("video_url", sourceUrl);
+  addMeta("thumbnail_url", video.thumbnail_url);
+  addMeta("published_at", publishedAt);
+  addMeta("updated_at", video.updated_at);
+  addMeta("duration_seconds", durationSeconds);
+  addMeta("duration_minutes", durationMinutes);
+  addMeta("language", video.api_video_language);
+  addMeta("captions_status", video.captions_status);
+  addMeta("target_question", video.target_question);
+
+  const frontMatter =
+    metadata.length > 0 ? `---\n${metadata.join("\n")}\n---\n\n` : "";
+
+  const keyFacts = [
+    `Canonical URL: ${canonicalUrl}`,
+    sourceUrl ? `Video URL: ${sourceUrl}` : "",
     `Creator: ${profile.display_name || profile.username}`,
     `Target question: ${video.target_question}`,
+    publishedAt ? `Published: ${publishedAt}` : "",
+    `Updated: ${video.updated_at}`,
+    durationSeconds ? `Duration: ${durationSeconds} seconds` : "",
+    durationMinutes ? `Duration (rounded): ${durationMinutes} minutes` : "",
+    hybridPage?.time_required_minutes
+      ? `Time required: ${hybridPage.time_required_minutes} minutes`
+      : "",
+    video.api_video_language ? `Language: ${video.api_video_language}` : "",
+    `Captions: ${video.captions_status}`,
+  ].filter(Boolean);
+
+  const markdownParts = [
+    frontMatter,
+    `# ${title}`,
     "",
-    "Sections:",
-    sections.map((section) => `- ${section}`).join("\n"),
-    "",
+    renderSection("Summary", summary || "Not provided."),
+    renderSection("Key facts", renderList(keyFacts)),
     renderSection("Introduction", hybridPage?.introduction || ""),
     renderSection(
       "At a glance",
