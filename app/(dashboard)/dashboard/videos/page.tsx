@@ -123,7 +123,7 @@ export default async function VideosPage() {
                     </Badge>
                   </div>
                   <CardDescription className="line-clamp-2 text-xs sm:text-sm">
-                    {video.target_question}
+                    {video.description || "No description available"}
                   </CardDescription>
                 </CardHeader>
                 <CardContent>

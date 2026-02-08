@@ -393,11 +393,9 @@ export async function updateVideo(
 
   const title = formData.get("title") as string;
   const description = formData.get("description") as string;
-  const transcript = formData.get("transcript") as string;
-  const targetQuestion = formData.get("target_question") as string;
 
-  if (!title || !targetQuestion) {
-    return { error: "Title and target question are required" };
+  if (!title) {
+    return { error: "Title is required" };
   }
 
   const { error } = await supabase
@@ -406,8 +404,6 @@ export async function updateVideo(
       title,
       slug: slugify(title),
       description: description || null,
-      transcript: transcript || null,
-      target_question: targetQuestion,
       updated_at: new Date().toISOString(),
     } as never)
     .eq("id", videoId)
@@ -496,37 +492,15 @@ export async function publishVideo(videoId: string): Promise<ActionState> {
     return { error: "Not authenticated" };
   }
 
-  // Check if hybrid page exists and has required content
-  type VideoWithHybridPage = {
-    id: string;
-    hybrid_pages:
-      | { introduction?: string | null }[]
-      | { introduction?: string | null }
-      | null;
-  };
-
   const { data: video } = await supabase
     .from("videos")
-    .select("*, hybrid_pages(*)")
+    .select("id")
     .eq("id", videoId)
     .eq("user_id", user.id)
-    .single<VideoWithHybridPage>();
+    .single<Pick<Video, "id">>();
 
   if (!video) {
     return { error: "Video not found" };
-  }
-
-  // Handle hybrid_pages being an array or single object
-  const hybridPages = video.hybrid_pages as
-    | { introduction?: string | null }[]
-    | { introduction?: string | null }
-    | null;
-  const hybridPage = Array.isArray(hybridPages) ? hybridPages[0] : hybridPages;
-
-  if (!hybridPage?.introduction) {
-    return {
-      error: "Please add an introduction to your hybrid page before publishing",
-    };
   }
 
   const { error } = await supabase

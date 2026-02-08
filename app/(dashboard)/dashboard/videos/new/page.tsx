@@ -43,7 +43,7 @@ export default async function NewVideoPage() {
         <div>
           <h1 className="text-2xl font-bold text-foreground">Add New Video</h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Create a Hybrid Page from a YouTube video
+            Import a YouTube video into your dashboard
           </p>
         </div>
         <Button variant="ghost" size="sm" asChild>

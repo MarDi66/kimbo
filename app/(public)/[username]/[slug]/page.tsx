@@ -166,12 +166,16 @@ export async function generateMetadata({
     hybridPage?.meta_description || video.description || video.target_question;
 
   const canonicalUrl = `${process.env.NEXT_PUBLIC_APP_URL}/${username}/${slug}`;
+  const markdownUrl = `${canonicalUrl}.md`;
 
   return {
     title,
     description,
     alternates: {
       canonical: canonicalUrl,
+      types: {
+        "text/markdown": markdownUrl,
+      },
     },
     openGraph: {
       title,
@@ -290,6 +294,7 @@ export default async function HybridPageView({ params }: { params: Params }) {
     provider === "api_video" ? "Watch full video" : "Watch on YouTube";
 
   const canonicalUrl = `${process.env.NEXT_PUBLIC_APP_URL}/${username}/${slug}`;
+  const markdownFilePath = `/${username}/${slug}.md`;
   const authorName = profile.display_name || profile.username;
   type RelatedVideo = Pick<
     Video,
@@ -578,6 +583,18 @@ export default async function HybridPageView({ params }: { params: Params }) {
             <span>/</span>
             <span className="text-foreground truncate">{video.title}</span>
           </nav>
+
+          <div className="mb-3 sm:mb-4">
+            <Link
+              href={markdownFilePath}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground sm:px-4 sm:text-sm"
+            >
+              Open markdown (.md)
+              <ExternalLink className="h-3.5 w-3.5" />
+            </Link>
+          </div>
 
           {/* Target Question Badge */}
           <div className="mb-3 sm:mb-4">

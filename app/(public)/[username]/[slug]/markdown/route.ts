@@ -1,7 +1,7 @@
 import { createClient } from "@/lib/supabase/server";
 import type { HybridPage, Profile, Video } from "@/types/database";
 
-type Params = { username: string; slug: string };
+type Params = Promise<{ username: string; slug: string }>;
 
 function formatChapterTimestamp(totalSeconds: number) {
   const hours = Math.floor(totalSeconds / 3600);
@@ -257,7 +257,7 @@ export async function GET(
   _request: Request,
   { params }: { params: Params },
 ) {
-  const { username, slug } = params;
+  const { username, slug } = await params;
   const supabase = await createClient();
 
   const { data: profile } = await supabase

@@ -27,14 +27,12 @@ import { Check, ExternalLink, Link as LinkIcon, PencilLine } from "lucide-react"
 interface PublishToggleProps {
   videoId: string;
   currentStatus: "draft" | "published" | "archived";
-  hasIntroduction: boolean;
   publicUrl: string | null;
 }
 
 export function PublishToggle({
   videoId,
   currentStatus,
-  hasIntroduction,
   publicUrl,
 }: PublishToggleProps) {
   const [isPending, startTransition] = useTransition();
@@ -185,7 +183,7 @@ export function PublishToggle({
               id="publish-toggle"
               checked={isPublished}
               onCheckedChange={handleTogglePublish}
-              disabled={isPending || (!hasIntroduction && !isPublished)}
+              disabled={isPending}
             />
             <Label htmlFor="publish-toggle" className="sr-only">
               {isPublished ? "Unpublish" : "Publish"}
@@ -193,15 +191,6 @@ export function PublishToggle({
           </div>
         </div>
       </div>
-
-      {!hasIntroduction && !isPublished && (
-        <div className="mt-4 rounded-md border border-yellow-500/20 bg-yellow-500/10 p-3">
-          <p className="text-sm text-yellow-700 dark:text-yellow-300">
-            <strong>Note:</strong> You need to add an introduction before you
-            can publish your hybrid page.
-          </p>
-        </div>
-      )}
 
       {isPublished && publicUrl && (
         <div className="mt-4 flex flex-col gap-3 rounded-md border border-border bg-muted/50 p-3 sm:flex-row sm:items-center sm:justify-between">

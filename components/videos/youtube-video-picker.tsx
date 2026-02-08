@@ -23,8 +23,6 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
 import { cn, formatDuration } from "@/lib/utils";
 import { createVideoFromYoutube } from "@/app/(dashboard)/dashboard/videos/actions";
 
@@ -59,7 +57,6 @@ export function YoutubeVideoPicker({
   const [isLoading, setIsLoading] = useState(true);
   const [isLoadingMore, setIsLoadingMore] = useState(false);
   const [dialogOpen, setDialogOpen] = useState(false);
-  const [userDescription, setUserDescription] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [createError, setCreateError] = useState<string | null>(null);
   const [isCreating, startTransition] = useTransition();
@@ -113,7 +110,6 @@ export function YoutubeVideoPicker({
 
   useEffect(() => {
     setDialogOpen(false);
-    setUserDescription("");
     setCreateError(null);
   }, [selected?.id]);
 
@@ -142,10 +138,7 @@ export function YoutubeVideoPicker({
     setCreateError(null);
 
     startTransition(async () => {
-      const result = await createVideoFromYoutube(
-        selected.id,
-        userDescription.trim() ? userDescription.trim() : null,
-      );
+      const result = await createVideoFromYoutube(selected.id);
       if (result.error) {
         console.error("Failed to create video:", result.error);
         setCreateError(result.error);
@@ -323,7 +316,7 @@ export function YoutubeVideoPicker({
         <CardHeader>
           <CardTitle className="text-lg sm:text-xl">Selected Video</CardTitle>
           <CardDescription className="text-sm">
-            We’ll auto-fill your hybrid page using AI.
+            We’ll import this video and generate the discoverability metadata automatically.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -409,10 +402,11 @@ export function YoutubeVideoPicker({
       <AlertDialog open={dialogOpen} onOpenChange={handleDialogChange}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Add details for better AI results</AlertDialogTitle>
+            <AlertDialogTitle>Create this video</AlertDialogTitle>
             <AlertDialogDescription>
-              Be precise. The more detail you provide about what the video teaches,
-              the better the AI draft will be.
+              We will import your video details, captions status, and transcript
+              (when available), then generate AI discoverability metadata in the
+              background.
             </AlertDialogDescription>
           </AlertDialogHeader>
 
@@ -452,21 +446,6 @@ export function YoutubeVideoPicker({
                     )}
                   </div>
                 </div>
-              </div>
-
-              <div className="space-y-2">
-                <Label htmlFor="video-description">Your description (optional)</Label>
-                <Textarea
-                  id="video-description"
-                  value={userDescription}
-                  onChange={(event) => setUserDescription(event.target.value)}
-                  placeholder="Explain the key steps, tools, constraints, and outcomes. Mention who it’s for and any prerequisites."
-                  className="min-h-32"
-                  disabled={isCreating}
-                />
-                <p className="text-xs text-muted-foreground">
-                  This will be used alongside the YouTube title and description.
-                </p>
               </div>
 
               {createError ? (

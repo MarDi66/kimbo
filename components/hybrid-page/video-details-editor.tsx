@@ -13,7 +13,6 @@ interface VideoDetailsEditorProps {
   initialData: {
     title: string;
     description: string | null;
-    target_question: string;
   };
 }
 
@@ -24,9 +23,6 @@ export function VideoDetailsEditor({
   const [isPending, startTransition] = useTransition();
   const [title, setTitle] = useState(initialData.title);
   const [description, setDescription] = useState(initialData.description || "");
-  const [targetQuestion, setTargetQuestion] = useState(
-    initialData.target_question,
-  );
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -57,23 +53,6 @@ export function VideoDetailsEditor({
         />
         <p className="text-sm text-muted-foreground">
           This will also update the URL slug for your hybrid page.
-        </p>
-      </div>
-
-      <div className="space-y-2">
-        <Label htmlFor="target_question">Target Question</Label>
-        <Input
-          id="target_question"
-          name="target_question"
-          placeholder="What question does this video answer?"
-          value={targetQuestion}
-          onChange={(e) => setTargetQuestion(e.target.value)}
-          required
-          className="text-sm sm:text-base"
-        />
-        <p className="text-sm text-muted-foreground">
-          The specific question AI users might ask that this video answers. Be
-          specific and natural.
         </p>
       </div>
 
