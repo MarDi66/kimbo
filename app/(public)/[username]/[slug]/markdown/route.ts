@@ -104,7 +104,7 @@ function toHybridMarkdown({
   const storedSections = parseSectionsFromDb(hybridPage?.sections);
   const hasStoredSections = Boolean(storedSections && storedSections.length > 0);
   const sections = hasStoredSections
-    ? storedSections
+    ? (storedSections ?? [])
     : deriveSectionsFromLegacyHybridPage(hybridPage);
   const sectionSummary = getSummaryFromSections(sections);
 
