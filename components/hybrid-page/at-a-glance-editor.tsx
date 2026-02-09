@@ -138,7 +138,7 @@ export function AtAGlanceEditor({
             <button
               type="button"
               onClick={() => removeOutcome(index)}
-              className="h-8 w-8 shrink-0 text-base-content/70 hover:text-error sm:h-9 sm:w-9"
+              className="btn btn-ghost btn-square btn-sm shrink-0 text-error sm:btn-md"
             >
               <Trash2 className="h-4 w-4" />
             </button>

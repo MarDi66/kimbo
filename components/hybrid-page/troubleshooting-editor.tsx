@@ -84,7 +84,7 @@ export function TroubleshootingEditor({
               <button
                 type="button"
                 onClick={() => removeItem(index)}
-                className="btn btn-ghost h-8 w-8 text-base-content/70 hover:text-error"
+                className="btn btn-ghost h-8 w-8 text-error"
               >
                 <Trash2 className="h-4 w-4" />
               </button>

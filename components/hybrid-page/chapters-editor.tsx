@@ -172,7 +172,7 @@ export function ChaptersEditor({
             <button
               type="button"
               onClick={() => removeChapter(index)}
-              className="btn btn-ghost h-9 w-9 shrink-0 self-start text-base-content/70 hover:text-error sm:self-auto"
+              className="btn btn-ghost h-9 w-9 shrink-0 self-start text-error sm:self-auto"
             >
               <Trash2 className="h-4 w-4" />
             </button>

@@ -203,13 +203,13 @@ export default async function DashboardPage() {
                 <Link
                   key={action.href}
                   href={action.href}
-                  className="group flex items-center gap-3 rounded-lg border border-base-300/50 p-3 transition-colors hover:bg-accent sm:p-4"
+                  className="flex items-center gap-3 rounded-lg border border-base-300/50 p-3 transition-colors hover:bg-base-200 sm:p-4"
                 >
                   <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/10 text-primary sm:h-10 sm:w-10">
                     {action.icon}
                   </div>
                   <div className="min-w-0 flex-1">
-                    <p className="text-sm font-medium text-base-content group-hover:text-primary transition-colors sm:text-base">
+                    <p className="text-sm font-medium text-base-content sm:text-base">
                       {action.title}
                     </p>
                     <p className="text-xs text-base-content/70 sm:text-sm">
@@ -344,7 +344,7 @@ async function RecentVideosList({ userId }: { userId: string }) {
         <Link
           key={video.id}
           href={`/dashboard/videos/${video.id}`}
-          className="flex items-center gap-3 rounded-lg border border-base-300/50 p-3 transition-colors hover:bg-accent sm:gap-4"
+          className="flex items-center gap-3 rounded-lg border border-base-300/50 p-3 transition-colors hover:bg-base-200 sm:gap-4"
         >
           {video.thumbnail_url ? (
             <Image

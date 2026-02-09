@@ -10,6 +10,7 @@ import {
   ExternalLink,
   LayoutDashboard,
   LogOut,
+  PanelLeft,
   Settings,
   User as UserIcon,
   Video,
@@ -44,56 +45,71 @@ const navItems = [
 ];
 
 export function AppSidebar({ user, profile }: AppSidebarProps) {
+  const displayName = profile?.display_name || profile?.username || "User";
   const initials =
-    (profile?.display_name || profile?.username || user.email)?.[0]?.toUpperCase() ||
-    "U";
+    (profile?.display_name || profile?.username || user.email)?.[0]?.toUpperCase() || "U";
 
   return (
-    <aside className="flex min-h-full w-72 flex-col border-r border-base-300 bg-base-200 text-base-content">
-      <header className="border-b border-base-300 p-4">
-        <Link href="/dashboard" className="flex items-center gap-2">
-          <Image
-            src="/kimbo_logo.webp"
-            alt="Kimbo Logo"
-            width={40}
-            height={40}
-            className="h-6 w-6"
-          />
-          <span className="text-lg font-semibold">Kimbo</span>
-        </Link>
+    <aside className="flex min-h-full flex-col items-start border-r border-base-300 bg-base-200 text-base-content transition-[width] duration-200 is-drawer-close:w-14 is-drawer-open:w-72">
+      <header className="w-full border-b border-base-300 p-2">
+        <div className="flex items-center justify-between gap-1">
+          <Link href="/dashboard" className="btn btn-ghost justify-start px-2">
+            <Image
+              src="/kimbo_logo.webp"
+              alt="Kimbo Logo"
+              width={40}
+              height={40}
+              className="h-6 w-6"
+            />
+            <span className="is-drawer-close:hidden text-lg font-semibold">Kimbo</span>
+          </Link>
+
+          <label
+            htmlFor="dashboard-drawer"
+            className="btn btn-ghost btn-square"
+            aria-label="Toggle sidebar"
+          >
+            <PanelLeft className="h-4 w-4 transition-transform duration-200 is-drawer-close:rotate-180" />
+          </label>
+        </div>
       </header>
 
-      <nav className="flex-1 p-3">
+      <nav className="w-full flex-1 p-2">
         <ul className="menu w-full rounded-box bg-base-100 p-2">
-          <li className="menu-title px-2">
+          <li className="menu-title px-2 is-drawer-close:hidden">
             <span>Workspace</span>
           </li>
           {navItems.map((item) => (
             <li key={item.href}>
-              <Link href={item.href} className="gap-3">
-                <item.icon className="h-4 w-4" />
-                <span>{item.label}</span>
+              <Link
+                href={item.href}
+                className="gap-3 is-drawer-close:tooltip is-drawer-close:tooltip-right"
+                data-tip={item.label}
+              >
+                <item.icon className="h-4 w-4 shrink-0" />
+                <span className="truncate is-drawer-close:hidden">{item.label}</span>
               </Link>
             </li>
           ))}
         </ul>
       </nav>
 
-      <footer className="border-t border-base-300 p-3">
+      <footer className="w-full border-t border-base-300 p-2">
         <details className="dropdown dropdown-top w-full">
-          <summary className="btn btn-ghost h-auto w-full justify-between px-2 py-2 normal-case">
-            <div className="flex min-w-0 items-center gap-3 overflow-hidden">
+          <summary
+            className="btn btn-ghost h-auto w-full justify-start px-2 py-2 normal-case is-drawer-close:tooltip is-drawer-close:tooltip-right"
+            data-tip={displayName}
+          >
+            <div className="flex min-w-0 flex-1 items-center gap-3 overflow-hidden">
               <Avatar className="h-9 w-9">
                 <AvatarFallback className="bg-base-300">{initials}</AvatarFallback>
               </Avatar>
-              <div className="min-w-0 text-left">
-                <p className="truncate text-sm font-medium">
-                  {profile?.display_name || profile?.username || "User"}
-                </p>
+              <div className="min-w-0 text-left is-drawer-close:hidden">
+                <p className="truncate text-sm font-medium">{displayName}</p>
                 <p className="truncate text-xs text-base-content/70">{user.email}</p>
               </div>
             </div>
-            <ChevronsUpDown className="h-4 w-4 opacity-60" />
+            <ChevronsUpDown className="h-4 w-4 opacity-60 is-drawer-close:hidden" />
           </summary>
 
           <ul className="menu dropdown-content z-[1] mt-2 w-56 rounded-box border border-base-300 bg-base-100 p-2 shadow-lg">

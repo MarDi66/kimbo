@@ -167,7 +167,7 @@ export function AvatarUpload({ profile }: AvatarUploadProps) {
                 className={`relative rounded-lg border-2 border-dashed p-4 text-center transition-colors ${
                   dragActive
                     ? "border-primary bg-primary/5"
-                    : "border-base-300 hover:border-primary/50"
+                    : "border-base-300 hover:bg-base-200"
                 }`}
                 onDragEnter={handleDrag}
                 onDragLeave={handleDrag}

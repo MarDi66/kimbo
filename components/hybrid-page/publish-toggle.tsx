@@ -131,7 +131,7 @@ export function PublishToggle({
                   <AlertDialogCancel>Cancel</AlertDialogCancel>
                   <AlertDialogAction
                     onClick={handleDelete}
-                    className="bg-error text-error-content hover:bg-error/90"
+                    variant="destructive"
                   >
                     Delete
                   </AlertDialogAction>

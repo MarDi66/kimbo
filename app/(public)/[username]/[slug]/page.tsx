@@ -2,6 +2,11 @@ import { notFound } from "next/navigation";
 import { headers } from "next/headers";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
+import {
+  getHybridSections,
+  getSectionAnchorId,
+  getSummaryFromSections,
+} from "@/lib/hybrid-sections";
 import type { Metadata } from "next";
 import type { Profile, Video, HybridPage } from "@/types/database";
 import Image from "next/image";
@@ -161,9 +166,14 @@ export async function generateMetadata({
   }
 
   const hybridPage = video.hybrid_pages;
+  const hybridSections = getHybridSections(hybridPage);
+  const sectionSummary = getSummaryFromSections(hybridSections);
   const title = hybridPage?.meta_title || video.title;
   const description =
-    hybridPage?.meta_description || video.description || video.target_question;
+    hybridPage?.meta_description ||
+    sectionSummary ||
+    video.description ||
+    video.target_question;
 
   const canonicalUrl = `${process.env.NEXT_PUBLIC_APP_URL}/${username}/${slug}`;
   const markdownUrl = `${canonicalUrl}.md`;
@@ -258,20 +268,39 @@ export default async function HybridPageView({ params }: { params: Params }) {
   logCrawlerVisit(video.id, `/${username}/${slug}`, userAgent, ipAddress, botName);
 
   const hybridPage = video.hybrid_pages;
-  const keyTakeaways = (hybridPage?.key_takeaways as string[]) || [];
-  const keyOutcomes = (hybridPage?.key_outcomes as string[]) || [];
-  const steps =
-    (hybridPage?.steps as { title: string; description: string }[]) || [];
-  const toolsMentioned =
-    (hybridPage?.tools_mentioned as { name: string; url?: string }[]) || [];
-  const constraints = (hybridPage?.constraints as string[]) || [];
-  const summary = hybridPage?.summary || null;
-  const whoItsFor = hybridPage?.who_its_for || null;
-  const timeRequiredMinutes = hybridPage?.time_required_minutes ?? null;
-  const troubleshooting =
-    (hybridPage?.troubleshooting as { problem: string; fix: string }[]) || [];
-  const finalChecklist = (hybridPage?.final_checklist as string[]) || [];
-  const faq = (hybridPage?.faq as { question: string; answer: string }[]) || [];
+  const hybridSections = getHybridSections(hybridPage);
+  const hasHybridSections = hybridSections.length > 0;
+  const sectionSummary = getSummaryFromSections(hybridSections);
+  const keyTakeaways = hasHybridSections
+    ? []
+    : ((hybridPage?.key_takeaways as string[]) || []);
+  const keyOutcomes = hasHybridSections
+    ? []
+    : ((hybridPage?.key_outcomes as string[]) || []);
+  const steps = hasHybridSections
+    ? []
+    : ((hybridPage?.steps as { title: string; description: string }[]) || []);
+  const toolsMentioned = hasHybridSections
+    ? []
+    : ((hybridPage?.tools_mentioned as { name: string; url?: string }[]) || []);
+  const constraints = hasHybridSections
+    ? []
+    : ((hybridPage?.constraints as string[]) || []);
+  const summary = hasHybridSections ? null : (hybridPage?.summary || null);
+  const whoItsFor = hasHybridSections ? null : (hybridPage?.who_its_for || null);
+  const timeRequiredMinutes = hasHybridSections
+    ? null
+    : (hybridPage?.time_required_minutes ?? null);
+  const introduction = hasHybridSections ? null : (hybridPage?.introduction || null);
+  const troubleshooting = hasHybridSections
+    ? []
+    : ((hybridPage?.troubleshooting as { problem: string; fix: string }[]) || []);
+  const finalChecklist = hasHybridSections
+    ? []
+    : ((hybridPage?.final_checklist as string[]) || []);
+  const faq = hasHybridSections
+    ? []
+    : ((hybridPage?.faq as { question: string; answer: string }[]) || []);
   const chapters =
     (video.chapters as { start_seconds: number; title: string }[]) || [];
 
@@ -355,6 +384,7 @@ export default async function HybridPageView({ params }: { params: Params }) {
         name: hybridPage?.meta_title || video.title,
         description:
           hybridPage?.meta_description ||
+          sectionSummary ||
           video.description ||
           video.target_question,
         inLanguage: "en-US",
@@ -380,7 +410,8 @@ export default async function HybridPageView({ params }: { params: Params }) {
         "@type": "VideoObject",
         "@id": `${canonicalUrl}#video`,
         name: video.title,
-        description: summary || video.description || video.target_question,
+        description:
+          sectionSummary || summary || video.description || video.target_question,
         thumbnailUrl: video.thumbnail_url ? [video.thumbnail_url] : undefined,
         uploadDate: video.published_at || video.created_at,
         contentUrl,
@@ -410,6 +441,7 @@ export default async function HybridPageView({ params }: { params: Params }) {
         headline: video.title,
         description:
           hybridPage?.meta_description ||
+          sectionSummary ||
           video.description ||
           video.target_question,
         image: video.thumbnail_url,
@@ -430,13 +462,17 @@ export default async function HybridPageView({ params }: { params: Params }) {
           "@id": canonicalUrl,
         },
         articleBody: [
-          hybridPage?.introduction,
-          keyTakeaways.length > 0
-            ? `Key Takeaways: ${keyTakeaways.join(". ")}`
-            : null,
-          steps.length > 0
-            ? `Steps: ${steps.map((s, i) => `${i + 1}. ${s.title}: ${s.description}`).join(" ")}`
-            : null,
+          ...(hasHybridSections
+            ? hybridSections.map((section) => `${section.title}: ${section.content}`)
+            : [
+                introduction,
+                keyTakeaways.length > 0
+                  ? `Key Takeaways: ${keyTakeaways.join(". ")}`
+                  : null,
+                steps.length > 0
+                  ? `Steps: ${steps.map((s, i) => `${i + 1}. ${s.title}: ${s.description}`).join(" ")}`
+                  : null,
+              ]),
           video.transcript,
         ]
           .filter(Boolean)
@@ -534,21 +570,21 @@ export default async function HybridPageView({ params }: { params: Params }) {
           <nav className="mb-4 flex items-center gap-1.5 text-xs text-base-content/70 sm:mb-6 sm:gap-2 sm:text-sm">
             <Link
               href="/"
-              className="hover:text-base-content transition-colors hidden sm:inline"
+              className="link link-hover hidden text-base-content/70 no-underline sm:inline"
             >
               Home
             </Link>
             <span className="badge hidden sm:inline">/</span>
             <Link
               href="/videos"
-              className="hover:text-base-content transition-colors"
+              className="link link-hover text-base-content/70 no-underline"
             >
               Videos
             </Link>
             <span>/</span>
             <Link
               href={`/${username}`}
-              className="hover:text-base-content transition-colors truncate"
+              className="link link-hover truncate text-base-content/70 no-underline"
             >
               {authorName}
             </Link>
@@ -561,7 +597,7 @@ export default async function HybridPageView({ params }: { params: Params }) {
               href={markdownFilePath}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-full border border-base-300 bg-base-100 px-3 py-1.5 text-xs font-medium text-base-content/70 transition-colors hover:text-base-content sm:px-4 sm:text-sm"
+              className="btn btn-outline btn-sm inline-flex items-center gap-1.5 rounded-full px-3 text-xs sm:px-4 sm:text-sm"
             >
               Open markdown (.md)
               <ExternalLink className="h-3.5 w-3.5" />
@@ -705,15 +741,44 @@ export default async function HybridPageView({ params }: { params: Params }) {
             )}
           </div>
 
+          {hasHybridSections && (
+            <section className="mt-8 space-y-3 sm:mt-12 sm:space-y-4" id="sections">
+              <h2 className="text-xl font-bold text-base-content sm:text-2xl">
+                Hybrid Page Sections
+              </h2>
+              <div className="space-y-3 sm:space-y-4">
+                {hybridSections.map((section) => (
+                  <article
+                    key={section.id}
+                    id={getSectionAnchorId(section.id)}
+                    className="rounded-lg border border-base-300 bg-base-100 p-3 sm:p-4"
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <h3 className="text-base font-semibold text-base-content sm:text-lg">
+                        {section.title}
+                      </h3>
+                      <span className="rounded-full bg-base-200 px-2 py-0.5 text-xs text-base-content/70">
+                        {section.type}
+                      </span>
+                    </div>
+                    <p className="mt-2 whitespace-pre-wrap text-sm text-base-content/80 leading-relaxed sm:text-base">
+                      {section.content}
+                    </p>
+                  </article>
+                ))}
+              </div>
+            </section>
+          )}
+
           {/* Introduction */}
-          {hybridPage?.introduction && (
+          {introduction && (
             <section className="mt-8 sm:mt-12" id="introduction">
               <h2 className="text-xl font-bold text-base-content sm:text-2xl">
                 Introduction
               </h2>
               <div className="prose prose-neutral mt-3 max-w-none sm:mt-4">
                 <p className="text-base leading-relaxed text-base-content/70 sm:text-lg">
-                  {hybridPage.introduction}
+                  {introduction}
                 </p>
               </div>
             </section>
@@ -765,7 +830,7 @@ export default async function HybridPageView({ params }: { params: Params }) {
                           href={chapterLink}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="font-medium text-primary hover:underline"
+                          className="link link-hover link-primary font-medium no-underline"
                         >
                           {chapter.title}
                         </a>
@@ -866,14 +931,14 @@ export default async function HybridPageView({ params }: { params: Params }) {
                 {toolsMentioned.map((tool, index) => (
                   <li
                     key={index}
-                    className="rounded-lg border border-base-300 bg-base-100 p-3 transition-colors hover:bg-accent sm:p-4"
+                    className="rounded-lg border border-base-300 bg-base-100 p-3 transition-colors hover:bg-base-200 sm:p-4"
                   >
                     {tool.url ? (
                       <a
                         href={tool.url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="flex items-center justify-between text-sm font-medium text-primary hover:underline sm:text-base"
+                        className="link link-hover link-primary flex items-center justify-between text-sm font-medium no-underline sm:text-base"
                       >
                         <span className="badge truncate">{tool.name}</span>
                         <ExternalLink className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" />
@@ -942,7 +1007,7 @@ export default async function HybridPageView({ params }: { params: Params }) {
                 Full Transcript
               </h2>
               <details className="mt-3 rounded-lg border border-base-300 sm:mt-4">
-                <summary className="cursor-pointer p-3 text-sm font-medium text-base-content hover:bg-accent transition-colors rounded-lg sm:p-4 sm:text-base">
+                <summary className="cursor-pointer rounded-lg p-3 text-sm font-medium text-base-content transition-colors hover:bg-base-200 sm:p-4 sm:text-base">
                   Show transcript
                 </summary>
                 <div className="border-t border-base-300 p-3 sm:p-4">
@@ -963,7 +1028,7 @@ export default async function HybridPageView({ params }: { params: Params }) {
                 </h2>
                 <Link
                   href={`/${username}`}
-                  className="text-xs font-medium text-primary hover:underline sm:text-sm"
+                  className="link link-hover link-primary text-xs font-medium no-underline sm:text-sm"
                 >
                   View all
                 </Link>
@@ -973,7 +1038,7 @@ export default async function HybridPageView({ params }: { params: Params }) {
                   <Link
                     key={relatedVideo.id}
                     href={`/${username}/${relatedVideo.slug}`}
-                    className="group rounded-lg border border-base-300 bg-base-100 p-3 transition-colors hover:bg-accent sm:p-4"
+                    className="rounded-lg border border-base-300 bg-base-100 p-3 transition-colors hover:bg-base-200 sm:p-4"
                   >
                     <div className="flex gap-3">
                       <div className="relative h-16 w-28 shrink-0 overflow-hidden rounded-md bg-base-200 sm:h-20 sm:w-32">
@@ -982,7 +1047,7 @@ export default async function HybridPageView({ params }: { params: Params }) {
                             src={relatedVideo.thumbnail_url}
                             alt={relatedVideo.title}
                             fill
-                            className="object-cover transition-transform group-hover:scale-105"
+                            className="object-cover"
                           />
                         ) : (
                           <div className="flex h-full w-full items-center justify-center text-base-content/70">
@@ -1027,10 +1092,10 @@ export default async function HybridPageView({ params }: { params: Params }) {
                 href={ctaUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className={`mt-4 inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold text-white transition-colors sm:px-6 sm:py-3 ${
+                className={`btn mt-4 inline-flex items-center gap-2 rounded-full px-5 text-sm sm:px-6 ${
                   provider === "youtube"
-                    ? "bg-red-600 hover:bg-red-500"
-                    : "bg-primary hover:bg-primary/90"
+                    ? "btn-error"
+                    : "btn-primary"
                 }`}
               >
                 {provider === "youtube" ? (
@@ -1044,11 +1109,13 @@ export default async function HybridPageView({ params }: { params: Params }) {
           </section>
 
           {/* Table of Contents (for long pages) */}
-          {(keyTakeaways.length > 0 ||
+          {(hasHybridSections ||
+            keyTakeaways.length > 0 ||
             steps.length > 0 ||
             keyOutcomes.length > 0 ||
             summary ||
             whoItsFor ||
+            introduction ||
             timeRequiredMinutes ||
             chapters.length > 0 ||
             troubleshooting.length > 0 ||
@@ -1062,17 +1129,29 @@ export default async function HybridPageView({ params }: { params: Params }) {
                   On this page
                 </h3>
                 <ul className="space-y-1 text-sm">
-                  {hybridPage?.introduction && (
+                  {hasHybridSections &&
+                    hybridSections.map((section) => (
+                      <li key={`toc-${section.id}`}>
+                        <a
+                          href={`#${getSectionAnchorId(section.id)}`}
+                          className="link link-hover text-base-content/70 no-underline"
+                        >
+                          {section.title}
+                        </a>
+                      </li>
+                    ))}
+                  {!hasHybridSections && introduction && (
                     <li>
                       <a
                         href="#introduction"
-                        className="text-base-content/70 hover:text-base-content transition-colors"
+                        className="link link-hover text-base-content/70 no-underline"
                       >
                         Introduction
                       </a>
                     </li>
                   )}
-                  {(summary ||
+                  {!hasHybridSections &&
+                    (summary ||
                     whoItsFor ||
                     timeRequiredMinutes ||
                     keyOutcomes.length > 0 ||
@@ -1080,17 +1159,17 @@ export default async function HybridPageView({ params }: { params: Params }) {
                     <li>
                       <a
                         href="#at-a-glance"
-                        className="text-base-content/70 hover:text-base-content transition-colors"
+                        className="link link-hover text-base-content/70 no-underline"
                       >
                         At a glance
                       </a>
                     </li>
                   )}
-                  {keyTakeaways.length > 0 && (
+                  {!hasHybridSections && keyTakeaways.length > 0 && (
                     <li>
                       <a
                         href="#key-takeaways"
-                        className="text-base-content/70 hover:text-base-content transition-colors"
+                        className="link link-hover text-base-content/70 no-underline"
                       >
                         Key Takeaways
                       </a>
@@ -1100,67 +1179,67 @@ export default async function HybridPageView({ params }: { params: Params }) {
                     <li>
                       <a
                         href="#chapters"
-                        className="text-base-content/70 hover:text-base-content transition-colors"
+                        className="link link-hover text-base-content/70 no-underline"
                       >
                         Chapters
                       </a>
                     </li>
                   )}
-                  {steps.length > 0 && (
+                  {!hasHybridSections && steps.length > 0 && (
                     <li>
                       <a
                         href="#steps"
-                        className="text-base-content/70 hover:text-base-content transition-colors"
+                        className="link link-hover text-base-content/70 no-underline"
                       >
                         Steps
                       </a>
                     </li>
                   )}
-                  {troubleshooting.length > 0 && (
+                  {!hasHybridSections && troubleshooting.length > 0 && (
                     <li>
                       <a
                         href="#troubleshooting"
-                        className="text-base-content/70 hover:text-base-content transition-colors"
+                        className="link link-hover text-base-content/70 no-underline"
                       >
                         Troubleshooting
                       </a>
                     </li>
                   )}
-                  {finalChecklist.length > 0 && (
+                  {!hasHybridSections && finalChecklist.length > 0 && (
                     <li>
                       <a
                         href="#checklist"
-                        className="text-base-content/70 hover:text-base-content transition-colors"
+                        className="link link-hover text-base-content/70 no-underline"
                       >
                         Final Checklist
                       </a>
                     </li>
                   )}
-                  {toolsMentioned.length > 0 && (
+                  {!hasHybridSections && toolsMentioned.length > 0 && (
                     <li>
                       <a
                         href="#tools"
-                        className="text-base-content/70 hover:text-base-content transition-colors"
+                        className="link link-hover text-base-content/70 no-underline"
                       >
                         Tools
                       </a>
                     </li>
                   )}
-                  {constraints.length > 0 && (
+                  {!hasHybridSections && constraints.length > 0 && (
                     <li>
                       <a
                         href="#notes"
-                        className="text-base-content/70 hover:text-base-content transition-colors"
+                        className="link link-hover text-base-content/70 no-underline"
                       >
                         Notes
                       </a>
                     </li>
                   )}
-                  {faq.length > 0 && (
+                  {!hasHybridSections && faq.length > 0 && (
                     <li>
                       <a
                         href="#faq"
-                        className="text-base-content/70 hover:text-base-content transition-colors"
+                        className="link link-hover text-base-content/70 no-underline"
                       >
                         FAQ
                       </a>
@@ -1170,7 +1249,7 @@ export default async function HybridPageView({ params }: { params: Params }) {
                     <li>
                       <a
                         href="#transcript"
-                        className="text-base-content/70 hover:text-base-content transition-colors"
+                        className="link link-hover text-base-content/70 no-underline"
                       >
                         Transcript
                       </a>

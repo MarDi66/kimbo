@@ -214,7 +214,7 @@ export function TranscriptUpload({
               className={`relative rounded-lg border-2 border-dashed p-6 text-center transition-colors sm:p-8 ${
                 dragActive
                   ? "border-primary bg-primary/5"
-                  : "border-base-300 hover:border-primary/50"
+                  : "border-base-300 hover:bg-base-200"
               }`}
               onDragEnter={handleDrag}
               onDragLeave={handleDrag}

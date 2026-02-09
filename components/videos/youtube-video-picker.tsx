@@ -277,8 +277,8 @@ export function YoutubeVideoPicker({
                     type="button"
                     onClick={() => setSelected(video)}
                     className={cn(
-                      "flex w-full items-start gap-3 rounded-lg border border-base-300/60 bg-base-100 p-3 text-left transition hover:border-primary/50 hover:bg-accent/40",
-                      isSelected && "border-primary/60 bg-accent/40",
+                      "flex w-full items-start gap-3 rounded-lg border border-base-300/60 bg-base-100 p-3 text-left transition-colors hover:bg-base-200",
+                      isSelected && "border-primary bg-base-200",
                     )}
                   >
                     {itemContent}

@@ -129,14 +129,14 @@ export default async function PublicCreatorPage({ params }: { params: Params }) 
         <section className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {videoItems.map((video) => (
             <article key={video.id} className="card card-border overflow-hidden border-base-300/60 bg-base-100">
-              <Link href={`/${username}/${video.slug}`} className="group block">
+              <Link href={`/${username}/${video.slug}`} className="block">
                 <div className="relative aspect-video bg-base-200">
                   {video.thumbnail_url ? (
                     <Image
                       src={video.thumbnail_url}
                       alt={video.title}
                       fill
-                      className="object-cover transition-transform group-hover:scale-105"
+                      className="object-cover"
                     />
                   ) : (
                     <div className="flex h-full w-full items-center justify-center text-base-content/70">

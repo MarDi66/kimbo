@@ -68,7 +68,7 @@ export default function VerifyPage() {
           Having trouble?{" "}
           <a
             href="mailto:support@kimbo.ai"
-            className="font-medium text-primary hover:text-primary/90 transition-colors"
+            className="link link-hover link-primary font-medium no-underline"
           >
             Contact support
           </a>

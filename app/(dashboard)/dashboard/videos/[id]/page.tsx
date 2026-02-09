@@ -3,12 +3,9 @@ import { notFound, redirect } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
-import type { Profile, Video } from "@/types/database";
-import {
-  PublishToggle,
-  TranscriptUpload,
-  VideoDetailsEditor,
-} from "@/components/hybrid-page";
+import type { HybridPage, Profile, Video } from "@/types/database";
+import { PublishToggle, TranscriptUpload, AIUpdateEditor } from "@/components/hybrid-page";
+import { getHybridSections } from "@/lib/hybrid-sections";
 
 export const metadata: Metadata = {
   title: "Edit Video",
@@ -67,6 +64,18 @@ export default async function VideoEditPage({ params }: VideoEditPageProps) {
     .eq("id", user.id)
     .single<Pick<Profile, "username">>();
 
+  const { data: hybridPage, error: hybridPageError } = await supabase
+    .from("hybrid_pages")
+    .select("*")
+    .eq("video_id", video.id)
+    .maybeSingle<HybridPage>();
+
+  if (hybridPageError) {
+    console.error("Failed to load hybrid page sections:", hybridPageError);
+  }
+
+  const initialSections = getHybridSections(hybridPage);
+
   const publicUrl = profile?.username
     ? `/${profile.username}/${video.slug}`
     : null;
@@ -82,12 +91,12 @@ export default async function VideoEditPage({ params }: VideoEditPageProps) {
       <div className="space-y-3">
         <Link
           href="/dashboard/videos"
-          className="inline-flex items-center text-sm text-base-content/70 transition-colors hover:text-base-content"
+          className="link link-hover inline-flex items-center text-sm text-base-content/70 no-underline"
         >
           <ArrowLeft className="mr-1 h-4 w-4" />
           Back to Videos
         </Link>
-        <h1 className="text-xl font-bold text-base-content sm:text-2xl break-words">
+        <h1 className="text-xl font-bold text-base-content sm:text-2xl wrap-break-word">
           {video.title}
         </h1>
       </div>
@@ -98,25 +107,12 @@ export default async function VideoEditPage({ params }: VideoEditPageProps) {
         publicUrl={publicUrl}
       />
 
-      <div className="border-base-300/50">
-        <div>
-          <div>Video Details</div>
-        </div>
-        <div>
-          <VideoDetailsEditor
-            videoId={video.id}
-            initialData={{
-              title: video.title,
-              description: video.description,
-            }}
-          />
-        </div>
-      </div>
+      <AIUpdateEditor videoId={video.id} initialSections={initialSections} />
 
       <section className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-base font-semibold text-base-content sm:text-lg">
-            Captions and Transcript
+            Source Transcript
           </h2>
           <div className="flex flex-wrap items-center gap-2">
             <span className={captionsStatus.className}>{captionsStatus.label}</span>

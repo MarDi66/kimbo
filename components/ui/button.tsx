@@ -31,7 +31,7 @@ const buttonVariantClasses: Record<ButtonVariant, string> = {
   outline: "btn-outline",
   secondary: "btn-secondary",
   ghost: "btn-ghost",
-  link: "btn-link no-underline hover:underline",
+  link: "btn-link",
 };
 
 const buttonSizeClasses: Record<ButtonSize, string> = {

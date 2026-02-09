@@ -163,6 +163,7 @@ export type Database = {
         Row: {
           id: string;
           video_id: string;
+          sections: Json;
           introduction: string | null;
           summary: string | null;
           who_its_for: string | null;
@@ -184,6 +185,7 @@ export type Database = {
         Insert: {
           id?: string;
           video_id: string;
+          sections?: Json;
           introduction?: string | null;
           summary?: string | null;
           who_its_for?: string | null;
@@ -205,6 +207,7 @@ export type Database = {
         Update: {
           id?: string;
           video_id?: string;
+          sections?: Json;
           introduction?: string | null;
           summary?: string | null;
           who_its_for?: string | null;

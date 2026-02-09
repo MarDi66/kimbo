@@ -1,0 +1,190 @@
+import { NextResponse } from "next/server";
+import { generateText, Output } from "ai";
+import { openai } from "@ai-sdk/openai";
+import { createClient } from "@/lib/supabase/server";
+import {
+  deriveSectionsFromLegacyHybridPage,
+  parseSectionsFromDb,
+} from "@/lib/hybrid-sections";
+import type { HybridPage, Video } from "@/types/database";
+import {
+  aiHybridUpdateRequestSchema,
+  aiHybridUpdateResponseSchema,
+  type HybridSection,
+} from "@/types/hybrid-sections";
+
+export const runtime = "nodejs";
+
+const model = openai("gpt-4o");
+const MAX_TRANSCRIPT_CONTEXT_CHARS = 12000;
+
+function truncateTranscript(transcript: string | null) {
+  if (!transcript) {
+    return "No transcript available.";
+  }
+
+  if (transcript.length <= MAX_TRANSCRIPT_CONTEXT_CHARS) {
+    return transcript;
+  }
+
+  return `${transcript.slice(0, MAX_TRANSCRIPT_CONTEXT_CHARS)}\n\n[Transcript truncated for context length]`;
+}
+
+function buildPrompt(params: {
+  userPrompt: string;
+  videoTitle: string;
+  currentSections: HybridSection[];
+  transcript: string;
+}) {
+  return [
+    "You are an editor for a hybrid video page.",
+    "This hybrid page exists to make the video discoverable, understandable, and citable by LLMs and AI search engines.",
+    "Optimize edits for machine-readability and retrieval (clear structure, explicit terminology, and concrete details).",
+    "Keep the writing factual, scannable, and keyword-specific (tools, APIs, concepts, commands) so LLMs can accurately answer questions about the video.",
+    "Apply the user request to the provided sections.",
+    "Return ONLY JSON that matches the required schema.",
+    "Rules:",
+    "- Keep section ids stable when editing existing sections.",
+    "- You may add, remove, or reorder sections if needed.",
+    '- Use concise "Simple Markdown" in content (plain text, bullets, numbered lists).',
+    '- Do not add transcript or captions sections. Transcript is provided only as context.',
+    "- Prefer short, descriptive section titles and avoid filler.",
+    "",
+    `Video title:\n${params.videoTitle}`,
+    "",
+    `User request:\n${params.userPrompt}`,
+    "",
+    `Current sections JSON:\n${JSON.stringify(params.currentSections, null, 2)}`,
+    "",
+    `Transcript context:\n${params.transcript}`,
+  ].join("\n");
+}
+
+export async function POST(request: Request) {
+  const supabase = await createClient();
+
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    return NextResponse.json({ error: "Not authenticated" }, { status: 401 });
+  }
+
+  const body = await request
+    .json()
+    .catch(() => null);
+
+  const parsedInput = aiHybridUpdateRequestSchema.safeParse(body);
+
+  if (!parsedInput.success) {
+    return NextResponse.json(
+      {
+        error: "Invalid request payload",
+        details: parsedInput.error.flatten(),
+      },
+      { status: 400 },
+    );
+  }
+
+  const { videoId, userPrompt, currentSections: requestSections } = parsedInput.data;
+
+  const { data: video, error: videoError } = await supabase
+    .from("videos")
+    .select("id, user_id, title, transcript")
+    .eq("id", videoId)
+    .eq("user_id", user.id)
+    .maybeSingle<Pick<Video, "id" | "user_id" | "title" | "transcript">>();
+
+  if (videoError) {
+    console.error("Failed to load video for AI update:", videoError);
+    return NextResponse.json({ error: "Failed to load video" }, { status: 500 });
+  }
+
+  if (!video) {
+    return NextResponse.json({ error: "Video not found" }, { status: 404 });
+  }
+
+  const { data: hybridPage, error: hybridPageError } = await supabase
+    .from("hybrid_pages")
+    .select("*")
+    .eq("video_id", video.id)
+    .maybeSingle<HybridPage>();
+
+  if (hybridPageError) {
+    console.error("Failed to load hybrid page for AI update:", hybridPageError);
+    return NextResponse.json(
+      { error: "Failed to load hybrid page" },
+      { status: 500 },
+    );
+  }
+
+  const dbSections = parseSectionsFromDb(hybridPage?.sections);
+  const currentSections =
+    dbSections && dbSections.length > 0
+      ? dbSections
+      : deriveSectionsFromLegacyHybridPage(hybridPage);
+  const fallbackSections =
+    currentSections.length > 0 ? currentSections : requestSections || [];
+
+  const prompt = buildPrompt({
+    userPrompt,
+    videoTitle: video.title,
+    currentSections: fallbackSections,
+    transcript: truncateTranscript(video.transcript),
+  });
+
+  let aiOutput: unknown;
+
+  try {
+    const { output } = await generateText({
+      model,
+      output: Output.object({ schema: aiHybridUpdateResponseSchema }),
+      prompt,
+    });
+
+    aiOutput = output;
+  } catch (error) {
+    console.error("AI generation failed for hybrid update:", error);
+    return NextResponse.json(
+      { error: "AI failed to generate a valid update" },
+      { status: 502 },
+    );
+  }
+
+  const parsedOutput = aiHybridUpdateResponseSchema.safeParse(aiOutput);
+
+  if (!parsedOutput.success) {
+    console.error("AI response failed validation:", parsedOutput.error);
+    return NextResponse.json(
+      { error: "AI returned an invalid response format" },
+      { status: 502 },
+    );
+  }
+
+  const { updatedSections, summary } = parsedOutput.data;
+
+  const { error: saveError } = await supabase
+    .from("hybrid_pages")
+    .upsert(
+      {
+        video_id: video.id,
+        sections: updatedSections,
+        updated_at: new Date().toISOString(),
+      } as never,
+      { onConflict: "video_id" },
+    );
+
+  if (saveError) {
+    console.error("Failed to persist updated hybrid sections:", saveError);
+    return NextResponse.json(
+      { error: "Failed to persist AI update" },
+      { status: 500 },
+    );
+  }
+
+  return NextResponse.json({
+    updatedSections,
+    summary,
+  });
+}

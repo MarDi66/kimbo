@@ -41,7 +41,7 @@ export default async function DashboardLayout({
             <div className="navbar-start gap-2">
               <label
                 htmlFor="dashboard-drawer"
-                className="btn btn-ghost btn-sm btn-square lg:hidden"
+                className="drawer-button btn btn-ghost btn-sm btn-square lg:hidden"
                 aria-label="Open sidebar"
               >
                 <PanelLeft className="h-4 w-4" />
@@ -60,7 +60,7 @@ export default async function DashboardLayout({
           </main>
         </div>
 
-        <div className="drawer-side z-40">
+        <div className="drawer-side z-40 is-drawer-close:overflow-visible">
           <label
             htmlFor="dashboard-drawer"
             aria-label="Close sidebar"

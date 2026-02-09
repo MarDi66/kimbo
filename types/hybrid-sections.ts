@@ -1,0 +1,53 @@
+import { z } from "zod";
+
+export const hybridSectionSchema = z.object({
+  id: z.string().trim().min(1).max(120),
+  title: z.string().trim().min(1).max(120),
+  type: z
+    .string()
+    .trim()
+    .min(2)
+    .max(40)
+    .regex(/^[a-z0-9-]+$/),
+  content: z.string().trim().min(1).max(20000),
+});
+
+function withUniqueIds<T extends z.ZodType<readonly unknown[]>>(schema: T) {
+  return schema.refine((sections) => {
+    const ids = new Set(
+      sections
+        .map((section) =>
+          typeof section === "object" && section
+            ? (section as { id?: unknown }).id
+            : null,
+        )
+        .filter((id): id is string => typeof id === "string"),
+    );
+
+    return ids.size === sections.length;
+  }, "Section ids must be unique");
+}
+
+export const storedHybridSectionsSchema = withUniqueIds(
+  z.array(hybridSectionSchema).max(50),
+);
+
+export const updatedHybridSectionsSchema = withUniqueIds(
+  z.array(hybridSectionSchema).min(1).max(50),
+);
+
+export const aiHybridUpdateRequestSchema = z.object({
+  videoId: z.string().uuid(),
+  userPrompt: z.string().trim().min(4).max(4000),
+  currentSections: storedHybridSectionsSchema.optional(),
+});
+
+export const aiHybridUpdateResponseSchema = z.object({
+  updatedSections: updatedHybridSectionsSchema,
+  summary: z.string().trim().min(4).max(2000),
+});
+
+export type HybridSection = z.infer<typeof hybridSectionSchema>;
+export type StoredHybridSections = z.infer<typeof storedHybridSectionsSchema>;
+export type AIHybridUpdateRequest = z.infer<typeof aiHybridUpdateRequestSchema>;
+export type AIHybridUpdateResponse = z.infer<typeof aiHybridUpdateResponseSchema>;

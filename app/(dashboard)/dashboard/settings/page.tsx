@@ -65,7 +65,7 @@ export default async function SettingsPage({
         </div>
         <Link
           href="/dashboard"
-          className="inline-flex items-center text-sm text-base-content/70 hover:text-base-content transition-colors"
+          className="link link-hover inline-flex items-center text-sm text-base-content/70 no-underline"
         >
           <ArrowLeft className="mr-1.5 h-4 w-4" />
           Back to Dashboard

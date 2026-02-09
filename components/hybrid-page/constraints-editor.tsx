@@ -75,7 +75,7 @@ export function ConstraintsEditor({
             <button
               type="button"
               onClick={() => removeConstraint(index)}
-              className="btn btn-ghost h-8 w-8 shrink-0 text-base-content/70 hover:text-error sm:h-9 sm:w-9"
+              className="btn btn-ghost h-8 w-8 shrink-0 text-error sm:h-9 sm:w-9"
             >
               <Trash2 className="h-4 w-4" />
             </button>

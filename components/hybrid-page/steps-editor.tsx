@@ -109,7 +109,7 @@ export function StepsEditor({ videoId, initialSteps }: StepsEditorProps) {
                 <button
                   type="button"
                   onClick={() => removeStep(index)}
-                  className="btn btn-ghost h-7 w-7 text-base-content/70 hover:text-error sm:h-8 sm:w-8"
+                  className="btn btn-ghost h-7 w-7 text-error sm:h-8 sm:w-8"
                 >
                   <Trash2 className="h-4 w-4" />
                 </button>

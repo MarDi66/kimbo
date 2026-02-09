@@ -549,7 +549,7 @@ export default async function AnalyticsDashboardPage() {
                       <div className="min-w-0">
                         <Link
                           href={`/dashboard/videos/${video.id}`}
-                          className="truncate font-medium text-base-content hover:text-primary"
+                          className="link link-hover truncate font-medium text-base-content no-underline"
                         >
                           {video.title}
                         </Link>

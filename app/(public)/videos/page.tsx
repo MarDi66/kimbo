@@ -102,14 +102,14 @@ export default async function PublicVideosPage() {
 
             return (
               <article key={video.id} className="card card-border overflow-hidden border-base-300/60 bg-base-100">
-                <Link href={videoUrl} className="group block">
+                <Link href={videoUrl} className="block">
                   <div className="relative aspect-video bg-base-200">
                     {video.thumbnail_url ? (
                       <Image
                         src={video.thumbnail_url}
                         alt={video.title}
                         fill
-                        className="object-cover transition-transform group-hover:scale-105"
+                        className="object-cover"
                       />
                     ) : (
                       <div className="flex h-full w-full items-center justify-center text-base-content/70">
@@ -126,7 +126,7 @@ export default async function PublicVideosPage() {
                 </Link>
                 <div className="flex flex-wrap items-center justify-between gap-2 px-4 pb-4 text-xs text-base-content/70 sm:text-sm">
                   {authorUrl ? (
-                    <Link href={authorUrl} className="font-medium text-base-content hover:underline">
+                    <Link href={authorUrl} className="link link-hover font-medium text-base-content no-underline">
                       {authorName}
                     </Link>
                   ) : (

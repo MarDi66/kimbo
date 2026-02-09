@@ -1,4 +1,9 @@
 import { createClient } from "@/lib/supabase/server";
+import {
+  deriveSectionsFromLegacyHybridPage,
+  getSummaryFromSections,
+  parseSectionsFromDb,
+} from "@/lib/hybrid-sections";
 import type { HybridPage, Profile, Video } from "@/types/database";
 
 type Params = Promise<{ username: string; slug: string }>;
@@ -96,9 +101,19 @@ function toHybridMarkdown({
   video: Video;
   hybridPage: HybridPage | null;
 }) {
+  const storedSections = parseSectionsFromDb(hybridPage?.sections);
+  const hasStoredSections = Boolean(storedSections && storedSections.length > 0);
+  const sections = hasStoredSections
+    ? storedSections
+    : deriveSectionsFromLegacyHybridPage(hybridPage);
+  const sectionSummary = getSummaryFromSections(sections);
+
   const title = hybridPage?.meta_title || video.title;
   const summary =
-    hybridPage?.summary || video.description || video.target_question;
+    sectionSummary ||
+    hybridPage?.summary ||
+    video.description ||
+    video.target_question;
   const canonicalUrl = `${process.env.NEXT_PUBLIC_APP_URL}/${profile.username}/${video.slug}`;
   const sourceUrl =
     video.youtube_url ||
@@ -173,80 +188,84 @@ function toHybridMarkdown({
     "",
     renderSection("Summary", summary || "Not provided."),
     renderSection("Key facts", renderList(keyFacts)),
-    renderSection("Introduction", hybridPage?.introduction || ""),
-    renderSection(
-      "At a glance",
-      [
-        hybridPage?.summary ? `Summary: ${hybridPage.summary}` : "",
-        hybridPage?.who_its_for ? `Who it's for: ${hybridPage.who_its_for}` : "",
-        hybridPage?.time_required_minutes
-          ? `Time required: ${hybridPage.time_required_minutes} minutes`
-          : "",
-      ]
-        .filter(Boolean)
-        .join("\n"),
-    ),
-    renderSection("Key takeaways", renderList(keyTakeaways)),
-    renderSection("Key outcomes", renderList(keyOutcomes)),
-    renderSection("Who it's for", hybridPage?.who_its_for || ""),
-    renderSection(
-      "Time required",
-      hybridPage?.time_required_minutes
-        ? `${hybridPage.time_required_minutes} minutes`
-        : "",
-    ),
-    renderSection(
-      "Chapters",
-      chapters.length === 0
-        ? "None."
-        : chapters
-            .map(
-              (chapter) =>
-                `- ${formatChapterTimestamp(chapter.start_seconds)} — ${chapter.title}`,
-            )
-            .join("\n"),
-    ),
-    renderSection(
-      "Steps",
-      steps.length === 0
-        ? "None."
-        : steps
-            .map(
-              (step, index) =>
-                `${index + 1}. ${step.title}${step.description ? ` — ${step.description}` : ""}`,
-            )
-            .join("\n"),
-    ),
-    renderSection(
-      "Tools mentioned",
-      tools.length === 0
-        ? "None."
-        : tools
-            .map((tool) =>
-              tool.url ? `- ${tool.name} (${tool.url})` : `- ${tool.name}`,
-            )
-            .join("\n"),
-    ),
-    renderSection("Constraints", renderList(constraints)),
-    renderSection(
-      "Troubleshooting",
-      troubleshooting.length === 0
-        ? "None."
-        : troubleshooting
-            .map((item) => `- Problem: ${item.problem}\n  Fix: ${item.fix}`)
-            .join("\n"),
-    ),
-    renderSection("Final checklist", renderList(finalChecklist)),
-    renderSection(
-      "FAQ",
-      faq.length === 0
-        ? "None."
-        : faq
-            .map(
-              (item) => `- Q: ${item.question}\n  A: ${item.answer}`,
-            )
-            .join("\n"),
-    ),
+    ...(hasStoredSections
+      ? sections.map((section) => renderSection(section.title, section.content))
+      : [
+          renderSection("Introduction", hybridPage?.introduction || ""),
+          renderSection(
+            "At a glance",
+            [
+              hybridPage?.summary ? `Summary: ${hybridPage.summary}` : "",
+              hybridPage?.who_its_for ? `Who it's for: ${hybridPage.who_its_for}` : "",
+              hybridPage?.time_required_minutes
+                ? `Time required: ${hybridPage.time_required_minutes} minutes`
+                : "",
+            ]
+              .filter(Boolean)
+              .join("\n"),
+          ),
+          renderSection("Key takeaways", renderList(keyTakeaways)),
+          renderSection("Key outcomes", renderList(keyOutcomes)),
+          renderSection("Who it's for", hybridPage?.who_its_for || ""),
+          renderSection(
+            "Time required",
+            hybridPage?.time_required_minutes
+              ? `${hybridPage.time_required_minutes} minutes`
+              : "",
+          ),
+          renderSection(
+            "Chapters",
+            chapters.length === 0
+              ? "None."
+              : chapters
+                  .map(
+                    (chapter) =>
+                      `- ${formatChapterTimestamp(chapter.start_seconds)} — ${chapter.title}`,
+                  )
+                  .join("\n"),
+          ),
+          renderSection(
+            "Steps",
+            steps.length === 0
+              ? "None."
+              : steps
+                  .map(
+                    (step, index) =>
+                      `${index + 1}. ${step.title}${step.description ? ` — ${step.description}` : ""}`,
+                  )
+                  .join("\n"),
+          ),
+          renderSection(
+            "Tools mentioned",
+            tools.length === 0
+              ? "None."
+              : tools
+                  .map((tool) =>
+                    tool.url ? `- ${tool.name} (${tool.url})` : `- ${tool.name}`,
+                  )
+                  .join("\n"),
+          ),
+          renderSection("Constraints", renderList(constraints)),
+          renderSection(
+            "Troubleshooting",
+            troubleshooting.length === 0
+              ? "None."
+              : troubleshooting
+                  .map((item) => `- Problem: ${item.problem}\n  Fix: ${item.fix}`)
+                  .join("\n"),
+          ),
+          renderSection("Final checklist", renderList(finalChecklist)),
+          renderSection(
+            "FAQ",
+            faq.length === 0
+              ? "None."
+              : faq
+                  .map(
+                    (item) => `- Q: ${item.question}\n  A: ${item.answer}`,
+                  )
+                  .join("\n"),
+          ),
+        ]),
     renderSection("Transcript", video.transcript || ""),
   ];
 

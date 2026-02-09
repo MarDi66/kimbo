@@ -74,23 +74,22 @@ export default async function VideosPage() {
             <Link
               key={video.id}
               href={`/dashboard/videos/${video.id}`}
-              className="group block"
+              className="block"
             >
-              <div className="card card-border h-full border-base-300/50 bg-base-100 pt-0 transition-colors hover:border-primary/50 hover:bg-accent/50">
+              <div className="card card-border h-full border-base-300/50 bg-base-100 pt-0 transition-colors hover:bg-base-200">
                 {video.thumbnail_url && (
                   <div className="relative aspect-video overflow-hidden rounded-t-lg bg-base-200">
                     <Image
                       src={video.thumbnail_url}
                       alt={video.title}
-                      className="h-full w-full object-cover transition-transform group-hover:scale-105"
+                      className="h-full w-full object-cover"
                       fill
                     />
-                    <div className="absolute inset-0 bg-linear-to-t from-black/60 to-transparent opacity-0 transition-opacity group-hover:opacity-100" />
                   </div>
                 )}
                 <div>
                   <div className="flex items-start justify-between gap-2">
-                    <div className="line-clamp-2 text-sm font-semibold transition-colors group-hover:text-primary sm:text-base">
+                    <div className="line-clamp-2 text-sm font-semibold sm:text-base">
                       {video.title}
                     </div>
                     <Badge
@@ -103,7 +102,7 @@ export default async function VideosPage() {
                       }
                       className={
                         video.status === "published"
-                          ? "bg-primary/10 text-primary hover:bg-primary/20"
+                          ? "bg-primary/10 text-primary"
                           : ""
                       }
                     >

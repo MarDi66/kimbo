@@ -50,7 +50,7 @@ export default async function LoginPage({
           Don&apos;t have an account?{" "}
           <Link
             href="/login"
-            className="font-medium text-primary hover:text-primary/90 transition-colors"
+            className="link link-hover link-primary font-medium no-underline"
           >
             Sign up for free
           </Link>

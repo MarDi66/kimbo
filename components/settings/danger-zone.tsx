@@ -130,7 +130,8 @@ export function DangerZone({ username }: DangerZoneProps) {
                   <AlertDialogAction
                     onClick={handleDeleteAccount}
                     disabled={!isConfirmValid || isDeleting}
-                    className="w-full bg-error text-error-content hover:bg-error/90 sm:w-auto"
+                    variant="destructive"
+                    className="w-full sm:w-auto"
                   >
                     {isDeleting ? (
                       <>
