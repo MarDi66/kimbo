@@ -51,6 +51,23 @@ type YoutubeCaptionsTrack = {
   is_auto_synced: boolean | null;
 };
 
+type RefreshTokenOptions = {
+  forceRefresh?: boolean;
+};
+
+type GoogleOAuthErrorPayload = {
+  error?: string;
+  error_description?: string;
+};
+
+type GoogleApiErrorPayload = {
+  error?: {
+    code?: number;
+    status?: string;
+    message?: string;
+  };
+};
+
 function getYoutubeClientId() {
   const clientId = process.env.YOUTUBE_OAUTH_CLIENT_ID;
   if (!clientId) {
@@ -76,6 +93,62 @@ async function fetchJson<T>(url: string, options?: RequestInit): Promise<T> {
   }
 
   return text ? (JSON.parse(text) as T) : ({} as T);
+}
+
+function getErrorMessage(error: unknown) {
+  return error instanceof Error ? error.message : String(error);
+}
+
+function parseJsonSafely<T>(value: string): T | null {
+  try {
+    return JSON.parse(value) as T;
+  } catch {
+    return null;
+  }
+}
+
+function isGoogleInvalidGrantError(error: unknown) {
+  const message = getErrorMessage(error);
+  const payload = parseJsonSafely<GoogleOAuthErrorPayload>(message);
+
+  if (payload?.error === "invalid_grant") {
+    return true;
+  }
+
+  const normalizedMessage = message.toLowerCase();
+  return (
+    normalizedMessage.includes("invalid_grant") ||
+    normalizedMessage.includes("expired or revoked")
+  );
+}
+
+function isYoutubeUnauthenticatedError(error: unknown) {
+  const message = getErrorMessage(error);
+  const payload = parseJsonSafely<GoogleApiErrorPayload>(message);
+  const status = payload?.error?.status;
+  const code = payload?.error?.code;
+
+  if (status === "UNAUTHENTICATED" || code === 401) {
+    return true;
+  }
+
+  const normalizedMessage = message.toLowerCase();
+  return (
+    normalizedMessage.includes("unauthenticated") ||
+    normalizedMessage.includes("invalid authentication credentials")
+  );
+}
+
+export function isYoutubeReauthRequiredError(error: unknown) {
+  if (isGoogleInvalidGrantError(error)) {
+    return true;
+  }
+
+  const message = getErrorMessage(error).toLowerCase();
+  return (
+    message.includes("authorization expired") ||
+    message.includes("token has been expired or revoked")
+  );
 }
 
 function parseDurationToSeconds(duration: string | undefined) {
@@ -142,7 +215,10 @@ async function refreshYoutubeAccessToken(refreshToken: string) {
   });
 }
 
-export async function getYoutubeAccessToken(userId: string) {
+export async function getYoutubeAccessToken(
+  userId: string,
+  options?: RefreshTokenOptions,
+) {
   const admin = createAdminClient();
   const { data, error } = await admin
     .from("youtube_accounts")
@@ -157,13 +233,33 @@ export async function getYoutubeAccessToken(userId: string) {
   const expiresAt = data.access_token_expires_at
     ? new Date(data.access_token_expires_at).getTime()
     : 0;
-  const isExpired = !data.access_token || expiresAt - Date.now() < 60_000;
+  const isExpired =
+    options?.forceRefresh || !data.access_token || expiresAt - Date.now() < 60_000;
 
   if (!isExpired) {
     return data.access_token as string;
   }
 
-  const refreshed = await refreshYoutubeAccessToken(data.refresh_token);
+  let refreshed: YoutubeOAuthTokens;
+  try {
+    refreshed = await refreshYoutubeAccessToken(data.refresh_token);
+  } catch (error) {
+    if (!isGoogleInvalidGrantError(error)) {
+      throw error;
+    }
+
+    const { error: deleteError } = await admin
+      .from("youtube_accounts")
+      .delete()
+      .eq("user_id", userId);
+
+    if (deleteError) {
+      console.error("Failed to clear revoked YouTube connection:", deleteError);
+    }
+
+    throw new Error("YouTube authorization expired. Please reconnect your account.");
+  }
+
   if (!refreshed.access_token) {
     throw new Error("Failed to refresh YouTube access token");
   }
@@ -182,6 +278,26 @@ export async function getYoutubeAccessToken(userId: string) {
     .eq("user_id", userId);
 
   return refreshed.access_token;
+}
+
+export async function withYoutubeAuthRetry<T>(
+  userId: string,
+  operation: (accessToken: string) => Promise<T>,
+) {
+  const accessToken = await getYoutubeAccessToken(userId);
+
+  try {
+    return await operation(accessToken);
+  } catch (error) {
+    if (!isYoutubeUnauthenticatedError(error)) {
+      throw error;
+    }
+
+    const refreshedAccessToken = await getYoutubeAccessToken(userId, {
+      forceRefresh: true,
+    });
+    return operation(refreshedAccessToken);
+  }
 }
 
 export async function fetchYoutubeChannel(accessToken: string) {

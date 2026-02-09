@@ -37,7 +37,7 @@ export default async function DashboardLayout({
         <input id="dashboard-drawer" type="checkbox" className="drawer-toggle" />
 
         <div className="drawer-content flex min-h-screen flex-col">
-          <header className="navbar sticky top-0 z-30 h-14 border-b border-base-300 bg-base-100/95 px-4 backdrop-blur">
+          <header className="navbar sticky top-0 z-30 border-b border-base-300 bg-base-100/95 px-4 backdrop-blur">
             <div className="navbar-start gap-2">
               <label
                 htmlFor="dashboard-drawer"

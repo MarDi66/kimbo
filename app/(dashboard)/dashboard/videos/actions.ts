@@ -10,7 +10,8 @@ import { parseChaptersFromDescription } from "@/lib/chapters";
 import {
   fetchYoutubeTranscript,
   fetchYoutubeVideoDetails,
-  getYoutubeAccessToken,
+  isYoutubeReauthRequiredError,
+  withYoutubeAuthRetry,
 } from "@/lib/youtube";
 import {
   generateHybridDraft,
@@ -135,18 +136,19 @@ export async function createVideoFromYoutube(
     };
   }
 
-  let accessToken = "";
-  try {
-    accessToken = await getYoutubeAccessToken(user.id);
-  } catch (error) {
-    console.error("Missing YouTube connection:", error);
-    return { error: "YouTube account not connected" };
-  }
-
   let details: Awaited<ReturnType<typeof fetchYoutubeVideoDetails>>;
   try {
-    details = await fetchYoutubeVideoDetails(accessToken, youtubeId);
+    details = await withYoutubeAuthRetry(user.id, (accessToken) =>
+      fetchYoutubeVideoDetails(accessToken, youtubeId),
+    );
   } catch (error) {
+    const message = error instanceof Error ? error.message : "";
+    if (message.includes("not connected")) {
+      return { error: "YouTube account not connected" };
+    }
+    if (isYoutubeReauthRequiredError(error)) {
+      return { error: "YouTube authorization expired. Please reconnect your account." };
+    }
     console.error("Failed to fetch YouTube details:", error);
     return { error: "Unable to read YouTube video details" };
   }
@@ -171,7 +173,9 @@ export async function createVideoFromYoutube(
 
   if (details.has_captions) {
     try {
-      transcript = await fetchYoutubeTranscript(accessToken, youtubeId);
+      transcript = await withYoutubeAuthRetry(user.id, (accessToken) =>
+        fetchYoutubeTranscript(accessToken, youtubeId),
+      );
     } catch (error) {
       console.error("Failed to fetch YouTube captions:", error);
     }

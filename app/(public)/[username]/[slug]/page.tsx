@@ -345,6 +345,70 @@ export default async function HybridPageView({ params }: { params: Params }) {
   }
 
   const relatedItems = relatedVideos || [];
+  const publishedDate = new Date(
+    video.published_at || video.created_at,
+  ).toLocaleDateString("en-US", {
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+  });
+  const transcriptWordCount = video.transcript
+    ? video.transcript.split(/\s+/).filter(Boolean).length
+    : 0;
+
+  const tocItems: { id: string; label: string }[] = [];
+
+  if (hasHybridSections) {
+    tocItems.push(
+      ...hybridSections.map((section) => ({
+        id: getSectionAnchorId(section.id),
+        label: section.title,
+      })),
+    );
+  } else {
+    if (introduction) {
+      tocItems.push({ id: "introduction", label: "Introduction" });
+    }
+    if (
+      summary ||
+      whoItsFor ||
+      timeRequiredMinutes ||
+      keyOutcomes.length > 0 ||
+      toolsMentioned.length > 0
+    ) {
+      tocItems.push({ id: "at-a-glance", label: "At a glance" });
+    }
+    if (keyTakeaways.length > 0) {
+      tocItems.push({ id: "key-takeaways", label: "Key Takeaways" });
+    }
+    if (steps.length > 0) {
+      tocItems.push({ id: "steps", label: "Steps" });
+    }
+    if (troubleshooting.length > 0) {
+      tocItems.push({ id: "troubleshooting", label: "Troubleshooting" });
+    }
+    if (finalChecklist.length > 0) {
+      tocItems.push({ id: "checklist", label: "Final Checklist" });
+    }
+    if (toolsMentioned.length > 0) {
+      tocItems.push({ id: "tools", label: "Tools" });
+    }
+    if (constraints.length > 0) {
+      tocItems.push({ id: "notes", label: "Notes" });
+    }
+    if (faq.length > 0) {
+      tocItems.push({ id: "faq", label: "FAQ" });
+    }
+  }
+
+  if (chapters.length > 0) {
+    tocItems.push({ id: "chapters", label: "Chapters" });
+  }
+  if (video.transcript) {
+    tocItems.push({ id: "transcript", label: "Transcript" });
+  }
+
+  const hasTableOfContents = tocItems.length > 0;
 
   const chapterClips = chapters.map((chapter, index) => {
     const next = chapters[index + 1];
@@ -564,703 +628,640 @@ export default async function HybridPageView({ params }: { params: Params }) {
         />
       )}
 
-      <div className="min-h-screen bg-base-100">
-        <main className="mx-auto max-w-4xl px-3 py-4 sm:px-4 sm:py-8 md:py-12">
-          {/* Breadcrumb */}
-          <nav className="mb-4 flex items-center gap-1.5 text-xs text-base-content/70 sm:mb-6 sm:gap-2 sm:text-sm">
-            <Link
-              href="/"
-              className="link link-hover hidden text-base-content/70 no-underline sm:inline"
-            >
-              Home
-            </Link>
-            <span className="badge hidden sm:inline">/</span>
-            <Link
-              href="/videos"
-              className="link link-hover text-base-content/70 no-underline"
-            >
-              Videos
-            </Link>
-            <span>/</span>
-            <Link
-              href={`/${username}`}
-              className="link link-hover truncate text-base-content/70 no-underline"
-            >
-              {authorName}
-            </Link>
-            <span>/</span>
-            <span className="badge text-base-content truncate">{video.title}</span>
-          </nav>
+      <div className="relative min-h-screen bg-base-100">
+        <div className="pointer-events-none absolute inset-x-0 top-0 h-80 bg-linear-to-b from-primary/15 via-base-100/70 to-transparent" />
+        <div className="pointer-events-none absolute -left-20 top-24 h-60 w-60 rounded-full bg-secondary/10 blur-3xl" />
+        <div className="pointer-events-none absolute -right-20 top-8 h-72 w-72 rounded-full bg-accent/10 blur-3xl" />
 
-          <div className="mb-3 sm:mb-4">
-            <Link
-              href={markdownFilePath}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn btn-outline btn-sm inline-flex items-center gap-1.5 rounded-full px-3 text-xs sm:px-4 sm:text-sm"
-            >
-              Open markdown (.md)
-              <ExternalLink className="h-3.5 w-3.5" />
-            </Link>
-          </div>
+        <main className="relative mx-auto max-w-6xl px-3 py-4 sm:px-4 sm:py-8 md:py-12">
+          <section className="rounded-2xl border border-base-300/70 bg-base-100/90 p-4 shadow-sm backdrop-blur sm:p-6">
+            <nav className="flex items-center gap-1.5 text-xs text-base-content/70 sm:gap-2 sm:text-sm">
+              <Link
+                href="/"
+                className="link link-hover hidden text-base-content/70 no-underline sm:inline"
+              >
+                Home
+              </Link>
+              <span className="hidden sm:inline">/</span>
+              <Link
+                href="/videos"
+                className="link link-hover text-base-content/70 no-underline"
+              >
+                Videos
+              </Link>
+              <span>/</span>
+              <Link
+                href={`/${username}`}
+                className="link link-hover truncate text-base-content/70 no-underline"
+              >
+                {authorName}
+              </Link>
+              <span>/</span>
+              <span className="text-base-content truncate">{video.title}</span>
+            </nav>
 
-          {/* Target Question Badge */}
-          <div className="mb-3 sm:mb-4">
-            <span className="badge inline-flex items-center rounded-full bg-primary/10 px-3 py-1 text-xs font-medium text-primary sm:px-4 sm:py-1.5 sm:text-sm">
-              <CircleHelp className="mr-1.5 h-3.5 w-3.5 sm:mr-2 sm:h-4 sm:w-4" />
-              {video.target_question}
-            </span>
-          </div>
-
-          {/* Title */}
-          <h1 className="text-2xl font-bold tracking-tight text-base-content sm:text-3xl md:text-4xl lg:text-5xl break-words">
-            {video.title}
-          </h1>
-
-          {/* Author & Date */}
-          <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-base-content/70 sm:mt-4 sm:gap-4 sm:text-sm">
-            <div className="flex items-center gap-1.5 sm:gap-2">
-              {profile.avatar_url ? (
-                <Image
-                  src={profile.avatar_url}
-                  alt={authorName}
-                  className="h-6 w-6 rounded-full sm:h-8 sm:w-8"
-                  width={24}
-                  height={24}
-                />
-              ) : (
-                <div className="flex h-6 w-6 items-center justify-center rounded-full bg-primary/10 text-xs text-primary sm:h-8 sm:w-8">
-                  {authorName.charAt(0).toUpperCase()}
-                </div>
+            <div className="mt-4 flex flex-wrap items-center gap-2">
+              <span className="badge inline-flex items-center rounded-full bg-primary/10 px-3 py-1 text-xs font-medium text-primary sm:px-4 sm:py-1.5 sm:text-sm">
+                <CircleHelp className="mr-1.5 h-3.5 w-3.5 sm:mr-2 sm:h-4 sm:w-4" />
+                {video.target_question}
+              </span>
+              {transcriptWordCount > 0 && (
+                <span className="badge rounded-full bg-base-200 px-3 py-1 text-xs text-base-content/70 sm:text-sm">
+                  {transcriptWordCount.toLocaleString()} transcript words
+                </span>
               )}
-              <span className="badge font-medium text-base-content">{authorName}</span>
             </div>
-            <span>•</span>
-            <time dateTime={video.published_at || video.created_at}>
-              {new Date(
-                video.published_at || video.created_at,
-              ).toLocaleDateString("en-US", {
-                year: "numeric",
-                month: "long",
-                day: "numeric",
-              })}
-            </time>
-          </div>
 
-          {/* At a glance */}
-          {(summary ||
-            whoItsFor ||
-            timeRequiredMinutes ||
-            keyOutcomes.length > 0 ||
-            toolsMentioned.length > 0) && (
-            <section className="mt-6 sm:mt-8" id="at-a-glance">
-              <h2 className="text-xl font-bold text-base-content sm:text-2xl">
-                At a glance
-              </h2>
-              {summary && (
-                <p className="mt-3 text-sm text-base-content/70 leading-relaxed sm:text-base">
-                  {summary}
-                </p>
-              )}
-              <dl className="mt-4 grid gap-4 sm:grid-cols-2">
-                {whoItsFor && (
-                  <div className="rounded-lg border border-base-300 bg-base-100 p-3 sm:p-4">
-                    <dt className="text-xs font-semibold uppercase text-base-content/70">
-                      Who it&apos;s for
-                    </dt>
-                    <dd className="mt-2 text-sm font-medium text-base-content sm:text-base">
-                      {whoItsFor}
-                    </dd>
-                  </div>
-                )}
-                {timeRequiredMinutes ? (
-                  <div className="rounded-lg border border-base-300 bg-base-100 p-3 sm:p-4">
-                    <dt className="text-xs font-semibold uppercase text-base-content/70">
-                      Time required
-                    </dt>
-                    <dd className="mt-2 text-sm font-medium text-base-content sm:text-base">
-                      About {timeRequiredMinutes} minutes
-                    </dd>
-                  </div>
-                ) : null}
-                {toolsMentioned.length > 0 && (
-                  <div className="rounded-lg border border-base-300 bg-base-100 p-3 sm:p-4">
-                    <dt className="text-xs font-semibold uppercase text-base-content/70">
-                      Tools & materials
-                    </dt>
-                    <dd className="mt-2">
-                      <ul className="space-y-1 text-sm text-base-content/70 sm:text-base">
-                        {toolsMentioned.slice(0, 4).map((tool) => (
-                          <li key={tool.name}>{tool.name}</li>
-                        ))}
-                      </ul>
-                    </dd>
-                  </div>
-                )}
-                {keyOutcomes.length > 0 && (
-                  <div className="rounded-lg border border-base-300 bg-base-100 p-3 sm:p-4">
-                    <dt className="text-xs font-semibold uppercase text-base-content/70">
-                      Key outcomes
-                    </dt>
-                    <dd className="mt-2">
-                      <ul className="space-y-1 text-sm text-base-content/70 sm:text-base">
-                        {keyOutcomes.map((outcome, index) => (
-                          <li key={index}>{outcome}</li>
-                        ))}
-                      </ul>
-                    </dd>
-                  </div>
-                )}
-              </dl>
-            </section>
-          )}
+            <h1 className="mt-4 wrap-break-word text-2xl font-bold tracking-tight text-base-content sm:text-3xl md:text-4xl lg:text-5xl">
+              {video.title}
+            </h1>
 
-          {/* Video Embed */}
-          <div className="mt-4 aspect-video overflow-hidden rounded-lg bg-base-200 shadow-lg sm:mt-8 sm:rounded-xl">
-            {embedUrl ? (
-              provider === "api_video" && embedUrl.includes(".mp4") ? (
-                <video
-                  src={embedUrl}
-                  controls
-                  className="h-full w-full"
-                  poster={video.thumbnail_url || undefined}
-                />
-              ) : (
-                <iframe
-                  src={embedUrl}
-                  title={video.title}
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                  allowFullScreen
-                  className="h-full w-full"
-                />
-              )
-            ) : (
-              <div className="flex h-full w-full items-center justify-center text-sm text-base-content/70">
-                Video unavailable
-              </div>
-            )}
-          </div>
-
-          {hasHybridSections && (
-            <section className="mt-8 space-y-3 sm:mt-12 sm:space-y-4" id="sections">
-              <h2 className="text-xl font-bold text-base-content sm:text-2xl">
-                Hybrid Page Sections
-              </h2>
-              <div className="space-y-3 sm:space-y-4">
-                {hybridSections.map((section) => (
-                  <article
-                    key={section.id}
-                    id={getSectionAnchorId(section.id)}
-                    className="rounded-lg border border-base-300 bg-base-100 p-3 sm:p-4"
-                  >
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <h3 className="text-base font-semibold text-base-content sm:text-lg">
-                        {section.title}
-                      </h3>
-                      <span className="rounded-full bg-base-200 px-2 py-0.5 text-xs text-base-content/70">
-                        {section.type}
-                      </span>
+            <div className="mt-4 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex flex-wrap items-center gap-2 text-xs text-base-content/70 sm:gap-4 sm:text-sm">
+                <div className="flex items-center gap-1.5 sm:gap-2">
+                  {profile.avatar_url ? (
+                    <Image
+                      src={profile.avatar_url}
+                      alt={authorName}
+                      className="h-6 w-6 rounded-full sm:h-8 sm:w-8"
+                      width={24}
+                      height={24}
+                    />
+                  ) : (
+                    <div className="flex h-6 w-6 items-center justify-center rounded-full bg-primary/10 text-xs text-primary sm:h-8 sm:w-8">
+                      {authorName.charAt(0).toUpperCase()}
                     </div>
-                    <p className="mt-2 whitespace-pre-wrap text-sm text-base-content/80 leading-relaxed sm:text-base">
-                      {section.content}
-                    </p>
-                  </article>
-                ))}
-              </div>
-            </section>
-          )}
-
-          {/* Introduction */}
-          {introduction && (
-            <section className="mt-8 sm:mt-12" id="introduction">
-              <h2 className="text-xl font-bold text-base-content sm:text-2xl">
-                Introduction
-              </h2>
-              <div className="prose prose-neutral mt-3 max-w-none sm:mt-4">
-                <p className="text-base leading-relaxed text-base-content/70 sm:text-lg">
-                  {introduction}
-                </p>
-              </div>
-            </section>
-          )}
-
-          {/* Key Takeaways */}
-          {keyTakeaways.length > 0 && (
-            <section className="mt-8 sm:mt-12" id="key-takeaways">
-              <h2 className="text-xl font-bold text-base-content sm:text-2xl">
-                Key Takeaways
-              </h2>
-              <ul className="mt-3 space-y-2 sm:mt-4 sm:space-y-3">
-                {keyTakeaways.map((takeaway, index) => (
-                  <li key={index} className="flex items-start gap-2 sm:gap-3">
-                    <span className="badge mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-success/15 text-xs font-medium text-success sm:mt-0 sm:h-6 sm:w-6 sm:text-sm">
-                      <Check className="h-3.5 w-3.5" />
-                    </span>
-                    <span className="badge text-sm text-base-content/70 leading-relaxed sm:text-base">
-                      {takeaway}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
-
-          {/* Chapters */}
-          {chapters.length > 0 && (
-            <section className="mt-8 sm:mt-12" id="chapters">
-              <h2 className="text-xl font-bold text-base-content sm:text-2xl">
-                Chapters
-              </h2>
-              <ol className="mt-3 space-y-2 sm:mt-4">
-                {chapters.map((chapter, index) => {
-                  const chapterLink = buildChapterLink(
-                    contentUrl,
-                    chapter.start_seconds,
-                  );
-                  return (
-                    <li
-                      key={`${chapter.title}-${index}`}
-                      className="flex items-center gap-3 rounded-lg border border-base-300 bg-base-100 p-3 text-sm sm:text-base"
-                    >
-                      <span className="badge font-mono text-xs text-base-content/70 sm:text-sm">
-                        {formatChapterTimestamp(chapter.start_seconds)}
-                      </span>
-                      {chapterLink ? (
-                        <a
-                          href={chapterLink}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="link link-hover link-primary font-medium no-underline"
-                        >
-                          {chapter.title}
-                        </a>
-                      ) : (
-                        <span className="badge font-medium text-base-content">
-                          {chapter.title}
-                        </span>
-                      )}
-                    </li>
-                  );
-                })}
-              </ol>
-            </section>
-          )}
-
-          {/* Step-by-Step Guide */}
-          {steps.length > 0 && (
-            <section className="mt-8 sm:mt-12" id="steps">
-              <h2 className="text-xl font-bold text-base-content sm:text-2xl">
-                Step-by-Step Guide
-              </h2>
-              <ol className="mt-4 space-y-4 sm:mt-6 sm:space-y-6">
-                {steps.map((step, index) => (
-                  <li
-                    key={index}
-                    id={`step-${index + 1}`}
-                    className="flex gap-3 sm:gap-4"
-                  >
-                    <span className="badge flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-bold text-primary-content sm:h-8 sm:w-8">
-                      {index + 1}
-                    </span>
-                    <div className="flex-1">
-                      <h3 className="text-base font-semibold text-base-content sm:text-lg">
-                        {step.title}
-                      </h3>
-                      <p className="mt-1 text-sm text-base-content/70 leading-relaxed sm:text-base">
-                        {step.description}
-                      </p>
-                    </div>
-                  </li>
-                ))}
-              </ol>
-            </section>
-          )}
-
-          {/* Troubleshooting */}
-          {troubleshooting.length > 0 && (
-            <section className="mt-8 sm:mt-12" id="troubleshooting">
-              <h2 className="text-xl font-bold text-base-content sm:text-2xl">
-                Troubleshooting
-              </h2>
-              <div className="mt-4 space-y-3">
-                {troubleshooting.map((item, index) => (
-                  <div
-                    key={`${item.problem}-${index}`}
-                    className="rounded-lg border border-base-300 bg-base-100 p-3 sm:p-4"
-                  >
-                    <p className="text-sm font-semibold text-base-content sm:text-base">
-                      {item.problem}
-                    </p>
-                    <p className="mt-2 text-sm text-base-content/70 sm:text-base">
-                      {item.fix}
-                    </p>
-                  </div>
-                ))}
-              </div>
-            </section>
-          )}
-
-          {/* Final Checklist */}
-          {finalChecklist.length > 0 && (
-            <section className="mt-8 sm:mt-12" id="checklist">
-              <h2 className="text-xl font-bold text-base-content sm:text-2xl">
-                Final Checklist
-              </h2>
-              <ul className="mt-3 space-y-2 sm:mt-4">
-                {finalChecklist.map((item, index) => (
-                  <li key={index} className="flex items-start gap-2">
-                    <span className="badge mt-0.5 inline-flex h-5 w-5 items-center justify-center rounded-full bg-primary/10 text-xs font-semibold text-primary sm:h-6 sm:w-6">
-                      {index + 1}
-                    </span>
-                    <span className="badge text-sm text-base-content/70 sm:text-base">
-                      {item}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
-
-          {/* Tools Mentioned */}
-          {toolsMentioned.length > 0 && (
-            <section className="mt-8 sm:mt-12" id="tools">
-              <h2 className="text-xl font-bold text-base-content sm:text-2xl">
-                Tools & Resources
-              </h2>
-              <ul className="mt-3 grid gap-2 sm:mt-4 sm:grid-cols-2 sm:gap-3">
-                {toolsMentioned.map((tool, index) => (
-                  <li
-                    key={index}
-                    className="rounded-lg border border-base-300 bg-base-100 p-3 transition-colors hover:bg-base-200 sm:p-4"
-                  >
-                    {tool.url ? (
-                      <a
-                        href={tool.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="link link-hover link-primary flex items-center justify-between text-sm font-medium no-underline sm:text-base"
-                      >
-                        <span className="badge truncate">{tool.name}</span>
-                        <ExternalLink className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" />
-                      </a>
-                    ) : (
-                      <span className="badge text-sm font-medium text-base-content sm:text-base">
-                        {tool.name}
-                      </span>
-                    )}
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
-
-          {/* Constraints & Caveats */}
-          {constraints.length > 0 && (
-            <section className="mt-8 sm:mt-12" id="notes">
-              <h2 className="text-xl font-bold text-base-content sm:text-2xl">
-                Important Notes
-              </h2>
-              <div className="mt-3 rounded-lg border border-yellow-500/20 bg-yellow-500/5 p-3 sm:mt-4 sm:p-4">
-                <ul className="space-y-2">
-                  {constraints.map((constraint, index) => (
-                    <li
-                      key={index}
-                      className="flex items-start gap-2 text-sm text-warning sm:text-base"
-                    >
-                      <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" />
-                      <span>{constraint}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </section>
-          )}
-
-          {/* FAQ */}
-          {faq.length > 0 && (
-            <section className="mt-8 sm:mt-12" id="faq">
-              <h2 className="text-xl font-bold text-base-content sm:text-2xl">
-                FAQ
-              </h2>
-              <div className="mt-4 space-y-3">
-                {faq.map((item, index) => (
-                  <details
-                    key={`${item.question}-${index}`}
-                    className="rounded-lg border border-base-300 bg-base-100 p-3 sm:p-4"
-                  >
-                    <summary className="cursor-pointer text-sm font-semibold text-base-content sm:text-base">
-                      {item.question}
-                    </summary>
-                    <p className="mt-2 text-sm text-base-content/70 sm:text-base">
-                      {item.answer}
-                    </p>
-                  </details>
-                ))}
-              </div>
-            </section>
-          )}
-
-          {/* Transcript */}
-          {video.transcript && (
-            <section className="mt-8 sm:mt-12" id="transcript">
-              <h2 className="text-xl font-bold text-base-content sm:text-2xl">
-                Full Transcript
-              </h2>
-              <details className="mt-3 rounded-lg border border-base-300 sm:mt-4">
-                <summary className="cursor-pointer rounded-lg p-3 text-sm font-medium text-base-content transition-colors hover:bg-base-200 sm:p-4 sm:text-base">
-                  Show transcript
-                </summary>
-                <div className="border-t border-base-300 p-3 sm:p-4">
-                  <p className="whitespace-pre-wrap text-xs text-base-content/70 leading-relaxed sm:text-sm">
-                    {video.transcript}
-                  </p>
+                  )}
+                  <span className="badge font-medium text-base-content">{authorName}</span>
                 </div>
-              </details>
-            </section>
-          )}
-
-          {/* Related Videos */}
-          {relatedItems.length > 0 && (
-            <section className="mt-8 sm:mt-12" id="related">
-              <div className="flex items-center justify-between gap-4">
-                <h2 className="text-xl font-bold text-base-content sm:text-2xl">
-                  More from {authorName}
-                </h2>
-                <Link
-                  href={`/${username}`}
-                  className="link link-hover link-primary text-xs font-medium no-underline sm:text-sm"
-                >
-                  View all
-                </Link>
+                <span>•</span>
+                <time dateTime={video.published_at || video.created_at}>
+                  {publishedDate}
+                </time>
               </div>
-              <div className="mt-4 grid gap-3 sm:grid-cols-2">
-                {relatedItems.map((relatedVideo) => (
-                  <Link
-                    key={relatedVideo.id}
-                    href={`/${username}/${relatedVideo.slug}`}
-                    className="rounded-lg border border-base-300 bg-base-100 p-3 transition-colors hover:bg-base-200 sm:p-4"
-                  >
-                    <div className="flex gap-3">
-                      <div className="relative h-16 w-28 shrink-0 overflow-hidden rounded-md bg-base-200 sm:h-20 sm:w-32">
-                        {relatedVideo.thumbnail_url ? (
-                          <Image
-                            src={relatedVideo.thumbnail_url}
-                            alt={relatedVideo.title}
-                            fill
-                            className="object-cover"
-                          />
-                        ) : (
-                          <div className="flex h-full w-full items-center justify-center text-base-content/70">
-                            <Play className="h-4 w-4" />
-                          </div>
-                        )}
-                      </div>
-                      <div className="flex-1 space-y-1">
-                        <p className="text-sm font-semibold text-base-content line-clamp-2 sm:text-base">
-                          {relatedVideo.title}
-                        </p>
-                        <time
-                          className="text-xs text-base-content/70"
-                          dateTime={relatedVideo.published_at || relatedVideo.created_at}
-                        >
-                          {new Date(
-                            relatedVideo.published_at || relatedVideo.created_at,
-                          ).toLocaleDateString("en-US", {
-                            month: "short",
-                            day: "numeric",
-                            year: "numeric",
-                          })}
-                        </time>
-                      </div>
-                    </div>
-                  </Link>
-                ))}
-              </div>
-            </section>
-          )}
 
-          {/* Call to Action */}
-          <section className="mt-8 rounded-lg border border-base-300 bg-base-100 p-6 text-center sm:mt-12 sm:rounded-xl sm:p-8">
-            <h2 className="text-lg font-bold text-base-content sm:text-xl">
-              Found this helpful?
-            </h2>
-            <p className="mt-2 text-sm text-base-content/70 sm:text-base">
-              Watch the full video for more details and visual demonstrations.
-            </p>
-            {ctaUrl && (
-              <a
-                href={ctaUrl}
+              <Link
+                href={markdownFilePath}
                 target="_blank"
                 rel="noopener noreferrer"
-                className={`btn mt-4 inline-flex items-center gap-2 rounded-full px-5 text-sm sm:px-6 ${
-                  provider === "youtube"
-                    ? "btn-error"
-                    : "btn-primary"
-                }`}
+                className="btn btn-outline btn-sm inline-flex items-center gap-1.5 rounded-full px-3 text-xs sm:px-4 sm:text-sm"
               >
-                {provider === "youtube" ? (
-                  <Youtube className="h-4 w-4 sm:h-5 sm:w-5" />
-                ) : (
-                  <Play className="h-4 w-4 sm:h-5 sm:w-5" />
-                )}
-                {ctaLabel}
-              </a>
+                Open markdown
+                <ExternalLink className="h-3.5 w-3.5" />
+              </Link>
+            </div>
+
+            {hasTableOfContents && (
+              <div className="mt-4 xl:hidden">
+                <p className="text-xs font-semibold uppercase tracking-wide text-base-content/60">
+                  Jump to
+                </p>
+                <div className="mt-2 flex gap-2 overflow-x-auto pb-1">
+                  {tocItems.map((item) => (
+                    <a
+                      key={`mobile-toc-${item.id}`}
+                      href={`#${item.id}`}
+                      className="btn btn-ghost btn-xs whitespace-nowrap rounded-full text-base-content/70 hover:text-base-content"
+                    >
+                      {item.label}
+                    </a>
+                  ))}
+                </div>
+              </div>
             )}
           </section>
 
-          {/* Table of Contents (for long pages) */}
-          {(hasHybridSections ||
-            keyTakeaways.length > 0 ||
-            steps.length > 0 ||
-            keyOutcomes.length > 0 ||
-            summary ||
-            whoItsFor ||
-            introduction ||
-            timeRequiredMinutes ||
-            chapters.length > 0 ||
-            troubleshooting.length > 0 ||
-            finalChecklist.length > 0 ||
-            faq.length > 0 ||
-            toolsMentioned.length > 0 ||
-            video.transcript) && (
-            <aside className="fixed bottom-4 right-4 hidden xl:block">
-              <nav className="rounded-lg border border-base-300 bg-base-100/95 p-3 shadow-lg backdrop-blur">
-                <h3 className="mb-2 text-xs font-semibold uppercase text-base-content/70">
-                  On this page
-                </h3>
-                <ul className="space-y-1 text-sm">
-                  {hasHybridSections &&
-                    hybridSections.map((section) => (
-                      <li key={`toc-${section.id}`}>
-                        <a
-                          href={`#${getSectionAnchorId(section.id)}`}
-                          className="link link-hover text-base-content/70 no-underline"
-                        >
-                          {section.title}
-                        </a>
+          <div className="mt-6 grid gap-6 xl:grid-cols-[minmax(0,1fr)_17rem]">
+            <div className="space-y-6 sm:space-y-8">
+              {(summary ||
+                whoItsFor ||
+                timeRequiredMinutes ||
+                keyOutcomes.length > 0 ||
+                toolsMentioned.length > 0) && (
+                <section
+                  className="rounded-2xl border border-base-300/70 bg-base-100/85 p-4 shadow-sm sm:p-6"
+                  id="at-a-glance"
+                >
+                  <h2 className="text-xl font-bold text-base-content sm:text-2xl">
+                    At a glance
+                  </h2>
+                  {summary && (
+                    <p className="mt-3 text-sm leading-relaxed text-base-content/70 sm:text-base">
+                      {summary}
+                    </p>
+                  )}
+                  <dl className="mt-4 grid gap-4 sm:grid-cols-2">
+                    {whoItsFor && (
+                      <div className="rounded-xl border border-base-300 bg-base-100 p-3 sm:p-4">
+                        <dt className="text-xs font-semibold uppercase text-base-content/70">
+                          Who it&apos;s for
+                        </dt>
+                        <dd className="mt-2 text-sm font-medium text-base-content sm:text-base">
+                          {whoItsFor}
+                        </dd>
+                      </div>
+                    )}
+                    {timeRequiredMinutes ? (
+                      <div className="rounded-xl border border-base-300 bg-base-100 p-3 sm:p-4">
+                        <dt className="text-xs font-semibold uppercase text-base-content/70">
+                          Time required
+                        </dt>
+                        <dd className="mt-2 text-sm font-medium text-base-content sm:text-base">
+                          About {timeRequiredMinutes} minutes
+                        </dd>
+                      </div>
+                    ) : null}
+                    {toolsMentioned.length > 0 && (
+                      <div className="rounded-xl border border-base-300 bg-base-100 p-3 sm:p-4">
+                        <dt className="text-xs font-semibold uppercase text-base-content/70">
+                          Tools & materials
+                        </dt>
+                        <dd className="mt-2">
+                          <ul className="space-y-1 text-sm text-base-content/70 sm:text-base">
+                            {toolsMentioned.slice(0, 4).map((tool) => (
+                              <li key={tool.name}>{tool.name}</li>
+                            ))}
+                          </ul>
+                        </dd>
+                      </div>
+                    )}
+                    {keyOutcomes.length > 0 && (
+                      <div className="rounded-xl border border-base-300 bg-base-100 p-3 sm:p-4">
+                        <dt className="text-xs font-semibold uppercase text-base-content/70">
+                          Key outcomes
+                        </dt>
+                        <dd className="mt-2">
+                          <ul className="space-y-1 text-sm text-base-content/70 sm:text-base">
+                            {keyOutcomes.map((outcome, index) => (
+                              <li key={index}>{outcome}</li>
+                            ))}
+                          </ul>
+                        </dd>
+                      </div>
+                    )}
+                  </dl>
+                </section>
+              )}
+
+              <section className="overflow-hidden rounded-2xl border border-base-300/70 bg-base-100/85 p-3 shadow-sm sm:p-4">
+                <div className="mb-3 flex items-center justify-between gap-2">
+                  <h2 className="text-base font-semibold text-base-content sm:text-lg">
+                    Video
+                  </h2>
+                  {ctaUrl && (
+                    <a
+                      href={ctaUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={`btn btn-xs rounded-full sm:btn-sm ${
+                        provider === "youtube" ? "btn-error" : "btn-primary"
+                      }`}
+                    >
+                      {ctaLabel}
+                    </a>
+                  )}
+                </div>
+
+                <div className="aspect-video overflow-hidden rounded-xl bg-base-200 shadow-lg">
+                  {embedUrl ? (
+                    provider === "api_video" && embedUrl.includes(".mp4") ? (
+                      <video
+                        src={embedUrl}
+                        controls
+                        className="h-full w-full"
+                        poster={video.thumbnail_url || undefined}
+                      />
+                    ) : (
+                      <iframe
+                        src={embedUrl}
+                        title={video.title}
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                        allowFullScreen
+                        className="h-full w-full"
+                      />
+                    )
+                  ) : (
+                    <div className="flex h-full w-full items-center justify-center text-sm text-base-content/70">
+                      Video unavailable
+                    </div>
+                  )}
+                </div>
+              </section>
+
+              {hasHybridSections && (
+                <section
+                  className="space-y-3 rounded-2xl border border-base-300/70 bg-base-100/85 p-4 shadow-sm sm:space-y-4 sm:p-6"
+                  id="sections"
+                >
+                  <h2 className="text-xl font-bold text-base-content sm:text-2xl">
+                    Hybrid Page Sections
+                  </h2>
+                  <div className="space-y-3 sm:space-y-4">
+                    {hybridSections.map((section) => (
+                      <article
+                        key={section.id}
+                        id={getSectionAnchorId(section.id)}
+                        className="rounded-xl border border-base-300 bg-base-100 p-3 sm:p-4"
+                      >
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <h3 className="text-base font-semibold text-base-content sm:text-lg">
+                            {section.title}
+                          </h3>
+                          <span className="rounded-full bg-base-200 px-2 py-0.5 text-xs text-base-content/70">
+                            {section.type}
+                          </span>
+                        </div>
+                        <p className="mt-2 whitespace-pre-wrap text-sm leading-relaxed text-base-content/80 sm:text-base">
+                          {section.content}
+                        </p>
+                      </article>
+                    ))}
+                  </div>
+                </section>
+              )}
+
+              {introduction && (
+                <section
+                  className="rounded-2xl border border-base-300/70 bg-base-100/85 p-4 shadow-sm sm:p-6"
+                  id="introduction"
+                >
+                  <h2 className="text-xl font-bold text-base-content sm:text-2xl">
+                    Introduction
+                  </h2>
+                  <div className="prose prose-neutral mt-3 max-w-none sm:mt-4">
+                    <p className="text-base leading-relaxed text-base-content/70 sm:text-lg">
+                      {introduction}
+                    </p>
+                  </div>
+                </section>
+              )}
+
+              {keyTakeaways.length > 0 && (
+                <section
+                  className="rounded-2xl border border-base-300/70 bg-base-100/85 p-4 shadow-sm sm:p-6"
+                  id="key-takeaways"
+                >
+                  <h2 className="text-xl font-bold text-base-content sm:text-2xl">
+                    Key Takeaways
+                  </h2>
+                  <ul className="mt-3 space-y-2 sm:mt-4 sm:space-y-3">
+                    {keyTakeaways.map((takeaway, index) => (
+                      <li key={index} className="flex items-start gap-2 sm:gap-3">
+                        <span className="badge mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-success/15 text-xs font-medium text-success sm:mt-0 sm:h-6 sm:w-6 sm:text-sm">
+                          <Check className="h-3.5 w-3.5" />
+                        </span>
+                        <span className="text-sm leading-relaxed text-base-content/80 sm:text-base">
+                          {takeaway}
+                        </span>
                       </li>
                     ))}
-                  {!hasHybridSections && introduction && (
-                    <li>
-                      <a
-                        href="#introduction"
-                        className="link link-hover text-base-content/70 no-underline"
-                      >
-                        Introduction
-                      </a>
-                    </li>
-                  )}
-                  {!hasHybridSections &&
-                    (summary ||
-                    whoItsFor ||
-                    timeRequiredMinutes ||
-                    keyOutcomes.length > 0 ||
-                    toolsMentioned.length > 0) && (
-                    <li>
-                      <a
-                        href="#at-a-glance"
-                        className="link link-hover text-base-content/70 no-underline"
-                      >
-                        At a glance
-                      </a>
-                    </li>
-                  )}
-                  {!hasHybridSections && keyTakeaways.length > 0 && (
-                    <li>
-                      <a
-                        href="#key-takeaways"
-                        className="link link-hover text-base-content/70 no-underline"
-                      >
-                        Key Takeaways
-                      </a>
-                    </li>
-                  )}
-                  {chapters.length > 0 && (
-                    <li>
-                      <a
-                        href="#chapters"
-                        className="link link-hover text-base-content/70 no-underline"
-                      >
-                        Chapters
-                      </a>
-                    </li>
-                  )}
-                  {!hasHybridSections && steps.length > 0 && (
-                    <li>
-                      <a
-                        href="#steps"
-                        className="link link-hover text-base-content/70 no-underline"
-                      >
-                        Steps
-                      </a>
-                    </li>
-                  )}
-                  {!hasHybridSections && troubleshooting.length > 0 && (
-                    <li>
-                      <a
-                        href="#troubleshooting"
-                        className="link link-hover text-base-content/70 no-underline"
-                      >
-                        Troubleshooting
-                      </a>
-                    </li>
-                  )}
-                  {!hasHybridSections && finalChecklist.length > 0 && (
-                    <li>
-                      <a
-                        href="#checklist"
-                        className="link link-hover text-base-content/70 no-underline"
-                      >
-                        Final Checklist
-                      </a>
-                    </li>
-                  )}
-                  {!hasHybridSections && toolsMentioned.length > 0 && (
-                    <li>
-                      <a
-                        href="#tools"
-                        className="link link-hover text-base-content/70 no-underline"
-                      >
-                        Tools
-                      </a>
-                    </li>
-                  )}
-                  {!hasHybridSections && constraints.length > 0 && (
-                    <li>
-                      <a
-                        href="#notes"
-                        className="link link-hover text-base-content/70 no-underline"
-                      >
-                        Notes
-                      </a>
-                    </li>
-                  )}
-                  {!hasHybridSections && faq.length > 0 && (
-                    <li>
-                      <a
-                        href="#faq"
-                        className="link link-hover text-base-content/70 no-underline"
-                      >
-                        FAQ
-                      </a>
-                    </li>
-                  )}
-                  {video.transcript && (
-                    <li>
-                      <a
-                        href="#transcript"
-                        className="link link-hover text-base-content/70 no-underline"
-                      >
-                        Transcript
-                      </a>
-                    </li>
-                  )}
-                </ul>
-              </nav>
-            </aside>
-          )}
-        </main>
+                  </ul>
+                </section>
+              )}
 
+              {chapters.length > 0 && (
+                <section
+                  className="rounded-2xl border border-base-300/70 bg-base-100/85 p-4 shadow-sm sm:p-6"
+                  id="chapters"
+                >
+                  <h2 className="text-xl font-bold text-base-content sm:text-2xl">
+                    Chapters
+                  </h2>
+                  <ol className="mt-3 space-y-2 sm:mt-4">
+                    {chapters.map((chapter, index) => {
+                      const chapterLink = buildChapterLink(
+                        contentUrl,
+                        chapter.start_seconds,
+                      );
+
+                      return (
+                        <li
+                          key={`${chapter.title}-${index}`}
+                          className="flex items-center gap-3 rounded-xl border border-base-300 bg-base-100 p-3 text-sm sm:text-base"
+                        >
+                          <span className="badge font-mono text-xs text-base-content/70 sm:text-sm">
+                            {formatChapterTimestamp(chapter.start_seconds)}
+                          </span>
+                          {chapterLink ? (
+                            <a
+                              href={chapterLink}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="link link-hover link-primary font-medium no-underline"
+                            >
+                              {chapter.title}
+                            </a>
+                          ) : (
+                            <span className="font-medium text-base-content">
+                              {chapter.title}
+                            </span>
+                          )}
+                        </li>
+                      );
+                    })}
+                  </ol>
+                </section>
+              )}
+
+              {steps.length > 0 && (
+                <section
+                  className="rounded-2xl border border-base-300/70 bg-base-100/85 p-4 shadow-sm sm:p-6"
+                  id="steps"
+                >
+                  <h2 className="text-xl font-bold text-base-content sm:text-2xl">
+                    Step-by-Step Guide
+                  </h2>
+                  <ol className="mt-4 space-y-4 sm:mt-6 sm:space-y-6">
+                    {steps.map((step, index) => (
+                      <li
+                        key={index}
+                        id={`step-${index + 1}`}
+                        className="flex gap-3 sm:gap-4"
+                      >
+                        <span className="badge flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-bold text-primary-content sm:h-8 sm:w-8">
+                          {index + 1}
+                        </span>
+                        <div className="flex-1">
+                          <h3 className="text-base font-semibold text-base-content sm:text-lg">
+                            {step.title}
+                          </h3>
+                          <p className="mt-1 text-sm leading-relaxed text-base-content/70 sm:text-base">
+                            {step.description}
+                          </p>
+                        </div>
+                      </li>
+                    ))}
+                  </ol>
+                </section>
+              )}
+
+              {troubleshooting.length > 0 && (
+                <section
+                  className="rounded-2xl border border-base-300/70 bg-base-100/85 p-4 shadow-sm sm:p-6"
+                  id="troubleshooting"
+                >
+                  <h2 className="text-xl font-bold text-base-content sm:text-2xl">
+                    Troubleshooting
+                  </h2>
+                  <div className="mt-4 space-y-3">
+                    {troubleshooting.map((item, index) => (
+                      <div
+                        key={`${item.problem}-${index}`}
+                        className="rounded-xl border border-base-300 bg-base-100 p-3 sm:p-4"
+                      >
+                        <p className="text-sm font-semibold text-base-content sm:text-base">
+                          {item.problem}
+                        </p>
+                        <p className="mt-2 text-sm text-base-content/70 sm:text-base">
+                          {item.fix}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                </section>
+              )}
+
+              {finalChecklist.length > 0 && (
+                <section
+                  className="rounded-2xl border border-base-300/70 bg-base-100/85 p-4 shadow-sm sm:p-6"
+                  id="checklist"
+                >
+                  <h2 className="text-xl font-bold text-base-content sm:text-2xl">
+                    Final Checklist
+                  </h2>
+                  <ul className="mt-3 space-y-2 sm:mt-4">
+                    {finalChecklist.map((item, index) => (
+                      <li key={index} className="flex items-start gap-2">
+                        <span className="badge mt-0.5 inline-flex h-5 w-5 items-center justify-center rounded-full bg-primary/10 text-xs font-semibold text-primary sm:h-6 sm:w-6">
+                          {index + 1}
+                        </span>
+                        <span className="text-sm text-base-content/80 sm:text-base">
+                          {item}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              )}
+
+              {toolsMentioned.length > 0 && (
+                <section
+                  className="rounded-2xl border border-base-300/70 bg-base-100/85 p-4 shadow-sm sm:p-6"
+                  id="tools"
+                >
+                  <h2 className="text-xl font-bold text-base-content sm:text-2xl">
+                    Tools & Resources
+                  </h2>
+                  <ul className="mt-3 grid gap-2 sm:mt-4 sm:grid-cols-2 sm:gap-3">
+                    {toolsMentioned.map((tool, index) => (
+                      <li
+                        key={index}
+                        className="rounded-xl border border-base-300 bg-base-100 p-3 transition-colors hover:bg-base-200 sm:p-4"
+                      >
+                        {tool.url ? (
+                          <a
+                            href={tool.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="link link-hover link-primary flex items-center justify-between text-sm font-medium no-underline sm:text-base"
+                          >
+                            <span className="truncate">{tool.name}</span>
+                            <ExternalLink className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" />
+                          </a>
+                        ) : (
+                          <span className="text-sm font-medium text-base-content sm:text-base">
+                            {tool.name}
+                          </span>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              )}
+
+              {constraints.length > 0 && (
+                <section
+                  className="rounded-2xl border border-warning/30 bg-warning/5 p-4 shadow-sm sm:p-6"
+                  id="notes"
+                >
+                  <h2 className="text-xl font-bold text-base-content sm:text-2xl">
+                    Important Notes
+                  </h2>
+                  <ul className="mt-3 space-y-2 sm:mt-4">
+                    {constraints.map((constraint, index) => (
+                      <li
+                        key={index}
+                        className="flex items-start gap-2 text-sm text-warning sm:text-base"
+                      >
+                        <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" />
+                        <span>{constraint}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              )}
+
+              {faq.length > 0 && (
+                <section
+                  className="rounded-2xl border border-base-300/70 bg-base-100/85 p-4 shadow-sm sm:p-6"
+                  id="faq"
+                >
+                  <h2 className="text-xl font-bold text-base-content sm:text-2xl">
+                    FAQ
+                  </h2>
+                  <div className="mt-4 space-y-3">
+                    {faq.map((item, index) => (
+                      <details
+                        key={`${item.question}-${index}`}
+                        className="rounded-xl border border-base-300 bg-base-100 p-3 sm:p-4"
+                      >
+                        <summary className="cursor-pointer text-sm font-semibold text-base-content sm:text-base">
+                          {item.question}
+                        </summary>
+                        <p className="mt-2 text-sm text-base-content/70 sm:text-base">
+                          {item.answer}
+                        </p>
+                      </details>
+                    ))}
+                  </div>
+                </section>
+              )}
+
+              {video.transcript && (
+                <section
+                  className="rounded-2xl border border-base-300/70 bg-base-100/85 p-4 shadow-sm sm:p-6"
+                  id="transcript"
+                >
+                  <h2 className="text-xl font-bold text-base-content sm:text-2xl">
+                    Full Transcript
+                  </h2>
+                  <details className="mt-3 rounded-xl border border-base-300 sm:mt-4">
+                    <summary className="cursor-pointer rounded-xl p-3 text-sm font-medium text-base-content transition-colors hover:bg-base-200 sm:p-4 sm:text-base">
+                      Show transcript
+                    </summary>
+                    <div className="border-t border-base-300 p-3 sm:p-4">
+                      <p className="whitespace-pre-wrap text-xs leading-relaxed text-base-content/70 sm:text-sm">
+                        {video.transcript}
+                      </p>
+                    </div>
+                  </details>
+                </section>
+              )}
+
+              {relatedItems.length > 0 && (
+                <section
+                  className="rounded-2xl border border-base-300/70 bg-base-100/85 p-4 shadow-sm sm:p-6"
+                  id="related"
+                >
+                  <div className="flex items-center justify-between gap-4">
+                    <h2 className="text-xl font-bold text-base-content sm:text-2xl">
+                      More from {authorName}
+                    </h2>
+                    <Link
+                      href={`/${username}`}
+                      className="link link-hover link-primary text-xs font-medium no-underline sm:text-sm"
+                    >
+                      View all
+                    </Link>
+                  </div>
+                  <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                    {relatedItems.map((relatedVideo) => (
+                      <Link
+                        key={relatedVideo.id}
+                        href={`/${username}/${relatedVideo.slug}`}
+                        className="rounded-xl border border-base-300 bg-base-100 p-3 transition-colors hover:bg-base-200 sm:p-4"
+                      >
+                        <div className="flex gap-3">
+                          <div className="relative h-16 w-28 shrink-0 overflow-hidden rounded-md bg-base-200 sm:h-20 sm:w-32">
+                            {relatedVideo.thumbnail_url ? (
+                              <Image
+                                src={relatedVideo.thumbnail_url}
+                                alt={relatedVideo.title}
+                                fill
+                                className="object-cover"
+                              />
+                            ) : (
+                              <div className="flex h-full w-full items-center justify-center text-base-content/70">
+                                <Play className="h-4 w-4" />
+                              </div>
+                            )}
+                          </div>
+                          <div className="flex-1 space-y-1">
+                            <p className="line-clamp-2 text-sm font-semibold text-base-content sm:text-base">
+                              {relatedVideo.title}
+                            </p>
+                            <time
+                              className="text-xs text-base-content/70"
+                              dateTime={relatedVideo.published_at || relatedVideo.created_at}
+                            >
+                              {new Date(
+                                relatedVideo.published_at || relatedVideo.created_at,
+                              ).toLocaleDateString("en-US", {
+                                month: "short",
+                                day: "numeric",
+                                year: "numeric",
+                              })}
+                            </time>
+                          </div>
+                        </div>
+                      </Link>
+                    ))}
+                  </div>
+                </section>
+              )}
+
+              <section className="rounded-2xl border border-base-300/70 bg-linear-to-r from-base-100 to-base-200/40 p-6 text-center shadow-sm sm:p-8">
+                <h2 className="text-lg font-bold text-base-content sm:text-xl">
+                  Found this helpful?
+                </h2>
+                <p className="mt-2 text-sm text-base-content/70 sm:text-base">
+                  Watch the full video for more details and visual demonstrations.
+                </p>
+                {ctaUrl && (
+                  <a
+                    href={ctaUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={`btn mt-4 inline-flex items-center gap-2 rounded-full px-5 text-sm sm:px-6 ${
+                      provider === "youtube" ? "btn-error" : "btn-primary"
+                    }`}
+                  >
+                    {provider === "youtube" ? (
+                      <Youtube className="h-4 w-4 sm:h-5 sm:w-5" />
+                    ) : (
+                      <Play className="h-4 w-4 sm:h-5 sm:w-5" />
+                    )}
+                    {ctaLabel}
+                  </a>
+                )}
+              </section>
+            </div>
+
+            {hasTableOfContents && (
+              <aside className="hidden xl:block">
+                <div className="sticky top-6 space-y-4">
+                  <nav className="rounded-2xl border border-base-300/70 bg-base-100/95 p-4 shadow-sm backdrop-blur">
+                    <h3 className="mb-3 text-xs font-semibold uppercase tracking-wide text-base-content/60">
+                      On this page
+                    </h3>
+                    <ul className="space-y-1.5 text-sm">
+                      {tocItems.map((item) => (
+                        <li key={`desktop-toc-${item.id}`}>
+                          <a
+                            href={`#${item.id}`}
+                            className="link link-hover text-base-content/70 no-underline hover:text-base-content"
+                          >
+                            {item.label}
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                  </nav>
+                </div>
+              </aside>
+            )}
+          </div>
+        </main>
       </div>
     </>
   );

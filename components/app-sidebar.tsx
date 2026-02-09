@@ -51,7 +51,7 @@ export function AppSidebar({ user, profile }: AppSidebarProps) {
 
   return (
     <aside className="flex min-h-full flex-col items-start border-r border-base-300 bg-base-200 text-base-content transition-[width] duration-200 is-drawer-close:w-14 is-drawer-open:w-72">
-      <header className="w-full border-b border-base-300 p-2">
+      <div className="w-full border-b border-base-300 px-2 py-3">
         <div className="flex items-center justify-between gap-1">
           <Link href="/dashboard" className="btn btn-ghost justify-start px-2">
             <Image
@@ -72,10 +72,10 @@ export function AppSidebar({ user, profile }: AppSidebarProps) {
             <PanelLeft className="h-4 w-4 transition-transform duration-200 is-drawer-close:rotate-180" />
           </label>
         </div>
-      </header>
+      </div>
 
-      <nav className="w-full flex-1 p-2">
-        <ul className="menu w-full rounded-box bg-base-100 p-2">
+      <nav className="w-full flex-1">
+        <ul className="menu w-full rounded-box">
           <li className="menu-title px-2 is-drawer-close:hidden">
             <span>Workspace</span>
           </li>
@@ -97,11 +97,11 @@ export function AppSidebar({ user, profile }: AppSidebarProps) {
       <footer className="w-full border-t border-base-300 p-2">
         <details className="dropdown dropdown-top w-full">
           <summary
-            className="btn btn-ghost h-auto w-full justify-start px-2 py-2 normal-case is-drawer-close:tooltip is-drawer-close:tooltip-right"
+            className="btn btn-ghost h-auto w-full justify-start px-2 py-2 normal-case is-drawer-close:tooltip is-drawer-close:tooltip-right is-drawer-close:px-0 is-drawer-close:py-0"
             data-tip={displayName}
           >
             <div className="flex min-w-0 flex-1 items-center gap-3 overflow-hidden">
-              <Avatar className="h-9 w-9">
+              <Avatar className="h-9 w-9 is-drawer-close:rounded-none">
                 <AvatarFallback className="bg-base-300">{initials}</AvatarFallback>
               </Avatar>
               <div className="min-w-0 text-left is-drawer-close:hidden">
@@ -112,7 +112,7 @@ export function AppSidebar({ user, profile }: AppSidebarProps) {
             <ChevronsUpDown className="h-4 w-4 opacity-60 is-drawer-close:hidden" />
           </summary>
 
-          <ul className="menu dropdown-content z-[1] mt-2 w-56 rounded-box border border-base-300 bg-base-100 p-2 shadow-lg">
+          <ul className="menu dropdown-content z-1 mt-2 w-56 rounded-box border border-base-300 bg-base-100 p-2 shadow-lg">
             <li className="menu-title px-2 py-1">
               <span>My Account</span>
             </li>

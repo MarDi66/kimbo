@@ -1,6 +1,10 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
-import { getYoutubeAccessToken, listYoutubeVideos } from "@/lib/youtube";
+import {
+  isYoutubeReauthRequiredError,
+  listYoutubeVideos,
+  withYoutubeAuthRetry,
+} from "@/lib/youtube";
 
 export const runtime = "nodejs";
 
@@ -20,12 +24,13 @@ export async function GET(request: Request) {
   const pageSize = Number(url.searchParams.get("pageSize") || 12);
 
   try {
-    const accessToken = await getYoutubeAccessToken(user.id);
-    const results = await listYoutubeVideos(accessToken, {
-      query,
-      pageToken,
-      pageSize: Number.isFinite(pageSize) ? pageSize : 12,
-    });
+    const results = await withYoutubeAuthRetry(user.id, (accessToken) =>
+      listYoutubeVideos(accessToken, {
+        query,
+        pageToken,
+        pageSize: Number.isFinite(pageSize) ? pageSize : 12,
+      }),
+    );
 
     const ids = results.videos.map((video) => video.id);
     let importedMap = new Map<string, string>();
@@ -61,6 +66,12 @@ export async function GET(request: Request) {
     if (message.includes("not connected")) {
       return NextResponse.json(
         { error: "YouTube account not connected" },
+        { status: 403 },
+      );
+    }
+    if (isYoutubeReauthRequiredError(error)) {
+      return NextResponse.json(
+        { error: "YouTube authorization expired. Please reconnect your account." },
         { status: 403 },
       );
     }
