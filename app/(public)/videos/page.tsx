@@ -137,7 +137,7 @@ export default async function PublicVideosPage() {
                 : "/videos";
 
               return (
-                <Card key={video.id} className="overflow-hidden border-border/60 pt-0">
+                <div key={video.id} className="overflow-hidden border-border/60 pt-0">
                   <Link href={videoUrl} className="group block">
                     <div className="relative aspect-video bg-muted">
                       {video.thumbnail_url ? (
@@ -153,16 +153,16 @@ export default async function PublicVideosPage() {
                         </div>
                       )}
                     </div>
-                    <CardHeader className="pt-4">
-                      <CardTitle className="text-base sm:text-lg line-clamp-2">
+                    <div className="pt-4">
+                      <div className="text-base sm:text-lg line-clamp-2">
                         {video.title}
-                      </CardTitle>
-                      <CardDescription className="line-clamp-2">
+                      </div>
+                      <div className="line-clamp-2">
                         {video.description || video.target_question}
-                      </CardDescription>
-                    </CardHeader>
+                      </div>
+                    </div>
                   </Link>
-                  <CardContent className="pt-0 text-xs text-muted-foreground sm:text-sm">
+                  <div className="pt-0 text-xs text-muted-foreground sm:text-sm">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       {authorUrl ? (
                         <Link
@@ -172,7 +172,7 @@ export default async function PublicVideosPage() {
                           {authorName}
                         </Link>
                       ) : (
-                        <span className="font-medium text-foreground">
+                        <span className="badge font-medium text-foreground">
                           {authorName}
                         </span>
                       )}
@@ -186,8 +186,8 @@ export default async function PublicVideosPage() {
                         })}
                       </time>
                     </div>
-                  </CardContent>
-                </Card>
+                  </div>
+                </div>
               );
             })}
           </section>

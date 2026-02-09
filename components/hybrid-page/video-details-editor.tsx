@@ -1,10 +1,6 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
 import { updateVideo } from "@/app/(dashboard)/dashboard/videos/actions";
 import { toast } from "sonner";
 
@@ -41,15 +37,17 @@ export function VideoDetailsEditor({
   return (
     <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-6">
       <div className="space-y-2">
-        <Label htmlFor="title">Video Title</Label>
-        <Input
+        <label htmlFor="title" className="label-text">
+          Video Title
+        </label>
+        <input
           id="title"
           name="title"
           placeholder="Enter video title"
           value={title}
           onChange={(e) => setTitle(e.target.value)}
           required
-          className="text-sm sm:text-base"
+          className="input w-full text-sm sm:text-base"
         />
         <p className="text-sm text-muted-foreground">
           This will also update the URL slug for your hybrid page.
@@ -57,15 +55,17 @@ export function VideoDetailsEditor({
       </div>
 
       <div className="space-y-2">
-        <Label htmlFor="description">Description</Label>
-        <Textarea
+        <label htmlFor="description" className="label-text">
+          Description
+        </label>
+        <textarea
           id="description"
           name="description"
           placeholder="Brief description of the video content..."
           value={description}
           onChange={(e) => setDescription(e.target.value)}
           rows={4}
-          className="resize-none text-sm sm:text-base"
+          className="textarea resize-none text-sm sm:text-base"
         />
         <p className="text-sm text-muted-foreground">
           A short summary of what viewers will learn from this video.
@@ -73,9 +73,9 @@ export function VideoDetailsEditor({
       </div>
 
       <div className="flex justify-end">
-        <Button type="submit" disabled={isPending} className="w-full sm:w-auto">
+        <button type="submit" disabled={isPending} className="btn w-full sm:w-auto">
           {isPending ? "Saving..." : "Save Video Details"}
-        </Button>
+        </button>
       </div>
     </form>
   );

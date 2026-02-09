@@ -62,16 +62,16 @@ export function DangerZone({ username }: DangerZoneProps) {
   };
 
   return (
-    <Card className="border-destructive/50 bg-destructive/5">
-      <CardHeader>
-        <CardTitle className="text-lg text-destructive sm:text-xl">
+    <div className="border-destructive/50 bg-destructive/5">
+      <div>
+        <div className="text-lg text-destructive sm:text-xl">
           Danger Zone
-        </CardTitle>
-        <CardDescription className="text-sm">
+        </div>
+        <div className="text-sm">
           Irreversible and destructive actions
-        </CardDescription>
-      </CardHeader>
-      <CardContent>
+        </div>
+      </div>
+      <div>
         <div className="space-y-4">
           {/* Delete Account */}
           <div className="flex flex-col gap-3 rounded-lg border border-destructive/30 p-4 sm:flex-row sm:items-center sm:justify-between">
@@ -83,14 +83,13 @@ export function DangerZone({ username }: DangerZoneProps) {
               </p>
             </div>
             <AlertDialog open={dialogOpen} onOpenChange={setDialogOpen}>
-              <AlertDialogTrigger asChild>
-                <Button
-                  variant="destructive"
-                  className="w-full shrink-0 sm:w-auto"
+              <AlertDialogTrigger>
+                <button
+                  className="btn w-full shrink-0 sm:w-auto"
                 >
                   <Trash2 className="mr-2 h-4 w-4" />
                   Delete Account
-                </Button>
+                </button>
               </AlertDialogTrigger>
               <AlertDialogContent className="max-w-md">
                 <AlertDialogHeader>
@@ -98,7 +97,7 @@ export function DangerZone({ username }: DangerZoneProps) {
                     Delete your account?
                   </AlertDialogTitle>
                   <AlertDialogDescription className="space-y-3">
-                    <span className="block">
+                    <span className="badge block">
                       This will permanently delete your account and all associated
                       data, including:
                     </span>
@@ -107,27 +106,27 @@ export function DangerZone({ username }: DangerZoneProps) {
                       <li>Your profile information</li>
                       <li>All crawler logs and analytics</li>
                     </ul>
-                    <span className="block font-medium text-destructive">
+                    <span className="badge block font-medium text-destructive">
                       This action cannot be undone.
                     </span>
                   </AlertDialogDescription>
                 </AlertDialogHeader>
 
                 <div className="space-y-2 py-2">
-                  <Label htmlFor="confirm-delete" className="text-sm">
-                    Type <span className="font-mono font-bold">{username}</span> to
+                  <label htmlFor="confirm-delete" className="label-text text-sm">
+                    Type <span className="badge font-mono font-bold">{username}</span> to
                     confirm
-                  </Label>
-                  <Input
+                  </label>
+                  <input
                     id="confirm-delete"
                     value={confirmText}
                     onChange={(e) => setConfirmText(e.target.value)}
                     placeholder={username}
-                    className={
+                    className={`input w-full ${
                       confirmText && !isConfirmValid
                         ? "border-destructive focus-visible:ring-destructive"
                         : ""
-                    }
+                    }`}
                   />
                 </div>
 
@@ -157,7 +156,7 @@ export function DangerZone({ username }: DangerZoneProps) {
             </AlertDialog>
           </div>
         </div>
-      </CardContent>
-    </Card>
+      </div>
+    </div>
   );
 }

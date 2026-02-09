@@ -1,9 +1,6 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { updateHybridPageConstraints } from "@/app/(dashboard)/dashboard/videos/actions";
 import { toast } from "sonner";
 import { AlertTriangle, Plus, Trash2 } from "lucide-react";
@@ -56,7 +53,7 @@ export function ConstraintsEditor({
   return (
     <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-6">
       <div className="space-y-2">
-        <Label className="sr-only">Important Notes & Caveats</Label>
+        <label className="label-text sr-only">Important Notes & Caveats</label>
         <p className="text-sm text-muted-foreground">
           Add any limitations, prerequisites, or warnings viewers should know
           about. These help set proper expectations.
@@ -69,39 +66,36 @@ export function ConstraintsEditor({
             <div className="mt-2 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-yellow-500/10 text-yellow-600 dark:text-yellow-400 sm:mt-0">
               <AlertTriangle className="h-3.5 w-3.5" />
             </div>
-            <Input
+            <input
               placeholder={`Note ${index + 1}: e.g., "Requires Node.js 18 or higher"`}
               value={constraint}
               onChange={(e) => updateConstraint(index, e.target.value)}
-              className="flex-1 text-sm sm:text-base"
+              className="input flex-1 text-sm sm:text-base"
             />
-            <Button
+            <button
               type="button"
-              variant="ghost"
-              size="icon"
               onClick={() => removeConstraint(index)}
-              className="h-8 w-8 shrink-0 text-muted-foreground hover:text-destructive sm:h-9 sm:w-9"
+              className="btn btn-ghost h-8 w-8 shrink-0 text-muted-foreground hover:text-error sm:h-9 sm:w-9"
             >
               <Trash2 className="h-4 w-4" />
-            </Button>
+            </button>
           </div>
         ))}
       </div>
 
-      <Button
+      <button
         type="button"
-        variant="outline"
         onClick={addConstraint}
-        className="w-full text-sm sm:text-base"
+        className="btn w-full text-sm sm:text-base"
       >
         <Plus className="mr-2 h-4 w-4" />
         Add Note
-      </Button>
+      </button>
 
       <div className="flex justify-end">
-        <Button type="submit" disabled={isPending} className="w-full sm:w-auto">
+        <button type="submit" disabled={isPending} className="btn w-full sm:w-auto">
           {isPending ? "Saving..." : "Save Notes"}
-        </Button>
+        </button>
       </div>
     </form>
   );

@@ -1,10 +1,6 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
 import { updateHybridPageSteps } from "@/app/(dashboard)/dashboard/videos/actions";
 import { toast } from "sonner";
 import { ChevronDown, ChevronUp, Plus, Trash2 } from "lucide-react";
@@ -71,7 +67,7 @@ export function StepsEditor({ videoId, initialSteps }: StepsEditorProps) {
   return (
     <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-6">
       <div className="space-y-2">
-        <Label className="sr-only">Step-by-Step Guide</Label>
+        <label className="label-text sr-only">Step-by-Step Guide</label>
         <p className="text-sm text-muted-foreground">
           Break down the video content into actionable steps. This creates a
           HowTo schema that AI bots love to cite.
@@ -86,68 +82,65 @@ export function StepsEditor({ videoId, initialSteps }: StepsEditorProps) {
           >
             <div className="mb-3 flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground sm:h-7 sm:w-7 sm:text-sm">
+                <span className="badge flex h-6 w-6 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground sm:h-7 sm:w-7 sm:text-sm">
                   {index + 1}
                 </span>
-                <span className="text-xs font-medium text-muted-foreground sm:text-sm">
+                <span className="badge text-xs font-medium text-muted-foreground sm:text-sm">
                   Step {index + 1}
                 </span>
               </div>
               <div className="flex items-center gap-0.5 sm:gap-1">
-                <Button
+                <button
                   type="button"
-                  variant="ghost"
-                  size="icon"
                   onClick={() => moveStep(index, "up")}
                   disabled={index === 0}
-                  className="h-7 w-7 text-muted-foreground sm:h-8 sm:w-8"
+                  className="btn btn-ghost h-7 w-7 text-muted-foreground sm:h-8 sm:w-8"
                 >
                   <ChevronUp className="h-4 w-4" />
-                </Button>
-                <Button
+                </button>
+                <button
                   type="button"
-                  variant="ghost"
-                  size="icon"
                   onClick={() => moveStep(index, "down")}
                   disabled={index === steps.length - 1}
-                  className="h-7 w-7 text-muted-foreground sm:h-8 sm:w-8"
+                  className="btn btn-ghost h-7 w-7 text-muted-foreground sm:h-8 sm:w-8"
                 >
                   <ChevronDown className="h-4 w-4" />
-                </Button>
-                <Button
+                </button>
+                <button
                   type="button"
-                  variant="ghost"
-                  size="icon"
                   onClick={() => removeStep(index)}
-                  className="h-7 w-7 text-muted-foreground hover:text-destructive sm:h-8 sm:w-8"
+                  className="btn btn-ghost h-7 w-7 text-muted-foreground hover:text-error sm:h-8 sm:w-8"
                 >
                   <Trash2 className="h-4 w-4" />
-                </Button>
+                </button>
               </div>
             </div>
 
             <div className="space-y-3">
               <div className="space-y-2">
-                <Label htmlFor={`step-title-${index}`}>Title</Label>
-                <Input
+                <label htmlFor={`step-title-${index}`} className="label-text">
+                  Title
+                </label>
+                <input
                   id={`step-title-${index}`}
                   placeholder="e.g., Install the required dependencies"
                   value={step.title}
                   onChange={(e) => updateStep(index, "title", e.target.value)}
+                  className="input w-full"
                 />
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor={`step-description-${index}`}>Description</Label>
-                <Textarea
+                <label htmlFor={`step-description-${index}`} className="label-text">
+                  Description
+                </label>
+                <textarea
                   id={`step-description-${index}`}
                   placeholder="Explain what to do in this step..."
                   value={step.description}
-                  onChange={(e) =>
-                    updateStep(index, "description", e.target.value)
-                  }
+                  onChange={(e) => updateStep(index, "description", e.target.value)}
                   rows={3}
-                  className="resize-none"
+                  className="textarea resize-none"
                 />
               </div>
             </div>
@@ -155,20 +148,19 @@ export function StepsEditor({ videoId, initialSteps }: StepsEditorProps) {
         ))}
       </div>
 
-      <Button
+      <button
         type="button"
-        variant="outline"
         onClick={addStep}
-        className="w-full text-sm sm:text-base"
+        className="btn w-full text-sm sm:text-base"
       >
         <Plus className="mr-2 h-4 w-4" />
         Add Step
-      </Button>
+      </button>
 
       <div className="flex justify-end">
-        <Button type="submit" disabled={isPending} className="w-full sm:w-auto">
+        <button type="submit" disabled={isPending} className="btn w-full sm:w-auto">
           {isPending ? "Saving..." : "Save Steps"}
-        </Button>
+        </button>
       </div>
     </form>
   );

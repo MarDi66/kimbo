@@ -100,11 +100,11 @@ export default async function VideoEditPage({ params }: VideoEditPageProps) {
         publicUrl={publicUrl}
       />
 
-      <Card className="border-border/50">
-        <CardHeader>
-          <CardTitle>Video Details</CardTitle>
-        </CardHeader>
-        <CardContent>
+      <div className="border-border/50">
+        <div>
+          <div>Video Details</div>
+        </div>
+        <div>
           <VideoDetailsEditor
             videoId={video.id}
             initialData={{
@@ -112,8 +112,8 @@ export default async function VideoEditPage({ params }: VideoEditPageProps) {
               description: video.description,
             }}
           />
-        </CardContent>
-      </Card>
+        </div>
+      </div>
 
       <section className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -121,12 +121,12 @@ export default async function VideoEditPage({ params }: VideoEditPageProps) {
             Captions and Transcript
           </h2>
           <div className="flex flex-wrap items-center gap-2">
-            <Badge className={captionsStatus.className}>{captionsStatus.label}</Badge>
-            <Badge variant="outline">
+            <span className={captionsStatus.className}>{captionsStatus.label}</span>
+            <span>
               {video.transcript
                 ? `${transcriptWordCount.toLocaleString()} transcript words`
                 : "No transcript"}
-            </Badge>
+            </span>
           </div>
         </div>
         <TranscriptUpload videoId={video.id} transcript={video.transcript} />

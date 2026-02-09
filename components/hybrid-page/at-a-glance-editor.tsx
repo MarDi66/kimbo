@@ -83,8 +83,8 @@ export function AtAGlanceEditor({
   return (
     <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-6">
       <div className="space-y-2">
-        <Label htmlFor="summary">Summary</Label>
-        <Textarea
+        <label htmlFor="summary" className="label-text">Summary</label>
+        <textarea
           id="summary"
           placeholder="2-4 sentences that clearly explain what this video covers."
           value={summary}
@@ -96,8 +96,8 @@ export function AtAGlanceEditor({
 
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-2">
-          <Label htmlFor="who_its_for">Who it&apos;s for</Label>
-          <Input
+          <label htmlFor="who_its_for" className="label-text">Who it&apos;s for</label>
+          <input
             id="who_its_for"
             placeholder="Beginner, Intermediate, Advanced, or a role"
             value={whoItsFor}
@@ -106,8 +106,8 @@ export function AtAGlanceEditor({
           />
         </div>
         <div className="space-y-2">
-          <Label htmlFor="time_required_minutes">Time required (minutes)</Label>
-          <Input
+          <label htmlFor="time_required_minutes" className="label-text">Time required (minutes)</label>
+          <input
             id="time_required_minutes"
             type="number"
             min={1}
@@ -121,7 +121,7 @@ export function AtAGlanceEditor({
       </div>
 
       <div className="space-y-2">
-        <Label>Key outcomes</Label>
+        <label className="label-text">Key outcomes</label>
         <p className="text-sm text-muted-foreground">
           List the concrete results viewers will achieve after watching.
         </p>
@@ -133,39 +133,36 @@ export function AtAGlanceEditor({
             <div className="mt-2 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-medium text-primary sm:mt-0">
               {index + 1}
             </div>
-            <Input
+            <input
               placeholder={`Outcome ${index + 1}...`}
               value={outcome}
               onChange={(e) => updateOutcome(index, e.target.value)}
               className="flex-1 text-sm sm:text-base"
             />
-            <Button
+            <button
               type="button"
-              variant="ghost"
-              size="icon"
               onClick={() => removeOutcome(index)}
               className="h-8 w-8 shrink-0 text-muted-foreground hover:text-destructive sm:h-9 sm:w-9"
             >
               <Trash2 className="h-4 w-4" />
-            </Button>
+            </button>
           </div>
         ))}
       </div>
 
-      <Button
+      <button
         type="button"
-        variant="outline"
         onClick={addOutcome}
-        className="w-full text-sm sm:text-base"
+        className="btn w-full text-sm sm:text-base"
       >
         <Plus className="mr-2 h-4 w-4" />
         Add Outcome
-      </Button>
+      </button>
 
       <div className="flex justify-end">
-        <Button type="submit" disabled={isPending} className="w-full sm:w-auto">
+        <button type="submit" disabled={isPending} className="btn w-full sm:w-auto">
           {isPending ? "Saving..." : "Save Overview"}
-        </Button>
+        </button>
       </div>
     </form>
   );

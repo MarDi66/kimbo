@@ -1,9 +1,6 @@
 "use client";
 
 import { useMemo, useState, useTransition } from "react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { updateVideoChapters } from "@/app/(dashboard)/dashboard/videos/actions";
 import { toast } from "sonner";
 import { Clock, Plus, Trash2 } from "lucide-react";
@@ -128,7 +125,7 @@ export function ChaptersEditor({
   return (
     <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-6">
       <div className="space-y-2">
-        <Label className="sr-only">Chapters</Label>
+        <label className="label-text sr-only">Chapters</label>
         <p className="text-sm text-muted-foreground">
           Add timestamps like 0:00 or 01:15:30. These power chapter navigation
           and search features.
@@ -147,56 +144,55 @@ export function ChaptersEditor({
             <div className="flex-1 space-y-2">
               <div className="grid gap-2 sm:grid-cols-3">
                 <div className="space-y-2">
-                  <Label htmlFor={`chapter-time-${index}`}>Timestamp</Label>
-                  <Input
+                  <label htmlFor={`chapter-time-${index}`} className="label-text">
+                    Timestamp
+                  </label>
+                  <input
                     id={`chapter-time-${index}`}
                     placeholder="0:00"
                     value={chapter.timestamp}
-                    onChange={(e) =>
-                      updateChapter(index, "timestamp", e.target.value)
-                    }
+                    onChange={(e) => updateChapter(index, "timestamp", e.target.value)}
+                    className="input w-full"
                   />
                 </div>
                 <div className="space-y-2 sm:col-span-2">
-                  <Label htmlFor={`chapter-title-${index}`}>Title</Label>
-                  <Input
+                  <label htmlFor={`chapter-title-${index}`} className="label-text">
+                    Title
+                  </label>
+                  <input
                     id={`chapter-title-${index}`}
                     placeholder="Intro, Step 1, Summary..."
                     value={chapter.title}
-                    onChange={(e) =>
-                      updateChapter(index, "title", e.target.value)
-                    }
+                    onChange={(e) => updateChapter(index, "title", e.target.value)}
+                    className="input w-full"
                   />
                 </div>
               </div>
             </div>
-            <Button
+            <button
               type="button"
-              variant="ghost"
-              size="icon"
               onClick={() => removeChapter(index)}
-              className="h-9 w-9 shrink-0 self-start text-muted-foreground hover:text-destructive sm:self-auto"
+              className="btn btn-ghost h-9 w-9 shrink-0 self-start text-muted-foreground hover:text-error sm:self-auto"
             >
               <Trash2 className="h-4 w-4" />
-            </Button>
+            </button>
           </div>
         ))}
       </div>
 
-      <Button
+      <button
         type="button"
-        variant="outline"
         onClick={addChapter}
-        className="w-full text-sm sm:text-base"
+        className="btn w-full text-sm sm:text-base"
       >
         <Plus className="mr-2 h-4 w-4" />
         Add Chapter
-      </Button>
+      </button>
 
       <div className="flex justify-end">
-        <Button type="submit" disabled={isPending} className="w-full sm:w-auto">
+        <button type="submit" disabled={isPending} className="btn w-full sm:w-auto">
           {isPending ? "Saving..." : "Save Chapters"}
-        </Button>
+        </button>
       </div>
     </form>
   );

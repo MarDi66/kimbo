@@ -4,9 +4,6 @@ import { useCallback, useEffect, useMemo, useState, useTransition } from "react"
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Badge } from "@/components/ui/badge";
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -16,13 +13,6 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import { cn, formatDuration } from "@/lib/utils";
 import { createVideoFromYoutube } from "@/app/(dashboard)/dashboard/videos/actions";
 
@@ -163,24 +153,24 @@ export function YoutubeVideoPicker({
 
   return (
     <div className="grid gap-6 lg:grid-cols-[1.2fr_0.8fr]">
-      <Card className="border-border/50">
-        <CardHeader className="space-y-2">
-          <CardTitle className="text-lg sm:text-xl">
+      <div className="border-border/50">
+        <div className="space-y-2">
+          <div className="text-lg sm:text-xl">
             Choose a YouTube Video
-          </CardTitle>
-          <CardDescription className="text-sm">
+          </div>
+          <div className="text-sm">
             {channelTitle
               ? `Import from ${channelTitle}`
               : "Import from your YouTube channel"}
-          </CardDescription>
-          <Input
+          </div>
+          <input
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             placeholder="Search your YouTube videos..."
-            className="h-11"
+            className="input h-11 w-full"
           />
-        </CardHeader>
-        <CardContent className="space-y-3">
+        </div>
+        <div className="space-y-3">
           {isLoading ? (
             <div className="space-y-3">
               {[...Array(5)].map((_, index) => (
@@ -224,11 +214,11 @@ export function YoutubeVideoPicker({
                           {video.title}
                         </p>
                         {isImported ? (
-                          <Badge className="bg-green-500/10 text-green-600">
+                          <span className="badge bg-green-500/10 text-green-600">
                             Imported
-                          </Badge>
+                          </span>
                         ) : (
-                          <Badge
+                          <span
                             variant={video.has_captions ? "default" : "outline"}
                             className={
                               video.has_captions
@@ -237,7 +227,7 @@ export function YoutubeVideoPicker({
                             }
                           >
                             {video.has_captions ? "Captions available" : "No captions"}
-                          </Badge>
+                          </span>
                         )}
                       </div>
                       <p className="line-clamp-2 text-xs text-muted-foreground">
@@ -258,11 +248,12 @@ export function YoutubeVideoPicker({
                       </div>
                       {isImported && video.existing_video_id && (
                         <div>
-                          <Button variant="outline" size="sm" asChild>
-                            <Link href={`/dashboard/videos/${video.existing_video_id}`}>
-                              View in Kimbo
-                            </Link>
-                          </Button>
+                          <Link
+                            href={`/dashboard/videos/${video.existing_video_id}`}
+                            className="btn btn-sm"
+                          >
+                            View in Kimbo
+                          </Link>
                         </div>
                       )}
                     </div>
@@ -299,27 +290,26 @@ export function YoutubeVideoPicker({
           )}
 
           {nextPageToken && !isLoading && !error ? (
-            <Button
+            <button
               type="button"
-              variant="outline"
               onClick={handleLoadMore}
               disabled={isLoadingMore}
-              className="w-full"
+              className="btn w-full"
             >
               {isLoadingMore ? "Loading more..." : "Load more"}
-            </Button>
+            </button>
           ) : null}
-        </CardContent>
-      </Card>
+        </div>
+      </div>
 
-      <Card className="border-border/50">
-        <CardHeader>
-          <CardTitle className="text-lg sm:text-xl">Selected Video</CardTitle>
-          <CardDescription className="text-sm">
+      <div className="border-border/50">
+        <div>
+          <div className="text-lg sm:text-xl">Selected Video</div>
+          <div className="text-sm">
             We’ll import this video and generate the discoverability metadata automatically.
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
+          </div>
+        </div>
+        <div className="space-y-4">
           {!selected ? (
             <div className="rounded-lg border border-dashed border-border/60 bg-muted/30 p-6 text-sm text-muted-foreground">
               Select a video to continue.
@@ -342,7 +332,7 @@ export function YoutubeVideoPicker({
                     {selected.title}
                   </p>
                   <div className="flex flex-wrap items-center gap-2">
-                    <Badge
+                    <span
                       variant={selected.has_captions ? "default" : "outline"}
                       className={
                         selected.has_captions
@@ -351,9 +341,9 @@ export function YoutubeVideoPicker({
                       }
                     >
                       {selected.has_captions ? "Captions available" : "No captions"}
-                    </Badge>
+                    </span>
                     {selected.already_imported && (
-                      <Badge variant="secondary">Already imported</Badge>
+                      <span>Already imported</span>
                     )}
                   </div>
                 </div>
@@ -373,31 +363,30 @@ export function YoutubeVideoPicker({
 
               <div className="space-y-2">
                 {selected.already_imported && selected.existing_video_id ? (
-                  <Button
+                  <button
                     type="button"
-                    variant="outline"
-                    className="w-full"
+                    className="btn w-full"
                     onClick={() =>
                       router.push(`/dashboard/videos/${selected.existing_video_id}`)
                     }
                   >
                     View Imported Video
-                  </Button>
+                  </button>
                 ) : (
-                  <Button
+                  <button
                     type="button"
-                    className="w-full"
+                    className="btn w-full"
                     onClick={handleCreateVideo}
                     disabled={isCreating}
                   >
                     {isCreating ? "Creating with AI..." : "Create Video"}
-                  </Button>
+                  </button>
                 )}
               </div>
             </>
           )}
-        </CardContent>
-      </Card>
+        </div>
+      </div>
 
       <AlertDialog open={dialogOpen} onOpenChange={handleDialogChange}>
         <AlertDialogContent>
@@ -458,9 +447,9 @@ export function YoutubeVideoPicker({
 
           <AlertDialogFooter>
             <AlertDialogCancel disabled={isCreating}>Cancel</AlertDialogCancel>
-            <Button type="button" onClick={handleLaunchAi} disabled={isCreating}>
+            <button type="button" onClick={handleLaunchAi} disabled={isCreating} className="btn">
               {isCreating ? "Launching AI..." : "Launch AI"}
-            </Button>
+            </button>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

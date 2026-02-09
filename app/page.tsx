@@ -31,12 +31,12 @@ export default function HomePage() {
             Kimbo
           </Link>
           <nav className="flex items-center gap-3">
-            <Button variant="ghost" asChild>
+            <button className="btn">
               <Link href="/login">Log in</Link>
-            </Button>
-            <Button asChild>
+            </button>
+            <button className="btn">
               <Link href="/login">Get Started</Link>
-            </Button>
+            </button>
           </nav>
         </div>
       </header>
@@ -44,13 +44,13 @@ export default function HomePage() {
       {/* Hero */}
       <main className="relative z-10">
         <section className="mx-auto max-w-6xl px-4 py-24 text-center">
-          <Badge variant="secondary" className="mb-6 gap-2">
+          <span className="badge mb-6 gap-2">
             <Rocket className="h-3.5 w-3.5" />
             Make your videos AI-discoverable
-          </Badge>
+          </span>
           <h1 className="text-5xl font-bold tracking-tight text-foreground sm:text-6xl lg:text-7xl">
             Make Your Videos
-            <span className="block text-primary">Discoverable by AI</span>
+            <span className="badge block text-primary">Discoverable by AI</span>
           </h1>
           <p className="mx-auto mt-6 max-w-2xl text-lg text-muted-foreground">
             Create AI-optimized mirror pages for your YouTube videos. Get
@@ -58,17 +58,14 @@ export default function HomePage() {
             search engines.
           </p>
           <div className="mt-10 flex items-center justify-center gap-4">
-            <Button size="lg" className="h-12 px-8 text-base" asChild>
+            <button className="btn h-12 px-8 text-base">
               <Link href="/login">Start for Free</Link>
-            </Button>
-            <Button
-              size="lg"
-              variant="outline"
-              className="h-12 px-8 text-base"
-              asChild
+            </button>
+            <button
+              className="btn h-12 px-8 text-base"
             >
               <Link href="#how-it-works">How it Works</Link>
-            </Button>
+            </button>
           </div>
         </section>
 
@@ -84,44 +81,44 @@ export default function HomePage() {
           </div>
 
           <div className="grid gap-8 sm:grid-cols-3">
-            <Card className="border-border/50 bg-card/50 backdrop-blur-sm">
-              <CardHeader>
+            <div className="border-border/50 bg-card/50 backdrop-blur-sm">
+              <div>
                 <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10">
                   <Video className="h-6 w-6 text-primary" />
                 </div>
-                <CardTitle>Add Your Video</CardTitle>
-                <CardDescription>
+                <div>Add Your Video</div>
+                <div>
                   Paste your YouTube URL and we&apos;ll extract the metadata
                   automatically.
-                </CardDescription>
-              </CardHeader>
-            </Card>
+                </div>
+              </div>
+            </div>
 
-            <Card className="border-border/50 bg-card/50 backdrop-blur-sm">
-              <CardHeader>
+            <div className="border-border/50 bg-card/50 backdrop-blur-sm">
+              <div>
                 <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10">
                   <FileText className="h-6 w-6 text-primary" />
                 </div>
-                <CardTitle>Generate Hybrid Page</CardTitle>
-                <CardDescription>
+                <div>Generate Hybrid Page</div>
+                <div>
                   We create a text-based mirror with structured data that AI can
                   read and cite.
-                </CardDescription>
-              </CardHeader>
-            </Card>
+                </div>
+              </div>
+            </div>
 
-            <Card className="border-border/50 bg-card/50 backdrop-blur-sm">
-              <CardHeader>
+            <div className="border-border/50 bg-card/50 backdrop-blur-sm">
+              <div>
                 <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10">
                   <BarChart3 className="h-6 w-6 text-primary" />
                 </div>
-                <CardTitle>Track AI Citations</CardTitle>
-                <CardDescription>
+                <div>Track AI Citations</div>
+                <div>
                   Monitor when AI bots crawl your pages and when you get cited
                   in AI answers.
-                </CardDescription>
-              </CardHeader>
-            </Card>
+                </div>
+              </div>
+            </div>
           </div>
         </section>
 
@@ -141,38 +138,38 @@ export default function HomePage() {
             </div>
 
             <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-              <Card className="border-0 bg-primary/5">
-                <CardContent className="pt-6">
+              <div className="border-0 bg-primary/5">
+                <div className="pt-6">
                   <p className="text-3xl font-bold text-primary">1 Video</p>
                   <p className="text-sm text-muted-foreground">
                     = 1 Specific Question
                   </p>
-                </CardContent>
-              </Card>
-              <Card className="border-0 bg-primary/5">
-                <CardContent className="pt-6">
+                </div>
+              </div>
+              <div className="border-0 bg-primary/5">
+                <div className="pt-6">
                   <p className="text-3xl font-bold text-primary">JSON-LD</p>
                   <p className="text-sm text-muted-foreground">
                     Schema for AI bots
                   </p>
-                </CardContent>
-              </Card>
-              <Card className="border-0 bg-primary/5">
-                <CardContent className="pt-6">
+                </div>
+              </div>
+              <div className="border-0 bg-primary/5">
+                <div className="pt-6">
                   <p className="text-3xl font-bold text-primary">SEO</p>
                   <p className="text-sm text-muted-foreground">
                     Optimized for discovery
                   </p>
-                </CardContent>
-              </Card>
-              <Card className="border-0 bg-primary/5">
-                <CardContent className="pt-6">
+                </div>
+              </div>
+              <div className="border-0 bg-primary/5">
+                <div className="pt-6">
                   <p className="text-3xl font-bold text-primary">Analytics</p>
                   <p className="text-sm text-muted-foreground">
                     Track bot visits
                   </p>
-                </CardContent>
-              </Card>
+                </div>
+              </div>
             </div>
           </div>
         </section>
@@ -187,9 +184,9 @@ export default function HomePage() {
               Join creators who are making their video content discoverable by
               AI search engines.
             </p>
-            <Button size="lg" className="mt-8 h-12 px-8 text-base" asChild>
+            <button className="btn mt-8 h-12 px-8 text-base">
               <Link href="/login">Start for Free</Link>
-            </Button>
+            </button>
           </div>
         </section>
       </main>

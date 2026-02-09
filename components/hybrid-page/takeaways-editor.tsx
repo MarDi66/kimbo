@@ -1,9 +1,6 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { updateHybridPageTakeaways } from "@/app/(dashboard)/dashboard/videos/actions";
 import { toast } from "sonner";
 import { Plus, Trash2 } from "lucide-react";
@@ -56,7 +53,7 @@ export function TakeawaysEditor({
   return (
     <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-6">
       <div className="space-y-2">
-        <Label className="sr-only">Key Takeaways</Label>
+        <label className="label-text sr-only">Key Takeaways</label>
         <p className="text-sm text-muted-foreground">
           List the main points viewers will learn from this video. These appear
           as bullet points on your hybrid page.
@@ -69,39 +66,36 @@ export function TakeawaysEditor({
             <div className="mt-2 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-medium text-primary sm:mt-0">
               {index + 1}
             </div>
-            <Input
+            <input
               placeholder={`Takeaway ${index + 1}...`}
               value={takeaway}
               onChange={(e) => updateTakeaway(index, e.target.value)}
-              className="flex-1 text-sm sm:text-base"
+              className="input flex-1 text-sm sm:text-base"
             />
-            <Button
+            <button
               type="button"
-              variant="ghost"
-              size="icon"
               onClick={() => removeTakeaway(index)}
-              className="h-8 w-8 shrink-0 text-muted-foreground hover:text-destructive sm:h-9 sm:w-9"
+              className="btn btn-ghost h-8 w-8 shrink-0 text-muted-foreground hover:text-error sm:h-9 sm:w-9"
             >
               <Trash2 className="h-4 w-4" />
-            </Button>
+            </button>
           </div>
         ))}
       </div>
 
-      <Button
+      <button
         type="button"
-        variant="outline"
         onClick={addTakeaway}
-        className="w-full text-sm sm:text-base"
+        className="btn w-full text-sm sm:text-base"
       >
         <Plus className="mr-2 h-4 w-4" />
         Add Takeaway
-      </Button>
+      </button>
 
       <div className="flex justify-end">
-        <Button type="submit" disabled={isPending} className="w-full sm:w-auto">
+        <button type="submit" disabled={isPending} className="btn w-full sm:w-auto">
           {isPending ? "Saving..." : "Save Takeaways"}
-        </Button>
+        </button>
       </div>
     </form>
   );

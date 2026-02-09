@@ -2,15 +2,6 @@
 
 import { useActionState, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
-import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import { Textarea } from "@/components/ui/textarea";
 import {
   uploadTranscript,
   clearTranscript,
@@ -120,48 +111,46 @@ export function TranscriptUpload({
     : 0;
 
   return (
-    <Card className="border-border/50">
-      <CardHeader>
+    <div className="border-border/50">
+      <div>
         <div className="flex items-start justify-between">
           <div>
-            <CardTitle className="sr-only">Transcript</CardTitle>
-            <CardDescription className="text-sm">
+            <div className="sr-only">Transcript</div>
+            <div className="text-sm">
               Upload an SRT file to add captions/transcript to your video
-            </CardDescription>
+            </div>
           </div>
           {transcript && (
-            <span className="rounded-full bg-green-500/10 px-2 py-1 text-xs font-medium text-green-600 dark:text-green-400">
+            <span className="badge rounded-full bg-green-500/10 px-2 py-1 text-xs font-medium text-green-600 dark:text-green-400">
               {wordCount.toLocaleString()} words
             </span>
           )}
         </div>
-      </CardHeader>
-      <CardContent>
+      </div>
+      <div>
         {transcript ? (
           <div className="space-y-4">
             {/* Transcript Preview */}
             <div className="relative">
-              <Button
+              <button
                 type="button"
-                variant="ghost"
-                size="sm"
                 onClick={() => setShowTranscript(!showTranscript)}
-                className="mb-2 w-full justify-between"
+                className="btn mb-2 w-full justify-between"
               >
-                <span className="flex items-center gap-2">
+                <span className="badge flex items-center gap-2">
                   <FileText className="h-4 w-4" />
                   {showTranscript ? "Hide Transcript" : "View Transcript"}
                 </span>
                 <ChevronDown
                   className={`h-4 w-4 transition-transform ${showTranscript ? "rotate-180" : ""}`}
                 />
-              </Button>
+              </button>
 
               {showTranscript && (
-                <Textarea
+                <textarea
                   value={transcript}
                   readOnly
-                  className="min-h-50 resize-none bg-muted/30 font-mono text-sm"
+                  className="textarea min-h-50 resize-none bg-muted/30 font-mono text-sm"
                   rows={10}
                 />
               )}
@@ -177,12 +166,11 @@ export function TranscriptUpload({
                     name="transcript_file"
                     accept=".srt,.txt"
                     onChange={handleInputChange}
-                    className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
+                    className="input absolute inset-0 h-full w-full cursor-pointer opacity-0"
                   />
-                  <Button
+                  <button
                     type="button"
-                    variant="outline"
-                    className="w-full"
+                    className="btn w-full"
                     disabled={isPending}
                   >
                     {isPending ? (
@@ -196,15 +184,14 @@ export function TranscriptUpload({
                         Replace Transcript
                       </>
                     )}
-                  </Button>
+                  </button>
                 </div>
               </form>
-              <Button
+              <button
                 type="button"
-                variant="destructive"
                 onClick={handleClearTranscript}
                 disabled={isClearing}
-                className="w-full sm:w-auto"
+                className="btn w-full sm:w-auto"
               >
                 {isClearing ? (
                   <>
@@ -217,7 +204,7 @@ export function TranscriptUpload({
                     Clear
                   </>
                 )}
-              </Button>
+              </button>
             </div>
           </div>
         ) : (
@@ -240,7 +227,7 @@ export function TranscriptUpload({
                 name="transcript_file"
                 accept=".srt,.txt"
                 onChange={handleInputChange}
-                className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
+                className="input absolute inset-0 h-full w-full cursor-pointer opacity-0"
                 disabled={isPending}
               />
               <div className="space-y-3">
@@ -281,7 +268,7 @@ export function TranscriptUpload({
             </div>
           </form>
         )}
-      </CardContent>
-    </Card>
+      </div>
+    </div>
   );
 }

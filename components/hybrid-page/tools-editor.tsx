@@ -1,9 +1,6 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { updateHybridPageTools } from "@/app/(dashboard)/dashboard/videos/actions";
 import { toast } from "sonner";
 import { Plus, Toolbox, Trash2 } from "lucide-react";
@@ -58,7 +55,7 @@ export function ToolsEditor({ videoId, initialTools }: ToolsEditorProps) {
   return (
     <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-6">
       <div className="space-y-2">
-        <Label className="sr-only">Tools & Resources</Label>
+        <label className="label-text sr-only">Tools & Resources</label>
         <p className="text-sm text-muted-foreground">
           List any tools, software, or resources mentioned in the video. Adding
           URLs helps both users and AI bots find them.
@@ -75,47 +72,44 @@ export function ToolsEditor({ videoId, initialTools }: ToolsEditorProps) {
               <Toolbox className="h-4 w-4" />
             </div>
             <div className="flex-1 space-y-2 min-w-0">
-              <Input
+              <input
                 placeholder="Tool name (e.g., VS Code, Figma)"
                 value={tool.name}
                 onChange={(e) => updateTool(index, "name", e.target.value)}
-                className="text-sm sm:text-base"
+                className="input w-full text-sm sm:text-base"
               />
-              <Input
+              <input
                 placeholder="URL (optional)"
                 type="url"
                 value={tool.url || ""}
                 onChange={(e) => updateTool(index, "url", e.target.value)}
-                className="text-sm sm:text-base"
+                className="input w-full text-sm sm:text-base"
               />
             </div>
-            <Button
+            <button
               type="button"
-              variant="ghost"
-              size="icon"
               onClick={() => removeTool(index)}
-              className="h-9 w-9 shrink-0 self-start text-muted-foreground hover:text-destructive sm:self-auto"
+              className="btn btn-ghost h-9 w-9 shrink-0 self-start text-muted-foreground hover:text-error sm:self-auto"
             >
               <Trash2 className="h-4 w-4" />
-            </Button>
+            </button>
           </div>
         ))}
       </div>
 
-      <Button
+      <button
         type="button"
-        variant="outline"
         onClick={addTool}
-        className="w-full text-sm sm:text-base"
+        className="btn w-full text-sm sm:text-base"
       >
         <Plus className="mr-2 h-4 w-4" />
         Add Tool
-      </Button>
+      </button>
 
       <div className="flex justify-end">
-        <Button type="submit" disabled={isPending} className="w-full sm:w-auto">
+        <button type="submit" disabled={isPending} className="btn w-full sm:w-auto">
           {isPending ? "Saving..." : "Save Tools"}
-        </Button>
+        </button>
       </div>
     </form>
   );

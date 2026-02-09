@@ -35,19 +35,19 @@ export default function VerifyPage() {
         </div>
 
         {/* Verify Card */}
-        <Card className="w-full border-border/50 shadow-lg">
-          <CardHeader className="space-y-1 text-center">
+        <div className="w-full border-border/50 shadow-lg">
+          <div className="space-y-1 text-center">
             <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-primary/10">
               <Mail className="h-8 w-8 text-primary" />
             </div>
-            <CardTitle className="text-2xl font-bold">
+            <div className="text-2xl font-bold">
               Check your email
-            </CardTitle>
-            <CardDescription>
+            </div>
+            <div>
               We&apos;ve sent you a magic link to sign in
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
+            </div>
+          </div>
+          <div className="space-y-4">
             <div className="rounded-lg bg-muted/50 p-4 text-center">
               <p className="text-sm text-muted-foreground">
                 Click the link in your email to sign in to your account. If you
@@ -57,21 +57,21 @@ export default function VerifyPage() {
 
             <div className="relative">
               <div className="absolute inset-0 flex items-center">
-                <span className="w-full border-t" />
+                <span className="badge w-full border-t" />
               </div>
               <div className="relative flex justify-center text-xs uppercase">
-                <span className="bg-card px-2 text-muted-foreground">or</span>
+                <span className="badge bg-card px-2 text-muted-foreground">or</span>
               </div>
             </div>
 
-            <Button variant="outline" className="w-full h-11" asChild>
+            <button className="btn w-full h-11">
               <Link href="/login">
                 <ArrowLeft className="mr-2 h-4 w-4" />
                 Back to login
               </Link>
-            </Button>
-          </CardContent>
-        </Card>
+            </button>
+          </div>
+        </div>
 
         {/* Help text */}
         <p className="text-center text-sm text-muted-foreground">

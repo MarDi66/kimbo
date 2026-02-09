@@ -177,32 +177,32 @@ export default async function DashboardPage() {
       {/* Stats Grid */}
       <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         {stats.map((stat) => (
-          <Card key={stat.label} className="border-border/50">
-            <CardHeader className="pb-2 p-3 sm:p-6 sm:pb-2">
-              <CardDescription className="text-xs sm:text-sm">
+          <div key={stat.label} className="border-border/50">
+            <div className="pb-2 p-3 sm:p-6 sm:pb-2">
+              <div className="text-xs sm:text-sm">
                 {stat.label}
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="p-3 pt-0 sm:p-6 sm:pt-0">
+              </div>
+            </div>
+            <div className="p-3 pt-0 sm:p-6 sm:pt-0">
               <p className={`text-2xl font-bold ${stat.className} sm:text-3xl`}>
                 {stat.value}
               </p>
-            </CardContent>
-          </Card>
+            </div>
+          </div>
         ))}
       </div>
 
       {/* Main Content Grid */}
       <div className="grid gap-4 sm:gap-6 lg:grid-cols-2">
         {/* Quick Actions */}
-        <Card className="border-border/50">
-          <CardHeader className="p-4 sm:p-6">
-            <CardTitle className="text-lg sm:text-xl">Quick Actions</CardTitle>
-            <CardDescription className="text-sm">
+        <div className="border-border/50">
+          <div className="p-4 sm:p-6">
+            <div className="text-lg sm:text-xl">Quick Actions</div>
+            <div className="text-sm">
               Common tasks to get you started
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="p-4 pt-0 sm:p-6 sm:pt-0">
+            </div>
+          </div>
+          <div className="p-4 pt-0 sm:p-6 sm:pt-0">
             <div className="space-y-2 sm:space-y-3">
               {quickActions.map((action) => (
                 <Link
@@ -224,8 +224,8 @@ export default async function DashboardPage() {
                 </Link>
               ))}
             </div>
-          </CardContent>
-        </Card>
+          </div>
+        </div>
 
         {/* Crawler Stats */}
         <CrawlerStats stats={crawlerStats} totalVisits={totalCrawlerVisits} />
@@ -233,43 +233,40 @@ export default async function DashboardPage() {
 
       {/* Recent Videos */}
       {(videosCount || 0) > 0 && (
-        <Card className="border-border/50">
-          <CardHeader className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+        <div className="border-border/50">
+          <div className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-6">
             <div>
-              <CardTitle className="text-lg sm:text-xl">
+              <div className="text-lg sm:text-xl">
                 Recent Videos
-              </CardTitle>
-              <CardDescription className="text-sm">
+              </div>
+              <div className="text-sm">
                 Your latest hybrid pages
-              </CardDescription>
+              </div>
             </div>
-            <Button
-              variant="outline"
-              size="sm"
-              asChild
-              className="w-full sm:w-auto"
+            <button
+              className="btn w-full sm:w-auto"
             >
               <Link href="/dashboard/videos">View All</Link>
-            </Button>
-          </CardHeader>
-          <CardContent className="p-4 pt-0 sm:p-6 sm:pt-0">
+            </button>
+          </div>
+          <div className="p-4 pt-0 sm:p-6 sm:pt-0">
             <RecentVideosList userId={user.id} />
-          </CardContent>
-        </Card>
+          </div>
+        </div>
       )}
 
       {/* Getting Started Guide */}
       {(videosCount || 0) === 0 && (
-        <Card className="border-primary/20 bg-primary/5">
-          <CardHeader className="p-4 sm:p-6">
-            <CardTitle className="text-lg text-primary sm:text-xl">
+        <div className="border-primary/20 bg-primary/5">
+          <div className="p-4 sm:p-6">
+            <div className="text-lg text-primary sm:text-xl">
               Getting Started with Kimbo
-            </CardTitle>
-            <CardDescription className="text-sm">
+            </div>
+            <div className="text-sm">
               Follow these steps to make your first video discoverable by AI
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="p-4 pt-0 sm:p-6 sm:pt-0">
+            </div>
+          </div>
+          <div className="p-4 pt-0 sm:p-6 sm:pt-0">
             <ol className="space-y-4">
               {[
                 {
@@ -295,12 +292,12 @@ export default async function DashboardPage() {
                 },
               ].map((item) => (
                 <li key={item.step} className="flex items-start gap-2 sm:gap-3">
-                  <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground">
+                  <span className="badge mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground">
                     {item.step}
                   </span>
-                  <span className="text-xs sm:text-sm">
+                  <span className="badge text-xs sm:text-sm">
                     <strong className="text-foreground">{item.title}</strong>
-                    <span className="text-muted-foreground">
+                    <span className="badge text-muted-foreground">
                       {" "}
                       — {item.description}
                     </span>
@@ -308,14 +305,14 @@ export default async function DashboardPage() {
                 </li>
               ))}
             </ol>
-            <Button className="mt-4 w-full sm:mt-6 sm:w-auto" asChild>
+            <button className="btn mt-4 w-full sm:mt-6 sm:w-auto">
               <Link href="/dashboard/videos/new">
                 <Plus className="mr-2 h-4 w-4" />
                 Add Your First Video
               </Link>
-            </Button>
-          </CardContent>
-        </Card>
+            </button>
+          </div>
+        </div>
       )}
     </div>
   );
@@ -387,7 +384,7 @@ async function RecentVideosList({ userId }: { userId: string }) {
               >
                 {video.status}
               </span>
-              <span className="text-xs text-muted-foreground whitespace-nowrap">
+              <span className="badge text-xs text-muted-foreground whitespace-nowrap">
                 {new Date(video.created_at).toLocaleDateString(undefined, {
                   month: "short",
                   day: "numeric",

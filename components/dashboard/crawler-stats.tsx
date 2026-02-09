@@ -101,14 +101,14 @@ export function CrawlerStats({ stats, totalVisits }: CrawlerStatsProps) {
 
   if (stats.length === 0) {
     return (
-      <Card className="border-border/50">
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
+      <div className="border-border/50">
+        <div>
+          <div className="flex items-center gap-2">
             <BarChart3 className="h-5 w-5 text-muted-foreground" />
             Crawler Activity
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
+          </div>
+        </div>
+        <div>
           <div className="flex flex-col items-center justify-center py-8 text-center">
             <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-muted">
               <Smile className="h-6 w-6 text-muted-foreground" />
@@ -120,25 +120,25 @@ export function CrawlerStats({ stats, totalVisits }: CrawlerStatsProps) {
               Publish your hybrid pages to start tracking AI bot visits
             </p>
           </div>
-        </CardContent>
-      </Card>
+        </div>
+      </div>
     );
   }
 
   return (
-    <Card className="border-border/50">
-      <CardHeader>
-        <CardTitle className="flex items-center justify-between">
-          <span className="flex items-center gap-2">
+    <div className="border-border/50">
+      <div>
+        <div className="flex items-center justify-between">
+          <span className="badge flex items-center gap-2">
             <BarChart3 className="h-5 w-5 text-primary" />
             Crawler Activity
           </span>
-          <span className="text-sm font-normal text-muted-foreground">
+          <span className="badge text-sm font-normal text-muted-foreground">
             {totalVisits} total visits
           </span>
-        </CardTitle>
-      </CardHeader>
-      <CardContent className="space-y-6">
+        </div>
+      </div>
+      <div className="space-y-6">
         {/* Summary Stats */}
         <div className="grid grid-cols-3 gap-4">
           <div className="rounded-lg border border-border bg-card p-3 text-center">
@@ -179,25 +179,25 @@ export function CrawlerStats({ stats, totalVisits }: CrawlerStatsProps) {
                   })()}
                   <div>
                     <div className="flex items-center gap-2">
-                      <span className="text-sm font-medium text-foreground">
+                      <span className="badge text-sm font-medium text-foreground">
                         {stat.bot_name}
                       </span>
                       {AI_BOTS.includes(stat.bot_name) && (
-                        <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary">
+                        <span className="badge rounded-full bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary">
                           AI
                         </span>
                       )}
                     </div>
-                    <span className="text-xs text-muted-foreground">
+                    <span className="badge text-xs text-muted-foreground">
                       Last visit: {formatDate(stat.last_visit)}
                     </span>
                   </div>
                 </div>
                 <div className="text-right">
-                  <span className="text-lg font-semibold text-foreground">
+                  <span className="badge text-lg font-semibold text-foreground">
                     {stat.visit_count}
                   </span>
-                  <span className="ml-1 text-xs text-muted-foreground">
+                  <span className="badge ml-1 text-xs text-muted-foreground">
                     visits
                   </span>
                 </div>
@@ -211,7 +211,7 @@ export function CrawlerStats({ stats, totalVisits }: CrawlerStatsProps) {
             +{stats.length - 6} more bots
           </p>
         )}
-      </CardContent>
-    </Card>
+      </div>
+    </div>
   );
 }

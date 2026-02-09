@@ -16,7 +16,7 @@ export default function PublicVideoError({
         </p>
         <button
           onClick={reset}
-          className="mt-6 inline-flex items-center rounded-full bg-primary px-5 py-2 text-sm font-semibold text-primary-foreground"
+          className="btn mt-6 inline-flex items-center rounded-full bg-primary px-5 py-2 text-sm font-semibold text-primary-foreground"
         >
           Try again
         </button>

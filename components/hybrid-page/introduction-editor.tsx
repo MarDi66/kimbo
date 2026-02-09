@@ -1,10 +1,6 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
 import { updateHybridPageIntroduction } from "@/app/(dashboard)/dashboard/videos/actions";
 import { toast } from "sonner";
 
@@ -47,17 +43,17 @@ export function IntroductionEditor({
   return (
     <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-6">
       <div className="space-y-2">
-        <Label htmlFor="introduction" className="sr-only">
+        <label htmlFor="introduction" className="label-text sr-only">
           Introduction
-        </Label>
-        <Textarea
+        </label>
+        <textarea
           id="introduction"
           name="introduction"
           placeholder="Write a compelling introduction that answers the target question directly. This will be the first thing AI bots read..."
           value={introduction}
           onChange={(e) => setIntroduction(e.target.value)}
           rows={6}
-          className="resize-none text-sm sm:text-base"
+          className="textarea resize-none text-sm sm:text-base"
         />
         <p className="text-sm text-muted-foreground">
           Write 2-3 paragraphs that directly answer the target question. Be
@@ -71,15 +67,17 @@ export function IntroductionEditor({
         </h4>
         <div className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="meta_title">Meta Title</Label>
-            <Input
+            <label htmlFor="meta_title" className="label-text">
+              Meta Title
+            </label>
+            <input
               id="meta_title"
               name="meta_title"
               placeholder="Custom title for search engines (optional)"
               value={metaTitle}
               onChange={(e) => setMetaTitle(e.target.value)}
               maxLength={60}
-              className="text-sm sm:text-base"
+              className="input w-full text-sm sm:text-base"
             />
             <p className="text-sm text-muted-foreground">
               {metaTitle.length}/60 characters
@@ -87,8 +85,10 @@ export function IntroductionEditor({
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="meta_description">Meta Description</Label>
-            <Textarea
+            <label htmlFor="meta_description" className="label-text">
+              Meta Description
+            </label>
+            <textarea
               id="meta_description"
               name="meta_description"
               placeholder="Custom description for search engines (optional)"
@@ -96,7 +96,7 @@ export function IntroductionEditor({
               onChange={(e) => setMetaDescription(e.target.value)}
               rows={3}
               maxLength={160}
-              className="resize-none text-sm sm:text-base"
+              className="textarea resize-none text-sm sm:text-base"
             />
             <p className="text-sm text-muted-foreground">
               {metaDescription.length}/160 characters
@@ -106,9 +106,9 @@ export function IntroductionEditor({
       </div>
 
       <div className="flex justify-end">
-        <Button type="submit" disabled={isPending} className="w-full sm:w-auto">
+        <button type="submit" disabled={isPending} className="btn w-full sm:w-auto">
           {isPending ? "Saving..." : "Save Introduction"}
-        </Button>
+        </button>
       </div>
     </form>
   );

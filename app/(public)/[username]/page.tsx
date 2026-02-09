@@ -162,7 +162,7 @@ export default async function PublicCreatorPage({ params }: { params: Params }) 
         ) : (
           <section className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {videoItems.map((video) => (
-              <Card key={video.id} className="overflow-hidden border-border/60 pt-0">
+              <div key={video.id} className="overflow-hidden border-border/60 pt-0">
                 <Link href={`/${username}/${video.slug}`} className="group block">
                   <div className="relative aspect-video bg-muted">
                     {video.thumbnail_url ? (
@@ -178,15 +178,15 @@ export default async function PublicCreatorPage({ params }: { params: Params }) 
                       </div>
                     )}
                   </div>
-                  <CardHeader className="pt-4">
-                    <CardTitle className="text-base sm:text-lg line-clamp-2">
+                  <div className="pt-4">
+                    <div className="text-base sm:text-lg line-clamp-2">
                       {video.title}
-                    </CardTitle>
-                    <CardDescription className="line-clamp-2">
+                    </div>
+                    <div className="line-clamp-2">
                       {video.description || video.target_question}
-                    </CardDescription>
-                  </CardHeader>
-                  <CardContent className="pt-0 text-xs text-muted-foreground sm:text-sm">
+                    </div>
+                  </div>
+                  <div className="pt-0 text-xs text-muted-foreground sm:text-sm">
                     <time dateTime={video.published_at || video.created_at}>
                       {new Date(
                         video.published_at || video.created_at,
@@ -196,9 +196,9 @@ export default async function PublicCreatorPage({ params }: { params: Params }) 
                         year: "numeric",
                       })}
                     </time>
-                  </CardContent>
+                  </div>
                 </Link>
-              </Card>
+              </div>
             ))}
           </section>
         )}

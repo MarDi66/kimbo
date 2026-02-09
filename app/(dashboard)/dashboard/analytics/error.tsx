@@ -22,9 +22,9 @@ export default function AnalyticsDashboardError({
       <p className="text-sm text-muted-foreground">
         Something went wrong while loading your analytics. Please try again.
       </p>
-      <Button variant="outline" onClick={reset}>
+      <button onClick={reset} className="btn">
         Try again
-      </Button>
+      </button>
     </div>
   );
 }

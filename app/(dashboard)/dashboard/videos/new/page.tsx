@@ -46,30 +46,30 @@ export default async function NewVideoPage() {
             Import a YouTube video into your dashboard
           </p>
         </div>
-        <Button variant="ghost" size="sm" asChild>
+        <button className="btn">
           <Link href="/dashboard/videos">Back to Videos</Link>
-        </Button>
+        </button>
       </div>
 
       {!youtubeAccount ? (
-        <Card className="border-border/50">
-          <CardHeader>
-            <CardTitle>Connect YouTube</CardTitle>
-            <CardDescription>
+        <div className="border-border/50">
+          <div>
+            <div>Connect YouTube</div>
+            <div>
               Connect your YouTube account to import your videos and captions.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <Button asChild className="w-full sm:w-auto">
+            </div>
+          </div>
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <button className="btn w-full sm:w-auto">
               <Link href="/api/youtube/connect?next=/dashboard/videos/new">
                 Connect YouTube
               </Link>
-            </Button>
-            <Button variant="outline" asChild className="w-full sm:w-auto">
+            </button>
+            <button className="btn w-full sm:w-auto">
               <Link href="/dashboard/settings">Go to Settings</Link>
-            </Button>
-          </CardContent>
-        </Card>
+            </button>
+          </div>
+        </div>
       ) : (
         <YoutubeVideoPicker channelTitle={youtubeAccount.channel_title} />
       )}

@@ -8,18 +8,7 @@ import {
   useState,
 } from "react";
 import { toast } from "sonner";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
 import { Check, Loader2, X } from "lucide-react";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import {
   updateProfile,
   checkUsernameAvailability,
@@ -166,28 +155,30 @@ export function ProfileForm({ profile }: ProfileFormProps) {
     usernameValidation.available === false && username !== profile.username;
 
   return (
-    <Card className="border-border/50">
-      <CardHeader>
-        <CardTitle className="text-lg sm:text-xl">
+    <div className="border-border/50">
+      <div>
+        <div className="text-lg sm:text-xl">
           Profile Information
-        </CardTitle>
-        <CardDescription className="text-sm">
+        </div>
+        <div className="text-sm">
           Update your public profile information
-        </CardDescription>
-      </CardHeader>
-      <CardContent>
+        </div>
+      </div>
+      <div>
         <form action={formAction} className="space-y-4 sm:space-y-6">
           {/* Username */}
           <div className="space-y-2">
-            <Label htmlFor="username">Username</Label>
+            <label htmlFor="username" className="label-text">
+              Username
+            </label>
             <div className="relative">
-              <Input
+              <input
                 id="username"
                 name="username"
                 value={username}
                 onChange={(e) => handleUsernameChange(e.target.value)}
                 placeholder="your-username"
-                className={`pr-10 ${
+                className={`input w-full pr-10 ${
                   showUsernameError
                     ? "border-destructive focus-visible:ring-destructive"
                     : usernameValidation.available === true
@@ -226,13 +217,16 @@ export function ProfileForm({ profile }: ProfileFormProps) {
 
           {/* Display Name */}
           <div className="space-y-2">
-            <Label htmlFor="display_name">Display Name</Label>
-            <Input
+            <label htmlFor="display_name" className="label-text">
+              Display Name
+            </label>
+            <input
               id="display_name"
               name="display_name"
               defaultValue={profile.display_name || ""}
               placeholder="Your Name"
               maxLength={100}
+              className="input w-full"
             />
             <p className="text-xs text-muted-foreground">
               How your name appears publicly. This can include spaces and
@@ -242,8 +236,10 @@ export function ProfileForm({ profile }: ProfileFormProps) {
 
           {/* Bio */}
           <div className="space-y-2">
-            <Label htmlFor="bio">Bio</Label>
-            <Textarea
+            <label htmlFor="bio" className="label-text">
+              Bio
+            </label>
+            <textarea
               id="bio"
               name="bio"
               defaultValue={profile.bio || ""}
@@ -251,7 +247,7 @@ export function ProfileForm({ profile }: ProfileFormProps) {
               rows={4}
               maxLength={500}
               onChange={(e) => setBioLength(e.target.value.length)}
-              className="resize-none"
+              className="textarea resize-none"
             />
             <div className="flex justify-between">
               <p className="text-xs text-muted-foreground">
@@ -278,10 +274,10 @@ export function ProfileForm({ profile }: ProfileFormProps) {
 
           {/* Submit Button */}
           <div className="flex justify-end">
-            <Button
+            <button
               type="submit"
               disabled={isPending || !isUsernameValid}
-              className="w-full sm:w-auto"
+              className="btn w-full sm:w-auto"
             >
               {isPending ? (
                 <>
@@ -291,10 +287,10 @@ export function ProfileForm({ profile }: ProfileFormProps) {
               ) : (
                 "Save Changes"
               )}
-            </Button>
+            </button>
           </div>
         </form>
-      </CardContent>
-    </Card>
+      </div>
+    </div>
   );
 }

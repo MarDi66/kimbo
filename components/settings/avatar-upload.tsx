@@ -140,14 +140,14 @@ export function AvatarUpload({ profile }: AvatarUploadProps) {
   const displayUrl = previewUrl || profile.avatar_url;
 
   return (
-    <Card className="border-border/50">
-      <CardHeader>
-        <CardTitle className="text-lg sm:text-xl">Profile Picture</CardTitle>
-        <CardDescription className="text-sm">
+    <div className="border-border/50">
+      <div>
+        <div className="text-lg sm:text-xl">Profile Picture</div>
+        <div className="text-sm">
           Upload a photo to personalize your profile
-        </CardDescription>
-      </CardHeader>
-      <CardContent>
+        </div>
+      </div>
+      <div>
         <div className="flex flex-col items-center gap-4 sm:flex-row sm:gap-6">
           {/* Avatar Preview */}
           <div className="relative">
@@ -188,7 +188,7 @@ export function AvatarUpload({ profile }: AvatarUploadProps) {
                   name="avatar"
                   accept="image/jpeg,image/png,image/gif,image/webp"
                   onChange={handleInputChange}
-                  className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
+                  className="input absolute inset-0 h-full w-full cursor-pointer opacity-0"
                 />
                 <div className="space-y-2">
                   <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-full bg-muted">
@@ -209,10 +209,10 @@ export function AvatarUpload({ profile }: AvatarUploadProps) {
               <div className="mt-4 flex flex-col gap-2 sm:flex-row">
                 {previewUrl ? (
                   <>
-                    <Button
+                    <button
                       type="submit"
                       disabled={isPending}
-                      className="w-full sm:w-auto"
+                      className="btn w-full sm:w-auto"
                     >
                       {isPending ? (
                         <>
@@ -225,24 +225,22 @@ export function AvatarUpload({ profile }: AvatarUploadProps) {
                           Save Photo
                         </>
                       )}
-                    </Button>
-                    <Button
+                    </button>
+                    <button
                       type="button"
-                      variant="outline"
                       onClick={handleCancelPreview}
                       disabled={isPending}
-                      className="w-full sm:w-auto"
+                      className="btn w-full sm:w-auto"
                     >
                       Cancel
-                    </Button>
+                    </button>
                   </>
                 ) : profile.avatar_url ? (
-                  <Button
+                  <button
                     type="button"
-                    variant="destructive"
                     onClick={handleRemoveAvatar}
                     disabled={isRemoving}
-                    className="w-full sm:w-auto"
+                    className="btn w-full sm:w-auto"
                   >
                     {isRemoving ? (
                       <>
@@ -255,13 +253,13 @@ export function AvatarUpload({ profile }: AvatarUploadProps) {
                         Remove Photo
                       </>
                     )}
-                  </Button>
+                  </button>
                 ) : null}
               </div>
             </form>
           </div>
         </div>
-      </CardContent>
-    </Card>
+      </div>
+    </div>
   );
 }

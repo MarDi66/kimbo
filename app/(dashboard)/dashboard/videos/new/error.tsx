@@ -11,12 +11,12 @@ export default function Error({ reset }: { reset: () => void }) {
         We couldn’t load the YouTube import flow. Please try again.
       </p>
       <div className="mt-4 flex flex-col gap-2 sm:flex-row">
-        <Button onClick={reset} className="w-full sm:w-auto">
+        <button onClick={reset} className="btn w-full sm:w-auto">
           Retry
-        </Button>
-        <Button variant="outline" asChild className="w-full sm:w-auto">
+        </button>
+        <button className="btn w-full sm:w-auto">
           <Link href="/dashboard/settings">Go to Settings</Link>
-        </Button>
+        </button>
       </div>
     </div>
   );

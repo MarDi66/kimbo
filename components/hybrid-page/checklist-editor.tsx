@@ -1,9 +1,6 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { updateHybridPage } from "@/app/(dashboard)/dashboard/videos/actions";
 import { toast } from "sonner";
 import { CheckSquare, Plus, Trash2 } from "lucide-react";
@@ -58,7 +55,7 @@ export function ChecklistEditor({
   return (
     <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-6">
       <div className="space-y-2">
-        <Label className="sr-only">Final Checklist</Label>
+        <label className="label-text sr-only">Final Checklist</label>
         <p className="text-sm text-muted-foreground">
           Provide a concise checklist viewers can follow at the end.
         </p>
@@ -70,39 +67,36 @@ export function ChecklistEditor({
             <div className="mt-2 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-emerald-500/10 text-emerald-500 sm:mt-0">
               <CheckSquare className="h-3.5 w-3.5" />
             </div>
-            <Input
+            <input
               placeholder={`Checklist item ${index + 1}...`}
               value={item}
               onChange={(e) => updateItem(index, e.target.value)}
-              className="flex-1 text-sm sm:text-base"
+              className="input flex-1 text-sm sm:text-base"
             />
-            <Button
+            <button
               type="button"
-              variant="ghost"
-              size="icon"
               onClick={() => removeItem(index)}
-              className="h-8 w-8 shrink-0 text-muted-foreground hover:text-destructive sm:h-9 sm:w-9"
+              className="btn btn-ghost h-8 w-8 shrink-0 text-muted-foreground hover:text-error sm:h-9 sm:w-9"
             >
               <Trash2 className="h-4 w-4" />
-            </Button>
+            </button>
           </div>
         ))}
       </div>
 
-      <Button
+      <button
         type="button"
-        variant="outline"
         onClick={addItem}
-        className="w-full text-sm sm:text-base"
+        className="btn w-full text-sm sm:text-base"
       >
         <Plus className="mr-2 h-4 w-4" />
         Add Checklist Item
-      </Button>
+      </button>
 
       <div className="flex justify-end">
-        <Button type="submit" disabled={isPending} className="w-full sm:w-auto">
+        <button type="submit" disabled={isPending} className="btn w-full sm:w-auto">
           {isPending ? "Saving..." : "Save Checklist"}
-        </Button>
+        </button>
       </div>
     </form>
   );

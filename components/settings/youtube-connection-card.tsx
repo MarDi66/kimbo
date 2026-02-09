@@ -21,22 +21,22 @@ export function YoutubeConnectionCard({
   connection: YoutubeConnection | null;
 }) {
   return (
-    <Card className="border-border/50">
-      <CardHeader className="space-y-2">
+    <div className="border-border/50">
+      <div className="space-y-2">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <CardTitle className="text-lg">YouTube</CardTitle>
-          {connection ? <Badge variant="secondary">Connected</Badge> : null}
+          <div className="text-lg">YouTube</div>
+          {connection ? <span>Connected</span> : null}
         </div>
-        <CardDescription>
+        <div>
           Connect your YouTube account to import videos and captions.
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-4">
+        </div>
+      </div>
+      <div className="space-y-4">
         {connection ? (
           <div className="space-y-2 text-sm text-muted-foreground">
             <p className="text-foreground">
               Channel:{" "}
-              <span className="font-medium">
+              <span className="badge font-medium">
                 {connection.channel_title || "YouTube Channel"}
               </span>
             </p>
@@ -50,30 +50,29 @@ export function YoutubeConnectionCard({
         <div className="flex flex-col gap-2 sm:flex-row">
           {connection ? (
             <>
-              <Button asChild className="w-full sm:w-auto">
+              <button className="btn w-full sm:w-auto">
                 <Link href="/api/youtube/connect?next=/dashboard/settings">
                   Reconnect YouTube
                 </Link>
-              </Button>
+              </button>
               <form action="/api/youtube/disconnect" method="post">
-                <Button
+                <button
                   type="submit"
-                  variant="outline"
-                  className="w-full sm:w-auto"
+                  className="btn w-full sm:w-auto"
                 >
                   Disconnect
-                </Button>
+                </button>
               </form>
             </>
           ) : (
-            <Button asChild className="w-full sm:w-auto">
+            <button className="btn w-full sm:w-auto">
               <Link href="/api/youtube/connect?next=/dashboard/settings">
                 Connect YouTube
               </Link>
-            </Button>
+            </button>
           )}
         </div>
-      </CardContent>
-    </Card>
+      </div>
+    </div>
   );
 }

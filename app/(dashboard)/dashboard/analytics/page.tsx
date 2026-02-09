@@ -401,14 +401,14 @@ export default async function AnalyticsDashboardPage() {
       </div>
 
       <div className="grid gap-4 lg:grid-cols-3">
-        <Card className="border-border/50 lg:col-span-2">
-          <CardHeader className="p-4 sm:p-6">
-            <CardTitle className="text-lg sm:text-xl">Crawler visit trends</CardTitle>
-            <CardDescription className="text-sm">
+        <div className="border-border/50 lg:col-span-2">
+          <div className="p-4 sm:p-6">
+            <div className="text-lg sm:text-xl">Crawler visit trends</div>
+            <div className="text-sm">
               {trendRangeLabel} | last {trendDays} days
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="p-4 pt-0 sm:p-6 sm:pt-0">
+            </div>
+          </div>
+          <div className="p-4 pt-0 sm:p-6 sm:pt-0">
             <TrendLineChart data={trendData} />
             <div className="mt-4 flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
               <span>{totalLastPeriod} total visits</span>
@@ -416,17 +416,17 @@ export default async function AnalyticsDashboardPage() {
               <span>{totals.last.search} search visits</span>
               <span>{totals.last.social} social visits</span>
             </div>
-          </CardContent>
-        </Card>
+          </div>
+        </div>
 
-        <Card className="border-border/50">
-          <CardHeader className="p-4 sm:p-6">
-            <CardTitle className="text-lg sm:text-xl">Bot category mix</CardTitle>
-            <CardDescription className="text-sm">
+        <div className="border-border/50">
+          <div className="p-4 sm:p-6">
+            <div className="text-lg sm:text-xl">Bot category mix</div>
+            <div className="text-sm">
               Share of visits by category (30d)
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="p-4 pt-0 sm:p-6 sm:pt-0">
+            </div>
+          </div>
+          <div className="p-4 pt-0 sm:p-6 sm:pt-0">
             {totalLastPeriod === 0 ? (
               <p className="text-sm text-muted-foreground">
                 No crawler traffic yet. Publish your hybrid pages to start collecting data.
@@ -441,7 +441,7 @@ export default async function AnalyticsDashboardPage() {
                     return (
                       <span
                         key={category.id}
-                        className="h-full"
+                        className="badge h-full"
                         style={{ width: `${width}%`, backgroundColor: category.color }}
                       />
                     );
@@ -459,14 +459,14 @@ export default async function AnalyticsDashboardPage() {
                       >
                         <div className="flex items-center gap-2">
                           <span
-                            className="h-2.5 w-2.5 rounded-full"
+                            className="badge h-2.5 w-2.5 rounded-full"
                             style={{ backgroundColor: category.color }}
                           />
-                          <span className="text-muted-foreground">
+                          <span className="badge text-muted-foreground">
                             {category.label}
                           </span>
                         </div>
-                        <span className="text-xs text-muted-foreground">
+                        <span className="badge text-xs text-muted-foreground">
                           {category.value} - {percent}%
                         </span>
                       </div>
@@ -475,18 +475,18 @@ export default async function AnalyticsDashboardPage() {
                 </div>
               </div>
             )}
-          </CardContent>
-        </Card>
+          </div>
+        </div>
       </div>
 
-      <Card className="border-border/50">
-        <CardHeader className="p-4 sm:p-6">
-          <CardTitle className="text-lg sm:text-xl">Historical comparison</CardTitle>
-          <CardDescription className="text-sm">
+      <div className="border-border/50">
+        <div className="p-4 sm:p-6">
+          <div className="text-lg sm:text-xl">Historical comparison</div>
+          <div className="text-sm">
             Last {compareDays} days vs previous {compareDays} days
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="p-4 pt-0 sm:p-6 sm:pt-0">
+          </div>
+        </div>
+        <div className="p-4 pt-0 sm:p-6 sm:pt-0">
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {comparisonRows.map((row) => (
               <div
@@ -494,38 +494,38 @@ export default async function AnalyticsDashboardPage() {
                 className="rounded-lg border border-border bg-card/50 p-3"
               >
                 <div className="flex items-center justify-between">
-                  <span className="text-xs text-muted-foreground">{row.label}</span>
+                  <span className="badge text-xs text-muted-foreground">{row.label}</span>
                   <DeltaIndicator current={row.current} previous={row.previous} />
                 </div>
                 <div className="mt-2 flex items-baseline gap-2">
-                  <span className="text-lg font-semibold text-foreground">
+                  <span className="badge text-lg font-semibold text-foreground">
                     {row.current}
                   </span>
-                  <span className="text-xs text-muted-foreground">
+                  <span className="badge text-xs text-muted-foreground">
                     prev {row.previous}
                   </span>
                 </div>
               </div>
             ))}
           </div>
-        </CardContent>
-      </Card>
+        </div>
+      </div>
 
-      <Card className="border-border/50">
-        <CardHeader className="p-4 sm:p-6">
+      <div className="border-border/50">
+        <div className="p-4 sm:p-6">
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <CardTitle className="text-lg sm:text-xl">Per-video performance</CardTitle>
-              <CardDescription className="text-sm">
+              <div className="text-lg sm:text-xl">Per-video performance</div>
+              <div className="text-sm">
                 Visits and category mix across your hybrid pages (30d)
-              </CardDescription>
+              </div>
             </div>
-            <Badge variant="secondary" className="w-fit">
+            <span className="badge w-fit">
               {topVideos.length} videos with traffic
-            </Badge>
+            </span>
           </div>
-        </CardHeader>
-        <CardContent className="p-4 pt-0 sm:p-6 sm:pt-0">
+        </div>
+        <div className="p-4 pt-0 sm:p-6 sm:pt-0">
           {topVideos.length === 0 ? (
             <p className="text-sm text-muted-foreground">
               No crawler visits recorded yet for your videos.
@@ -535,10 +535,10 @@ export default async function AnalyticsDashboardPage() {
               <div className="min-w-180">
                 <div className="grid grid-cols-[minmax(0,2fr)_repeat(4,auto)] gap-4 border-b border-border pb-2 text-xs font-medium text-muted-foreground">
                   <span>Video</span>
-                  <span className="text-right">Total</span>
-                  <span className="text-right">AI</span>
-                  <span className="text-right">Search</span>
-                  <span className="text-right">Social</span>
+                  <span className="badge text-right">Total</span>
+                  <span className="badge text-right">AI</span>
+                  <span className="badge text-right">Search</span>
+                  <span className="badge text-right">Social</span>
                 </div>
                 <div className="divide-y divide-border">
                   {topVideos.map((video) => (
@@ -554,23 +554,23 @@ export default async function AnalyticsDashboardPage() {
                           {video.title}
                         </Link>
                         <div className="mt-1 flex items-center gap-2 text-xs text-muted-foreground">
-                          <span className="truncate">/{video.slug}</span>
-                          <span className="hidden sm:inline">|</span>
-                          <span className="hidden sm:inline">
+                          <span className="badge truncate">/{video.slug}</span>
+                          <span className="badge hidden sm:inline">|</span>
+                          <span className="badge hidden sm:inline">
                             Last visit {formatRelative(video.lastVisit)}
                           </span>
                         </div>
                       </div>
-                      <span className="text-right font-semibold text-foreground">
+                      <span className="badge text-right font-semibold text-foreground">
                         {video.total}
                       </span>
-                      <span className="text-right text-muted-foreground">
+                      <span className="badge text-right text-muted-foreground">
                         {video.ai}
                       </span>
-                      <span className="text-right text-muted-foreground">
+                      <span className="badge text-right text-muted-foreground">
                         {video.search}
                       </span>
-                      <span className="text-right text-muted-foreground">
+                      <span className="badge text-right text-muted-foreground">
                         {video.social}
                       </span>
                     </div>
@@ -579,8 +579,8 @@ export default async function AnalyticsDashboardPage() {
               </div>
             </div>
           )}
-        </CardContent>
-      </Card>
+        </div>
+      </div>
     </div>
   );
 }
@@ -597,19 +597,19 @@ function StatCard({
   footer: string;
 }) {
   return (
-    <Card className="border-border/50">
-      <CardHeader className="p-4 sm:p-6">
-        <CardDescription className="text-xs sm:text-sm">{title}</CardDescription>
-      </CardHeader>
-      <CardContent className="p-4 pt-0 sm:p-6 sm:pt-0">
+    <div className="border-border/50">
+      <div className="p-4 sm:p-6">
+        <div className="text-xs sm:text-sm">{title}</div>
+      </div>
+      <div className="p-4 pt-0 sm:p-6 sm:pt-0">
         <div className="flex items-center justify-between">
-          <span className="text-2xl font-bold text-foreground sm:text-3xl">
+          <span className="badge text-2xl font-bold text-foreground sm:text-3xl">
             {value}
           </span>
           {delta}
         </div>
         <p className="mt-2 text-xs text-muted-foreground">{footer}</p>
-      </CardContent>
-    </Card>
+      </div>
+    </div>
   );
 }

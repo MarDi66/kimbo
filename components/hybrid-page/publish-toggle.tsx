@@ -105,23 +105,21 @@ export function PublishToggle({
             </p>
           </div>
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-            <Button
-              variant="outline"
+            <button
               onClick={handleUnarchive}
               disabled={isPending}
-              className="w-full sm:w-auto"
+              className="btn w-full sm:w-auto"
             >
               {isPending ? "Restoring..." : "Restore to Draft"}
-            </Button>
+            </button>
             <AlertDialog>
-              <AlertDialogTrigger asChild>
-                <Button
-                  variant="destructive"
+              <AlertDialogTrigger>
+                <button
                   disabled={isPending}
-                  className="w-full sm:w-auto"
+                  className="btn w-full sm:w-auto"
                 >
                   Delete Permanently
-                </Button>
+                </button>
               </AlertDialogTrigger>
               <AlertDialogContent>
                 <AlertDialogHeader>
@@ -185,9 +183,9 @@ export function PublishToggle({
               onCheckedChange={handleTogglePublish}
               disabled={isPending}
             />
-            <Label htmlFor="publish-toggle" className="sr-only">
+            <label htmlFor="publish-toggle" className="label-text sr-only">
               {isPublished ? "Unpublish" : "Publish"}
-            </Label>
+            </label>
           </div>
         </div>
       </div>
@@ -200,17 +198,14 @@ export function PublishToggle({
               {publicUrl}
             </code>
           </div>
-          <Button
-            variant="ghost"
-            size="sm"
-            asChild
-            className="shrink-0 w-full sm:w-auto"
+          <button
+            className="btn shrink-0 w-full sm:w-auto"
           >
             <a href={publicUrl} target="_blank" rel="noopener noreferrer">
               <ExternalLink className="mr-1 h-4 w-4" />
               View
             </a>
-          </Button>
+          </button>
         </div>
       )}
 
@@ -220,14 +215,12 @@ export function PublishToggle({
             Want to hide this video?
           </p>
           <AlertDialog>
-            <AlertDialogTrigger asChild>
-              <Button
-                variant="ghost"
-                size="sm"
-                className="text-muted-foreground w-full sm:w-auto"
+            <AlertDialogTrigger>
+              <button
+                className="btn text-muted-foreground w-full sm:w-auto"
               >
                 Archive video
-              </Button>
+              </button>
             </AlertDialogTrigger>
             <AlertDialogContent>
               <AlertDialogHeader>

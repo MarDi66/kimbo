@@ -3,16 +3,6 @@
 import { useActionState } from "react";
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import { loginWithOtp, type AuthState } from "@/app/(auth)/actions";
 import { toast } from "sonner";
 import { Loader2 } from "lucide-react";
@@ -35,46 +25,48 @@ export function LoginForm() {
   }, [state, router]);
 
   return (
-    <Card className="w-full max-w-sm border-border/50 shadow-lg">
-      <CardHeader className="space-y-1 text-center">
-        <CardTitle className="text-2xl font-bold">Welcome back</CardTitle>
-        <CardDescription>
+    <div className="w-full max-w-sm border-border/50 shadow-lg">
+      <div className="space-y-1 text-center">
+        <div className="text-2xl font-bold">Welcome back</div>
+        <div>
           Enter your email to sign in to your account
-        </CardDescription>
-      </CardHeader>
-      <CardContent>
+        </div>
+      </div>
+      <div>
         <form action={formAction} className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="email">Email</Label>
-            <Input
+            <label htmlFor="email" className="label-text">
+              Email
+            </label>
+            <input
               id="email"
               name="email"
               type="email"
               placeholder="you@example.com"
               required
               disabled={isPending}
-              className="h-11"
+              className="input h-11"
             />
           </div>
-          <Button
+          <button
             type="submit"
-            className="w-full h-11 font-semibold"
+            className="btn w-full h-11 font-semibold"
             disabled={isPending}
           >
             {isPending ? (
-              <span className="flex items-center gap-2">
+              <span className="badge flex items-center gap-2">
                 <Loader2 className="h-4 w-4 animate-spin" />
                 Sending magic link...
               </span>
             ) : (
               "Send Magic Link"
             )}
-          </Button>
+          </button>
         </form>
         <p className="mt-4 text-center text-sm text-muted-foreground">
           We&apos;ll send you a one-time login link to your email.
         </p>
-      </CardContent>
-    </Card>
+      </div>
+    </div>
   );
 }
