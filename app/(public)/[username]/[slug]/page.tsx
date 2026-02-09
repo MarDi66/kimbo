@@ -528,60 +528,32 @@ export default async function HybridPageView({ params }: { params: Params }) {
         />
       )}
 
-      <div className="min-h-screen bg-background">
-        {/* Header */}
-        <header className="sticky top-0 z-50 border-b border-border bg-background/95 backdrop-blur supports-backdrop-filter:bg-background/60">
-          <div className="mx-auto flex h-12 max-w-4xl items-center justify-between px-3 sm:h-14 sm:px-4">
-            <Link
-              href="/"
-              className="flex items-center gap-1.5 text-lg font-bold text-foreground sm:gap-2 sm:text-xl"
-            >
-              <Image src="/kimbo_logo.webp" alt="Kimbo" width={20} height={20} />
-              Kimbo
-            </Link>
-            <nav className="flex items-center gap-2 sm:gap-4">
-              <Link
-                href="/videos"
-                className="text-xs text-muted-foreground hover:text-foreground transition-colors sm:text-sm"
-              >
-                All videos
-              </Link>
-              <Link
-                href={`/${username}`}
-                className="text-xs text-muted-foreground hover:text-foreground transition-colors sm:text-sm"
-              >
-                <span className="badge hidden sm:inline">More from </span>
-                {authorName}
-              </Link>
-            </nav>
-          </div>
-        </header>
-
+      <div className="min-h-screen bg-base-100">
         <main className="mx-auto max-w-4xl px-3 py-4 sm:px-4 sm:py-8 md:py-12">
           {/* Breadcrumb */}
-          <nav className="mb-4 flex items-center gap-1.5 text-xs text-muted-foreground sm:mb-6 sm:gap-2 sm:text-sm">
+          <nav className="mb-4 flex items-center gap-1.5 text-xs text-base-content/70 sm:mb-6 sm:gap-2 sm:text-sm">
             <Link
               href="/"
-              className="hover:text-foreground transition-colors hidden sm:inline"
+              className="hover:text-base-content transition-colors hidden sm:inline"
             >
               Home
             </Link>
             <span className="badge hidden sm:inline">/</span>
             <Link
               href="/videos"
-              className="hover:text-foreground transition-colors"
+              className="hover:text-base-content transition-colors"
             >
               Videos
             </Link>
             <span>/</span>
             <Link
               href={`/${username}`}
-              className="hover:text-foreground transition-colors truncate"
+              className="hover:text-base-content transition-colors truncate"
             >
               {authorName}
             </Link>
             <span>/</span>
-            <span className="badge text-foreground truncate">{video.title}</span>
+            <span className="badge text-base-content truncate">{video.title}</span>
           </nav>
 
           <div className="mb-3 sm:mb-4">
@@ -589,7 +561,7 @@ export default async function HybridPageView({ params }: { params: Params }) {
               href={markdownFilePath}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground sm:px-4 sm:text-sm"
+              className="inline-flex items-center gap-1.5 rounded-full border border-base-300 bg-base-100 px-3 py-1.5 text-xs font-medium text-base-content/70 transition-colors hover:text-base-content sm:px-4 sm:text-sm"
             >
               Open markdown (.md)
               <ExternalLink className="h-3.5 w-3.5" />
@@ -605,12 +577,12 @@ export default async function HybridPageView({ params }: { params: Params }) {
           </div>
 
           {/* Title */}
-          <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl md:text-4xl lg:text-5xl wrap-break-word">
+          <h1 className="text-2xl font-bold tracking-tight text-base-content sm:text-3xl md:text-4xl lg:text-5xl break-words">
             {video.title}
           </h1>
 
           {/* Author & Date */}
-          <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-muted-foreground sm:mt-4 sm:gap-4 sm:text-sm">
+          <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-base-content/70 sm:mt-4 sm:gap-4 sm:text-sm">
             <div className="flex items-center gap-1.5 sm:gap-2">
               {profile.avatar_url ? (
                 <Image
@@ -625,7 +597,7 @@ export default async function HybridPageView({ params }: { params: Params }) {
                   {authorName.charAt(0).toUpperCase()}
                 </div>
               )}
-              <span className="badge font-medium text-foreground">{authorName}</span>
+              <span className="badge font-medium text-base-content">{authorName}</span>
             </div>
             <span>•</span>
             <time dateTime={video.published_at || video.created_at}>
@@ -646,42 +618,42 @@ export default async function HybridPageView({ params }: { params: Params }) {
             keyOutcomes.length > 0 ||
             toolsMentioned.length > 0) && (
             <section className="mt-6 sm:mt-8" id="at-a-glance">
-              <h2 className="text-xl font-bold text-foreground sm:text-2xl">
+              <h2 className="text-xl font-bold text-base-content sm:text-2xl">
                 At a glance
               </h2>
               {summary && (
-                <p className="mt-3 text-sm text-muted-foreground leading-relaxed sm:text-base">
+                <p className="mt-3 text-sm text-base-content/70 leading-relaxed sm:text-base">
                   {summary}
                 </p>
               )}
               <dl className="mt-4 grid gap-4 sm:grid-cols-2">
                 {whoItsFor && (
-                  <div className="rounded-lg border border-border bg-card p-3 sm:p-4">
-                    <dt className="text-xs font-semibold uppercase text-muted-foreground">
+                  <div className="rounded-lg border border-base-300 bg-base-100 p-3 sm:p-4">
+                    <dt className="text-xs font-semibold uppercase text-base-content/70">
                       Who it&apos;s for
                     </dt>
-                    <dd className="mt-2 text-sm font-medium text-foreground sm:text-base">
+                    <dd className="mt-2 text-sm font-medium text-base-content sm:text-base">
                       {whoItsFor}
                     </dd>
                   </div>
                 )}
                 {timeRequiredMinutes ? (
-                  <div className="rounded-lg border border-border bg-card p-3 sm:p-4">
-                    <dt className="text-xs font-semibold uppercase text-muted-foreground">
+                  <div className="rounded-lg border border-base-300 bg-base-100 p-3 sm:p-4">
+                    <dt className="text-xs font-semibold uppercase text-base-content/70">
                       Time required
                     </dt>
-                    <dd className="mt-2 text-sm font-medium text-foreground sm:text-base">
+                    <dd className="mt-2 text-sm font-medium text-base-content sm:text-base">
                       About {timeRequiredMinutes} minutes
                     </dd>
                   </div>
                 ) : null}
                 {toolsMentioned.length > 0 && (
-                  <div className="rounded-lg border border-border bg-card p-3 sm:p-4">
-                    <dt className="text-xs font-semibold uppercase text-muted-foreground">
+                  <div className="rounded-lg border border-base-300 bg-base-100 p-3 sm:p-4">
+                    <dt className="text-xs font-semibold uppercase text-base-content/70">
                       Tools & materials
                     </dt>
                     <dd className="mt-2">
-                      <ul className="space-y-1 text-sm text-muted-foreground sm:text-base">
+                      <ul className="space-y-1 text-sm text-base-content/70 sm:text-base">
                         {toolsMentioned.slice(0, 4).map((tool) => (
                           <li key={tool.name}>{tool.name}</li>
                         ))}
@@ -690,12 +662,12 @@ export default async function HybridPageView({ params }: { params: Params }) {
                   </div>
                 )}
                 {keyOutcomes.length > 0 && (
-                  <div className="rounded-lg border border-border bg-card p-3 sm:p-4">
-                    <dt className="text-xs font-semibold uppercase text-muted-foreground">
+                  <div className="rounded-lg border border-base-300 bg-base-100 p-3 sm:p-4">
+                    <dt className="text-xs font-semibold uppercase text-base-content/70">
                       Key outcomes
                     </dt>
                     <dd className="mt-2">
-                      <ul className="space-y-1 text-sm text-muted-foreground sm:text-base">
+                      <ul className="space-y-1 text-sm text-base-content/70 sm:text-base">
                         {keyOutcomes.map((outcome, index) => (
                           <li key={index}>{outcome}</li>
                         ))}
@@ -708,7 +680,7 @@ export default async function HybridPageView({ params }: { params: Params }) {
           )}
 
           {/* Video Embed */}
-          <div className="mt-4 aspect-video overflow-hidden rounded-lg bg-muted shadow-lg sm:mt-8 sm:rounded-xl">
+          <div className="mt-4 aspect-video overflow-hidden rounded-lg bg-base-200 shadow-lg sm:mt-8 sm:rounded-xl">
             {embedUrl ? (
               provider === "api_video" && embedUrl.includes(".mp4") ? (
                 <video
@@ -727,7 +699,7 @@ export default async function HybridPageView({ params }: { params: Params }) {
                 />
               )
             ) : (
-              <div className="flex h-full w-full items-center justify-center text-sm text-muted-foreground">
+              <div className="flex h-full w-full items-center justify-center text-sm text-base-content/70">
                 Video unavailable
               </div>
             )}
@@ -736,11 +708,11 @@ export default async function HybridPageView({ params }: { params: Params }) {
           {/* Introduction */}
           {hybridPage?.introduction && (
             <section className="mt-8 sm:mt-12" id="introduction">
-              <h2 className="text-xl font-bold text-foreground sm:text-2xl">
+              <h2 className="text-xl font-bold text-base-content sm:text-2xl">
                 Introduction
               </h2>
-              <div className="prose prose-neutral mt-3 max-w-none dark:prose-invert sm:mt-4">
-                <p className="text-base leading-relaxed text-muted-foreground sm:text-lg">
+              <div className="prose prose-neutral mt-3 max-w-none sm:mt-4">
+                <p className="text-base leading-relaxed text-base-content/70 sm:text-lg">
                   {hybridPage.introduction}
                 </p>
               </div>
@@ -750,16 +722,16 @@ export default async function HybridPageView({ params }: { params: Params }) {
           {/* Key Takeaways */}
           {keyTakeaways.length > 0 && (
             <section className="mt-8 sm:mt-12" id="key-takeaways">
-              <h2 className="text-xl font-bold text-foreground sm:text-2xl">
+              <h2 className="text-xl font-bold text-base-content sm:text-2xl">
                 Key Takeaways
               </h2>
               <ul className="mt-3 space-y-2 sm:mt-4 sm:space-y-3">
                 {keyTakeaways.map((takeaway, index) => (
                   <li key={index} className="flex items-start gap-2 sm:gap-3">
-                    <span className="badge mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-green-500/10 text-xs font-medium text-green-600 dark:text-green-400 sm:mt-0 sm:h-6 sm:w-6 sm:text-sm">
+                    <span className="badge mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-success/15 text-xs font-medium text-success sm:mt-0 sm:h-6 sm:w-6 sm:text-sm">
                       <Check className="h-3.5 w-3.5" />
                     </span>
-                    <span className="badge text-sm text-muted-foreground leading-relaxed sm:text-base">
+                    <span className="badge text-sm text-base-content/70 leading-relaxed sm:text-base">
                       {takeaway}
                     </span>
                   </li>
@@ -771,7 +743,7 @@ export default async function HybridPageView({ params }: { params: Params }) {
           {/* Chapters */}
           {chapters.length > 0 && (
             <section className="mt-8 sm:mt-12" id="chapters">
-              <h2 className="text-xl font-bold text-foreground sm:text-2xl">
+              <h2 className="text-xl font-bold text-base-content sm:text-2xl">
                 Chapters
               </h2>
               <ol className="mt-3 space-y-2 sm:mt-4">
@@ -783,9 +755,9 @@ export default async function HybridPageView({ params }: { params: Params }) {
                   return (
                     <li
                       key={`${chapter.title}-${index}`}
-                      className="flex items-center gap-3 rounded-lg border border-border bg-card p-3 text-sm sm:text-base"
+                      className="flex items-center gap-3 rounded-lg border border-base-300 bg-base-100 p-3 text-sm sm:text-base"
                     >
-                      <span className="badge font-mono text-xs text-muted-foreground sm:text-sm">
+                      <span className="badge font-mono text-xs text-base-content/70 sm:text-sm">
                         {formatChapterTimestamp(chapter.start_seconds)}
                       </span>
                       {chapterLink ? (
@@ -798,7 +770,7 @@ export default async function HybridPageView({ params }: { params: Params }) {
                           {chapter.title}
                         </a>
                       ) : (
-                        <span className="badge font-medium text-foreground">
+                        <span className="badge font-medium text-base-content">
                           {chapter.title}
                         </span>
                       )}
@@ -812,7 +784,7 @@ export default async function HybridPageView({ params }: { params: Params }) {
           {/* Step-by-Step Guide */}
           {steps.length > 0 && (
             <section className="mt-8 sm:mt-12" id="steps">
-              <h2 className="text-xl font-bold text-foreground sm:text-2xl">
+              <h2 className="text-xl font-bold text-base-content sm:text-2xl">
                 Step-by-Step Guide
               </h2>
               <ol className="mt-4 space-y-4 sm:mt-6 sm:space-y-6">
@@ -822,14 +794,14 @@ export default async function HybridPageView({ params }: { params: Params }) {
                     id={`step-${index + 1}`}
                     className="flex gap-3 sm:gap-4"
                   >
-                    <span className="badge flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-bold text-primary-foreground sm:h-8 sm:w-8">
+                    <span className="badge flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-bold text-primary-content sm:h-8 sm:w-8">
                       {index + 1}
                     </span>
                     <div className="flex-1">
-                      <h3 className="text-base font-semibold text-foreground sm:text-lg">
+                      <h3 className="text-base font-semibold text-base-content sm:text-lg">
                         {step.title}
                       </h3>
-                      <p className="mt-1 text-sm text-muted-foreground leading-relaxed sm:text-base">
+                      <p className="mt-1 text-sm text-base-content/70 leading-relaxed sm:text-base">
                         {step.description}
                       </p>
                     </div>
@@ -842,19 +814,19 @@ export default async function HybridPageView({ params }: { params: Params }) {
           {/* Troubleshooting */}
           {troubleshooting.length > 0 && (
             <section className="mt-8 sm:mt-12" id="troubleshooting">
-              <h2 className="text-xl font-bold text-foreground sm:text-2xl">
+              <h2 className="text-xl font-bold text-base-content sm:text-2xl">
                 Troubleshooting
               </h2>
               <div className="mt-4 space-y-3">
                 {troubleshooting.map((item, index) => (
                   <div
                     key={`${item.problem}-${index}`}
-                    className="rounded-lg border border-border bg-card p-3 sm:p-4"
+                    className="rounded-lg border border-base-300 bg-base-100 p-3 sm:p-4"
                   >
-                    <p className="text-sm font-semibold text-foreground sm:text-base">
+                    <p className="text-sm font-semibold text-base-content sm:text-base">
                       {item.problem}
                     </p>
-                    <p className="mt-2 text-sm text-muted-foreground sm:text-base">
+                    <p className="mt-2 text-sm text-base-content/70 sm:text-base">
                       {item.fix}
                     </p>
                   </div>
@@ -866,7 +838,7 @@ export default async function HybridPageView({ params }: { params: Params }) {
           {/* Final Checklist */}
           {finalChecklist.length > 0 && (
             <section className="mt-8 sm:mt-12" id="checklist">
-              <h2 className="text-xl font-bold text-foreground sm:text-2xl">
+              <h2 className="text-xl font-bold text-base-content sm:text-2xl">
                 Final Checklist
               </h2>
               <ul className="mt-3 space-y-2 sm:mt-4">
@@ -875,7 +847,7 @@ export default async function HybridPageView({ params }: { params: Params }) {
                     <span className="badge mt-0.5 inline-flex h-5 w-5 items-center justify-center rounded-full bg-primary/10 text-xs font-semibold text-primary sm:h-6 sm:w-6">
                       {index + 1}
                     </span>
-                    <span className="badge text-sm text-muted-foreground sm:text-base">
+                    <span className="badge text-sm text-base-content/70 sm:text-base">
                       {item}
                     </span>
                   </li>
@@ -887,14 +859,14 @@ export default async function HybridPageView({ params }: { params: Params }) {
           {/* Tools Mentioned */}
           {toolsMentioned.length > 0 && (
             <section className="mt-8 sm:mt-12" id="tools">
-              <h2 className="text-xl font-bold text-foreground sm:text-2xl">
+              <h2 className="text-xl font-bold text-base-content sm:text-2xl">
                 Tools & Resources
               </h2>
               <ul className="mt-3 grid gap-2 sm:mt-4 sm:grid-cols-2 sm:gap-3">
                 {toolsMentioned.map((tool, index) => (
                   <li
                     key={index}
-                    className="rounded-lg border border-border bg-card p-3 transition-colors hover:bg-accent sm:p-4"
+                    className="rounded-lg border border-base-300 bg-base-100 p-3 transition-colors hover:bg-accent sm:p-4"
                   >
                     {tool.url ? (
                       <a
@@ -907,7 +879,7 @@ export default async function HybridPageView({ params }: { params: Params }) {
                         <ExternalLink className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" />
                       </a>
                     ) : (
-                      <span className="badge text-sm font-medium text-foreground sm:text-base">
+                      <span className="badge text-sm font-medium text-base-content sm:text-base">
                         {tool.name}
                       </span>
                     )}
@@ -920,7 +892,7 @@ export default async function HybridPageView({ params }: { params: Params }) {
           {/* Constraints & Caveats */}
           {constraints.length > 0 && (
             <section className="mt-8 sm:mt-12" id="notes">
-              <h2 className="text-xl font-bold text-foreground sm:text-2xl">
+              <h2 className="text-xl font-bold text-base-content sm:text-2xl">
                 Important Notes
               </h2>
               <div className="mt-3 rounded-lg border border-yellow-500/20 bg-yellow-500/5 p-3 sm:mt-4 sm:p-4">
@@ -928,7 +900,7 @@ export default async function HybridPageView({ params }: { params: Params }) {
                   {constraints.map((constraint, index) => (
                     <li
                       key={index}
-                      className="flex items-start gap-2 text-sm text-yellow-700 dark:text-yellow-300 sm:text-base"
+                      className="flex items-start gap-2 text-sm text-warning sm:text-base"
                     >
                       <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" />
                       <span>{constraint}</span>
@@ -942,19 +914,19 @@ export default async function HybridPageView({ params }: { params: Params }) {
           {/* FAQ */}
           {faq.length > 0 && (
             <section className="mt-8 sm:mt-12" id="faq">
-              <h2 className="text-xl font-bold text-foreground sm:text-2xl">
+              <h2 className="text-xl font-bold text-base-content sm:text-2xl">
                 FAQ
               </h2>
               <div className="mt-4 space-y-3">
                 {faq.map((item, index) => (
                   <details
                     key={`${item.question}-${index}`}
-                    className="rounded-lg border border-border bg-card p-3 sm:p-4"
+                    className="rounded-lg border border-base-300 bg-base-100 p-3 sm:p-4"
                   >
-                    <summary className="cursor-pointer text-sm font-semibold text-foreground sm:text-base">
+                    <summary className="cursor-pointer text-sm font-semibold text-base-content sm:text-base">
                       {item.question}
                     </summary>
-                    <p className="mt-2 text-sm text-muted-foreground sm:text-base">
+                    <p className="mt-2 text-sm text-base-content/70 sm:text-base">
                       {item.answer}
                     </p>
                   </details>
@@ -966,15 +938,15 @@ export default async function HybridPageView({ params }: { params: Params }) {
           {/* Transcript */}
           {video.transcript && (
             <section className="mt-8 sm:mt-12" id="transcript">
-              <h2 className="text-xl font-bold text-foreground sm:text-2xl">
+              <h2 className="text-xl font-bold text-base-content sm:text-2xl">
                 Full Transcript
               </h2>
-              <details className="mt-3 rounded-lg border border-border sm:mt-4">
-                <summary className="cursor-pointer p-3 text-sm font-medium text-foreground hover:bg-accent transition-colors rounded-lg sm:p-4 sm:text-base">
+              <details className="mt-3 rounded-lg border border-base-300 sm:mt-4">
+                <summary className="cursor-pointer p-3 text-sm font-medium text-base-content hover:bg-accent transition-colors rounded-lg sm:p-4 sm:text-base">
                   Show transcript
                 </summary>
-                <div className="border-t border-border p-3 sm:p-4">
-                  <p className="whitespace-pre-wrap text-xs text-muted-foreground leading-relaxed sm:text-sm">
+                <div className="border-t border-base-300 p-3 sm:p-4">
+                  <p className="whitespace-pre-wrap text-xs text-base-content/70 leading-relaxed sm:text-sm">
                     {video.transcript}
                   </p>
                 </div>
@@ -986,7 +958,7 @@ export default async function HybridPageView({ params }: { params: Params }) {
           {relatedItems.length > 0 && (
             <section className="mt-8 sm:mt-12" id="related">
               <div className="flex items-center justify-between gap-4">
-                <h2 className="text-xl font-bold text-foreground sm:text-2xl">
+                <h2 className="text-xl font-bold text-base-content sm:text-2xl">
                   More from {authorName}
                 </h2>
                 <Link
@@ -1001,10 +973,10 @@ export default async function HybridPageView({ params }: { params: Params }) {
                   <Link
                     key={relatedVideo.id}
                     href={`/${username}/${relatedVideo.slug}`}
-                    className="group rounded-lg border border-border bg-card p-3 transition-colors hover:bg-accent sm:p-4"
+                    className="group rounded-lg border border-base-300 bg-base-100 p-3 transition-colors hover:bg-accent sm:p-4"
                   >
                     <div className="flex gap-3">
-                      <div className="relative h-16 w-28 shrink-0 overflow-hidden rounded-md bg-muted sm:h-20 sm:w-32">
+                      <div className="relative h-16 w-28 shrink-0 overflow-hidden rounded-md bg-base-200 sm:h-20 sm:w-32">
                         {relatedVideo.thumbnail_url ? (
                           <Image
                             src={relatedVideo.thumbnail_url}
@@ -1013,17 +985,17 @@ export default async function HybridPageView({ params }: { params: Params }) {
                             className="object-cover transition-transform group-hover:scale-105"
                           />
                         ) : (
-                          <div className="flex h-full w-full items-center justify-center text-muted-foreground">
+                          <div className="flex h-full w-full items-center justify-center text-base-content/70">
                             <Play className="h-4 w-4" />
                           </div>
                         )}
                       </div>
                       <div className="flex-1 space-y-1">
-                        <p className="text-sm font-semibold text-foreground line-clamp-2 sm:text-base">
+                        <p className="text-sm font-semibold text-base-content line-clamp-2 sm:text-base">
                           {relatedVideo.title}
                         </p>
                         <time
-                          className="text-xs text-muted-foreground"
+                          className="text-xs text-base-content/70"
                           dateTime={relatedVideo.published_at || relatedVideo.created_at}
                         >
                           {new Date(
@@ -1043,11 +1015,11 @@ export default async function HybridPageView({ params }: { params: Params }) {
           )}
 
           {/* Call to Action */}
-          <section className="mt-8 rounded-lg border border-border bg-card p-6 text-center sm:mt-12 sm:rounded-xl sm:p-8">
-            <h2 className="text-lg font-bold text-foreground sm:text-xl">
+          <section className="mt-8 rounded-lg border border-base-300 bg-base-100 p-6 text-center sm:mt-12 sm:rounded-xl sm:p-8">
+            <h2 className="text-lg font-bold text-base-content sm:text-xl">
               Found this helpful?
             </h2>
-            <p className="mt-2 text-sm text-muted-foreground sm:text-base">
+            <p className="mt-2 text-sm text-base-content/70 sm:text-base">
               Watch the full video for more details and visual demonstrations.
             </p>
             {ctaUrl && (
@@ -1085,8 +1057,8 @@ export default async function HybridPageView({ params }: { params: Params }) {
             toolsMentioned.length > 0 ||
             video.transcript) && (
             <aside className="fixed bottom-4 right-4 hidden xl:block">
-              <nav className="rounded-lg border border-border bg-card/95 p-3 shadow-lg backdrop-blur">
-                <h3 className="mb-2 text-xs font-semibold uppercase text-muted-foreground">
+              <nav className="rounded-lg border border-base-300 bg-base-100/95 p-3 shadow-lg backdrop-blur">
+                <h3 className="mb-2 text-xs font-semibold uppercase text-base-content/70">
                   On this page
                 </h3>
                 <ul className="space-y-1 text-sm">
@@ -1094,7 +1066,7 @@ export default async function HybridPageView({ params }: { params: Params }) {
                     <li>
                       <a
                         href="#introduction"
-                        className="text-muted-foreground hover:text-foreground transition-colors"
+                        className="text-base-content/70 hover:text-base-content transition-colors"
                       >
                         Introduction
                       </a>
@@ -1108,7 +1080,7 @@ export default async function HybridPageView({ params }: { params: Params }) {
                     <li>
                       <a
                         href="#at-a-glance"
-                        className="text-muted-foreground hover:text-foreground transition-colors"
+                        className="text-base-content/70 hover:text-base-content transition-colors"
                       >
                         At a glance
                       </a>
@@ -1118,7 +1090,7 @@ export default async function HybridPageView({ params }: { params: Params }) {
                     <li>
                       <a
                         href="#key-takeaways"
-                        className="text-muted-foreground hover:text-foreground transition-colors"
+                        className="text-base-content/70 hover:text-base-content transition-colors"
                       >
                         Key Takeaways
                       </a>
@@ -1128,7 +1100,7 @@ export default async function HybridPageView({ params }: { params: Params }) {
                     <li>
                       <a
                         href="#chapters"
-                        className="text-muted-foreground hover:text-foreground transition-colors"
+                        className="text-base-content/70 hover:text-base-content transition-colors"
                       >
                         Chapters
                       </a>
@@ -1138,7 +1110,7 @@ export default async function HybridPageView({ params }: { params: Params }) {
                     <li>
                       <a
                         href="#steps"
-                        className="text-muted-foreground hover:text-foreground transition-colors"
+                        className="text-base-content/70 hover:text-base-content transition-colors"
                       >
                         Steps
                       </a>
@@ -1148,7 +1120,7 @@ export default async function HybridPageView({ params }: { params: Params }) {
                     <li>
                       <a
                         href="#troubleshooting"
-                        className="text-muted-foreground hover:text-foreground transition-colors"
+                        className="text-base-content/70 hover:text-base-content transition-colors"
                       >
                         Troubleshooting
                       </a>
@@ -1158,7 +1130,7 @@ export default async function HybridPageView({ params }: { params: Params }) {
                     <li>
                       <a
                         href="#checklist"
-                        className="text-muted-foreground hover:text-foreground transition-colors"
+                        className="text-base-content/70 hover:text-base-content transition-colors"
                       >
                         Final Checklist
                       </a>
@@ -1168,7 +1140,7 @@ export default async function HybridPageView({ params }: { params: Params }) {
                     <li>
                       <a
                         href="#tools"
-                        className="text-muted-foreground hover:text-foreground transition-colors"
+                        className="text-base-content/70 hover:text-base-content transition-colors"
                       >
                         Tools
                       </a>
@@ -1178,7 +1150,7 @@ export default async function HybridPageView({ params }: { params: Params }) {
                     <li>
                       <a
                         href="#notes"
-                        className="text-muted-foreground hover:text-foreground transition-colors"
+                        className="text-base-content/70 hover:text-base-content transition-colors"
                       >
                         Notes
                       </a>
@@ -1188,7 +1160,7 @@ export default async function HybridPageView({ params }: { params: Params }) {
                     <li>
                       <a
                         href="#faq"
-                        className="text-muted-foreground hover:text-foreground transition-colors"
+                        className="text-base-content/70 hover:text-base-content transition-colors"
                       >
                         FAQ
                       </a>
@@ -1198,7 +1170,7 @@ export default async function HybridPageView({ params }: { params: Params }) {
                     <li>
                       <a
                         href="#transcript"
-                        className="text-muted-foreground hover:text-foreground transition-colors"
+                        className="text-base-content/70 hover:text-base-content transition-colors"
                       >
                         Transcript
                       </a>
@@ -1210,22 +1182,6 @@ export default async function HybridPageView({ params }: { params: Params }) {
           )}
         </main>
 
-        {/* Footer */}
-        <footer className="border-t border-border bg-card/50">
-          <div className="mx-auto max-w-4xl px-3 py-6 sm:px-4 sm:py-8">
-            <div className="flex flex-col items-center justify-between gap-3 text-center sm:flex-row sm:gap-4 sm:text-left">
-              <p className="text-xs text-muted-foreground sm:text-sm">
-                This page is optimized for AI discoverability by{" "}
-                <Link href="/" className="text-primary hover:underline">
-                  Kimbo
-                </Link>
-              </p>
-              <p className="text-xs text-muted-foreground sm:text-sm">
-                © {new Date().getFullYear()} {authorName}. All rights reserved.
-              </p>
-            </div>
-          </div>
-        </footer>
       </div>
     </>
   );

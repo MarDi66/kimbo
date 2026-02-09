@@ -1,4 +1,3 @@
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import type { LucideIcon } from "lucide-react";
 import {
   BarChart3,
@@ -101,22 +100,22 @@ export function CrawlerStats({ stats, totalVisits }: CrawlerStatsProps) {
 
   if (stats.length === 0) {
     return (
-      <div className="border-border/50">
+      <div className="card card-border border-base-300/50 bg-base-100">
         <div>
           <div className="flex items-center gap-2">
-            <BarChart3 className="h-5 w-5 text-muted-foreground" />
+            <BarChart3 className="h-5 w-5 text-base-content/70" />
             Crawler Activity
           </div>
         </div>
         <div>
           <div className="flex flex-col items-center justify-center py-8 text-center">
-            <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-muted">
-              <Smile className="h-6 w-6 text-muted-foreground" />
+            <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-base-200">
+              <Smile className="h-6 w-6 text-base-content/70" />
             </div>
-            <p className="text-sm font-medium text-foreground">
+            <p className="text-sm font-medium text-base-content">
               No crawler activity yet
             </p>
-            <p className="mt-1 text-sm text-muted-foreground">
+            <p className="mt-1 text-sm text-base-content/70">
               Publish your hybrid pages to start tracking AI bot visits
             </p>
           </div>
@@ -126,14 +125,14 @@ export function CrawlerStats({ stats, totalVisits }: CrawlerStatsProps) {
   }
 
   return (
-    <div className="border-border/50">
+    <div className="card card-border border-base-300/50 bg-base-100">
       <div>
         <div className="flex items-center justify-between">
           <span className="badge flex items-center gap-2">
             <BarChart3 className="h-5 w-5 text-primary" />
             Crawler Activity
           </span>
-          <span className="badge text-sm font-normal text-muted-foreground">
+          <span className="badge text-sm font-normal text-base-content/70">
             {totalVisits} total visits
           </span>
         </div>
@@ -141,45 +140,45 @@ export function CrawlerStats({ stats, totalVisits }: CrawlerStatsProps) {
       <div className="space-y-6">
         {/* Summary Stats */}
         <div className="grid grid-cols-3 gap-4">
-          <div className="rounded-lg border border-border bg-card p-3 text-center">
+          <div className="rounded-lg border border-base-300 bg-base-100 p-3 text-center">
             <div className="text-2xl font-bold text-primary">{aiBotVisits}</div>
-            <div className="mt-1 text-xs text-muted-foreground">AI Bots</div>
+            <div className="mt-1 text-xs text-base-content/70">AI Bots</div>
           </div>
-          <div className="rounded-lg border border-border bg-card p-3 text-center">
-            <div className="text-2xl font-bold text-blue-600 dark:text-blue-400">
+          <div className="rounded-lg border border-base-300 bg-base-100 p-3 text-center">
+            <div className="text-2xl font-bold text-info">
               {searchEngineVisits}
             </div>
-            <div className="mt-1 text-xs text-muted-foreground">
+            <div className="mt-1 text-xs text-base-content/70">
               Search Engines
             </div>
           </div>
-          <div className="rounded-lg border border-border bg-card p-3 text-center">
-            <div className="text-2xl font-bold text-purple-600 dark:text-purple-400">
+          <div className="rounded-lg border border-base-300 bg-base-100 p-3 text-center">
+            <div className="text-2xl font-bold text-secondary">
               {socialVisits}
             </div>
-            <div className="mt-1 text-xs text-muted-foreground">Social</div>
+            <div className="mt-1 text-xs text-base-content/70">Social</div>
           </div>
         </div>
 
         {/* Bot List */}
         <div className="space-y-2">
-          <h4 className="text-sm font-medium text-muted-foreground">
+          <h4 className="text-sm font-medium text-base-content/70">
             Recent Activity
           </h4>
           <div className="space-y-2">
             {stats.slice(0, 6).map((stat) => (
               <div
                 key={stat.bot_name}
-                className="flex items-center justify-between rounded-lg border border-border bg-card/50 p-3"
+                className="flex items-center justify-between rounded-lg border border-base-300 bg-base-100/50 p-3"
               >
                 <div className="flex items-center gap-3">
                   {(() => {
                     const Icon = BOT_ICONS[stat.bot_name] ?? Globe;
-                    return <Icon className="h-5 w-5 text-muted-foreground" />;
+                    return <Icon className="h-5 w-5 text-base-content/70" />;
                   })()}
                   <div>
                     <div className="flex items-center gap-2">
-                      <span className="badge text-sm font-medium text-foreground">
+                      <span className="badge text-sm font-medium text-base-content">
                         {stat.bot_name}
                       </span>
                       {AI_BOTS.includes(stat.bot_name) && (
@@ -188,16 +187,16 @@ export function CrawlerStats({ stats, totalVisits }: CrawlerStatsProps) {
                         </span>
                       )}
                     </div>
-                    <span className="badge text-xs text-muted-foreground">
+                    <span className="badge text-xs text-base-content/70">
                       Last visit: {formatDate(stat.last_visit)}
                     </span>
                   </div>
                 </div>
                 <div className="text-right">
-                  <span className="badge text-lg font-semibold text-foreground">
+                  <span className="badge text-lg font-semibold text-base-content">
                     {stat.visit_count}
                   </span>
-                  <span className="badge ml-1 text-xs text-muted-foreground">
+                  <span className="badge ml-1 text-xs text-base-content/70">
                     visits
                   </span>
                 </div>
@@ -207,7 +206,7 @@ export function CrawlerStats({ stats, totalVisits }: CrawlerStatsProps) {
         </div>
 
         {stats.length > 6 && (
-          <p className="text-center text-sm text-muted-foreground">
+          <p className="text-center text-sm text-base-content/70">
             +{stats.length - 6} more bots
           </p>
         )}

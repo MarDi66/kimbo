@@ -53,8 +53,8 @@ export function TakeawaysEditor({
   return (
     <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-6">
       <div className="space-y-2">
-        <label className="label-text sr-only">Key Takeaways</label>
-        <p className="text-sm text-muted-foreground">
+        <label className="text-sm font-medium sr-only">Key Takeaways</label>
+        <p className="text-sm text-base-content/70">
           List the main points viewers will learn from this video. These appear
           as bullet points on your hybrid page.
         </p>
@@ -75,7 +75,7 @@ export function TakeawaysEditor({
             <button
               type="button"
               onClick={() => removeTakeaway(index)}
-              className="btn btn-ghost h-8 w-8 shrink-0 text-muted-foreground hover:text-error sm:h-9 sm:w-9"
+              className="btn btn-ghost h-8 w-8 shrink-0 text-base-content/70 hover:text-error sm:h-9 sm:w-9"
             >
               <Trash2 className="h-4 w-4" />
             </button>

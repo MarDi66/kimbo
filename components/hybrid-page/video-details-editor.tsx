@@ -37,7 +37,7 @@ export function VideoDetailsEditor({
   return (
     <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-6">
       <div className="space-y-2">
-        <label htmlFor="title" className="label-text">
+        <label htmlFor="title" className="text-sm font-medium">
           Video Title
         </label>
         <input
@@ -49,13 +49,13 @@ export function VideoDetailsEditor({
           required
           className="input w-full text-sm sm:text-base"
         />
-        <p className="text-sm text-muted-foreground">
+        <p className="text-sm text-base-content/70">
           This will also update the URL slug for your hybrid page.
         </p>
       </div>
 
       <div className="space-y-2">
-        <label htmlFor="description" className="label-text">
+        <label htmlFor="description" className="text-sm font-medium">
           Description
         </label>
         <textarea
@@ -67,7 +67,7 @@ export function VideoDetailsEditor({
           rows={4}
           className="textarea resize-none text-sm sm:text-base"
         />
-        <p className="text-sm text-muted-foreground">
+        <p className="text-sm text-base-content/70">
           A short summary of what viewers will learn from this video.
         </p>
       </div>

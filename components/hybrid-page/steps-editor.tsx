@@ -67,8 +67,8 @@ export function StepsEditor({ videoId, initialSteps }: StepsEditorProps) {
   return (
     <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-6">
       <div className="space-y-2">
-        <label className="label-text sr-only">Step-by-Step Guide</label>
-        <p className="text-sm text-muted-foreground">
+        <label className="text-sm font-medium sr-only">Step-by-Step Guide</label>
+        <p className="text-sm text-base-content/70">
           Break down the video content into actionable steps. This creates a
           HowTo schema that AI bots love to cite.
         </p>
@@ -78,14 +78,14 @@ export function StepsEditor({ videoId, initialSteps }: StepsEditorProps) {
         {steps.map((step, index) => (
           <div
             key={index}
-            className="relative rounded-lg border border-border bg-card p-3 sm:p-4"
+            className="relative rounded-lg border border-base-300 bg-base-100 p-3 sm:p-4"
           >
             <div className="mb-3 flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <span className="badge flex h-6 w-6 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground sm:h-7 sm:w-7 sm:text-sm">
+                <span className="badge flex h-6 w-6 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-content sm:h-7 sm:w-7 sm:text-sm">
                   {index + 1}
                 </span>
-                <span className="badge text-xs font-medium text-muted-foreground sm:text-sm">
+                <span className="badge text-xs font-medium text-base-content/70 sm:text-sm">
                   Step {index + 1}
                 </span>
               </div>
@@ -94,7 +94,7 @@ export function StepsEditor({ videoId, initialSteps }: StepsEditorProps) {
                   type="button"
                   onClick={() => moveStep(index, "up")}
                   disabled={index === 0}
-                  className="btn btn-ghost h-7 w-7 text-muted-foreground sm:h-8 sm:w-8"
+                  className="btn btn-ghost h-7 w-7 text-base-content/70 sm:h-8 sm:w-8"
                 >
                   <ChevronUp className="h-4 w-4" />
                 </button>
@@ -102,14 +102,14 @@ export function StepsEditor({ videoId, initialSteps }: StepsEditorProps) {
                   type="button"
                   onClick={() => moveStep(index, "down")}
                   disabled={index === steps.length - 1}
-                  className="btn btn-ghost h-7 w-7 text-muted-foreground sm:h-8 sm:w-8"
+                  className="btn btn-ghost h-7 w-7 text-base-content/70 sm:h-8 sm:w-8"
                 >
                   <ChevronDown className="h-4 w-4" />
                 </button>
                 <button
                   type="button"
                   onClick={() => removeStep(index)}
-                  className="btn btn-ghost h-7 w-7 text-muted-foreground hover:text-error sm:h-8 sm:w-8"
+                  className="btn btn-ghost h-7 w-7 text-base-content/70 hover:text-error sm:h-8 sm:w-8"
                 >
                   <Trash2 className="h-4 w-4" />
                 </button>
@@ -118,7 +118,7 @@ export function StepsEditor({ videoId, initialSteps }: StepsEditorProps) {
 
             <div className="space-y-3">
               <div className="space-y-2">
-                <label htmlFor={`step-title-${index}`} className="label-text">
+                <label htmlFor={`step-title-${index}`} className="text-sm font-medium">
                   Title
                 </label>
                 <input
@@ -131,7 +131,7 @@ export function StepsEditor({ videoId, initialSteps }: StepsEditorProps) {
               </div>
 
               <div className="space-y-2">
-                <label htmlFor={`step-description-${index}`} className="label-text">
+                <label htmlFor={`step-description-${index}`} className="text-sm font-medium">
                   Description
                 </label>
                 <textarea

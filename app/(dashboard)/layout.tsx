@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import type { Profile } from "@/types/database";
 import { AppSidebar } from "@/components/app-sidebar";
 import { PostHogIdentify } from "@/components/analytics/posthog-identify";
+import { ThemeToggle } from "@/components/theme/theme-toggle";
 
 export default async function DashboardLayout({
   children,
@@ -33,19 +34,23 @@ export default async function DashboardLayout({
         displayName={profile?.display_name || null}
       />
       <div className="drawer lg:drawer-open">
-        <input id="dashboard-drawer" type="checkbox" className="input drawer-toggle" />
+        <input id="dashboard-drawer" type="checkbox" className="drawer-toggle" />
 
         <div className="drawer-content flex min-h-screen flex-col">
-          <header className="sticky top-0 z-30 flex h-14 items-center gap-2 border-b border-border/60 bg-base-100/95 px-4 backdrop-blur">
-            <label
-              htmlFor="dashboard-drawer"
-              className="label-text btn btn-ghost btn-sm btn-square lg:hidden"
-              aria-label="Open sidebar"
-            >
-              <PanelLeft className="h-4 w-4" />
-            </label>
-            <div className="hidden h-4 w-px bg-border/80 lg:block" />
-            <span className="badge text-sm font-medium text-muted-foreground">Dashboard</span>
+          <header className="navbar sticky top-0 z-30 h-14 border-b border-base-300 bg-base-100/95 px-4 backdrop-blur">
+            <div className="navbar-start gap-2">
+              <label
+                htmlFor="dashboard-drawer"
+                className="btn btn-ghost btn-sm btn-square lg:hidden"
+                aria-label="Open sidebar"
+              >
+                <PanelLeft className="h-4 w-4" />
+              </label>
+              <span className="text-sm font-medium text-base-content/70">Dashboard</span>
+            </div>
+            <div className="navbar-end">
+              <ThemeToggle />
+            </div>
           </header>
 
           <main className="flex-1">
@@ -59,7 +64,7 @@ export default async function DashboardLayout({
           <label
             htmlFor="dashboard-drawer"
             aria-label="Close sidebar"
-            className="label-text drawer-overlay"
+            className="drawer-overlay"
           />
           <AppSidebar user={user} profile={profile} />
         </div>

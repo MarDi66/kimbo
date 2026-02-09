@@ -55,8 +55,8 @@ export function ToolsEditor({ videoId, initialTools }: ToolsEditorProps) {
   return (
     <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-6">
       <div className="space-y-2">
-        <label className="label-text sr-only">Tools & Resources</label>
-        <p className="text-sm text-muted-foreground">
+        <label className="text-sm font-medium sr-only">Tools & Resources</label>
+        <p className="text-sm text-base-content/70">
           List any tools, software, or resources mentioned in the video. Adding
           URLs helps both users and AI bots find them.
         </p>
@@ -66,7 +66,7 @@ export function ToolsEditor({ videoId, initialTools }: ToolsEditorProps) {
         {tools.map((tool, index) => (
           <div
             key={index}
-            className="flex flex-col gap-3 rounded-lg border border-border bg-card p-3 sm:flex-row sm:items-start sm:gap-2"
+            className="flex flex-col gap-3 rounded-lg border border-base-300 bg-base-100 p-3 sm:flex-row sm:items-start sm:gap-2"
           >
             <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-primary/10 text-primary sm:mt-0.5">
               <Toolbox className="h-4 w-4" />
@@ -89,7 +89,7 @@ export function ToolsEditor({ videoId, initialTools }: ToolsEditorProps) {
             <button
               type="button"
               onClick={() => removeTool(index)}
-              className="btn btn-ghost h-9 w-9 shrink-0 self-start text-muted-foreground hover:text-error sm:self-auto"
+              className="btn btn-ghost h-9 w-9 shrink-0 self-start text-base-content/70 hover:text-error sm:self-auto"
             >
               <Trash2 className="h-4 w-4" />
             </button>

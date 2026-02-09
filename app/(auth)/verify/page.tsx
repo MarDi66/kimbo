@@ -1,12 +1,4 @@
 import Link from "next/link";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
 import { Metadata } from "next";
 import { ArrowLeft, Layers3, Mail } from "lucide-react";
 
@@ -16,7 +8,7 @@ export const metadata: Metadata = {
 
 export default function VerifyPage() {
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-background px-4">
+    <div className="flex min-h-screen flex-col items-center justify-center bg-base-100 px-4">
       {/* Background gradient */}
       <div className="pointer-events-none absolute inset-0 overflow-hidden">
         <div className="absolute -top-1/2 left-1/2 h-200 w-200 -translate-x-1/2 rounded-full bg-primary/5 blur-3xl" />
@@ -27,7 +19,7 @@ export default function VerifyPage() {
         <div className="text-center">
           <Link
             href="/"
-            className="inline-flex items-center gap-2 text-2xl font-bold text-foreground"
+            className="inline-flex items-center gap-2 text-2xl font-bold text-base-content"
           >
             <Layers3 className="h-8 w-8 text-primary" />
             Kimbo
@@ -35,7 +27,7 @@ export default function VerifyPage() {
         </div>
 
         {/* Verify Card */}
-        <div className="w-full border-border/50 shadow-lg">
+        <div className="w-full border-base-300/50 shadow-lg">
           <div className="space-y-1 text-center">
             <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-primary/10">
               <Mail className="h-8 w-8 text-primary" />
@@ -48,8 +40,8 @@ export default function VerifyPage() {
             </div>
           </div>
           <div className="space-y-4">
-            <div className="rounded-lg bg-muted/50 p-4 text-center">
-              <p className="text-sm text-muted-foreground">
+            <div className="rounded-lg bg-base-200/50 p-4 text-center">
+              <p className="text-sm text-base-content/70">
                 Click the link in your email to sign in to your account. If you
                 don&apos;t see it, check your spam folder.
               </p>
@@ -60,21 +52,19 @@ export default function VerifyPage() {
                 <span className="badge w-full border-t" />
               </div>
               <div className="relative flex justify-center text-xs uppercase">
-                <span className="badge bg-card px-2 text-muted-foreground">or</span>
+                <span className="badge bg-base-100 px-2 text-base-content/70">or</span>
               </div>
             </div>
 
-            <button className="btn w-full h-11">
-              <Link href="/login">
-                <ArrowLeft className="mr-2 h-4 w-4" />
-                Back to login
-              </Link>
-            </button>
+            <Link href="/login" className="btn h-11 w-full">
+              <ArrowLeft className="mr-2 h-4 w-4" />
+              Back to login
+            </Link>
           </div>
         </div>
 
         {/* Help text */}
-        <p className="text-center text-sm text-muted-foreground">
+        <p className="text-center text-sm text-base-content/70">
           Having trouble?{" "}
           <a
             href="mailto:support@kimbo.ai"

@@ -50,7 +50,7 @@ export function AppSidebar({ user, profile }: AppSidebarProps) {
 
   return (
     <aside className="flex min-h-full w-72 flex-col border-r border-base-300 bg-base-200 text-base-content">
-      <header className="flex h-14 items-center border-b border-base-300 px-4">
+      <header className="border-b border-base-300 p-4">
         <Link href="/dashboard" className="flex items-center gap-2">
           <Image
             src="/kimbo_logo.webp"
@@ -59,12 +59,12 @@ export function AppSidebar({ user, profile }: AppSidebarProps) {
             height={40}
             className="h-6 w-6"
           />
-          <span className="badge text-lg font-semibold">Kimbo</span>
+          <span className="text-lg font-semibold">Kimbo</span>
         </Link>
       </header>
 
       <nav className="flex-1 p-3">
-        <ul className="menu gap-1 rounded-box bg-base-100/30 p-2">
+        <ul className="menu w-full rounded-box bg-base-100 p-2">
           <li className="menu-title px-2">
             <span>Workspace</span>
           </li>
@@ -82,17 +82,17 @@ export function AppSidebar({ user, profile }: AppSidebarProps) {
       <footer className="border-t border-base-300 p-3">
         <details className="dropdown dropdown-top w-full">
           <summary className="btn btn-ghost h-auto w-full justify-between px-2 py-2 normal-case">
-            <span className="badge flex min-w-0 items-center gap-3 overflow-hidden">
+            <div className="flex min-w-0 items-center gap-3 overflow-hidden">
               <Avatar className="h-9 w-9">
                 <AvatarFallback className="bg-base-300">{initials}</AvatarFallback>
               </Avatar>
-              <span className="badge min-w-0 text-left">
-                <span className="badge block truncate text-sm font-medium">
+              <div className="min-w-0 text-left">
+                <p className="truncate text-sm font-medium">
                   {profile?.display_name || profile?.username || "User"}
-                </span>
-                <span className="badge block truncate text-xs opacity-70">{user.email}</span>
-              </span>
-            </span>
+                </p>
+                <p className="truncate text-xs text-base-content/70">{user.email}</p>
+              </div>
+            </div>
             <ChevronsUpDown className="h-4 w-4 opacity-60" />
           </summary>
 
@@ -114,7 +114,7 @@ export function AppSidebar({ user, profile }: AppSidebarProps) {
             </li>
             <li>
               <form action={signOut}>
-                <button type="submit" className="btn flex w-full items-center gap-2 text-error">
+                <button type="submit" className="flex w-full items-center gap-2 text-error">
                   <LogOut className="h-4 w-4" />
                   Sign out
                 </button>

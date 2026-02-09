@@ -155,7 +155,7 @@ export function ProfileForm({ profile }: ProfileFormProps) {
     usernameValidation.available === false && username !== profile.username;
 
   return (
-    <div className="border-border/50">
+    <div className="border-base-300/50">
       <div>
         <div className="text-lg sm:text-xl">
           Profile Information
@@ -168,7 +168,7 @@ export function ProfileForm({ profile }: ProfileFormProps) {
         <form action={formAction} className="space-y-4 sm:space-y-6">
           {/* Username */}
           <div className="space-y-2">
-            <label htmlFor="username" className="label-text">
+            <label htmlFor="username" className="text-sm font-medium">
               Username
             </label>
             <div className="relative">
@@ -180,7 +180,7 @@ export function ProfileForm({ profile }: ProfileFormProps) {
                 placeholder="your-username"
                 className={`input w-full pr-10 ${
                   showUsernameError
-                    ? "border-destructive focus-visible:ring-destructive"
+                    ? "border-error focus-visible:ring-destructive"
                     : usernameValidation.available === true
                       ? "border-green-500 focus-visible:ring-green-500"
                       : ""
@@ -191,25 +191,25 @@ export function ProfileForm({ profile }: ProfileFormProps) {
               />
               <div className="absolute right-3 top-1/2 -translate-y-1/2">
                 {usernameValidation.checking ? (
-                  <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
+                  <Loader2 className="h-4 w-4 animate-spin text-base-content/70" />
                 ) : usernameValidation.available === true ? (
                   <Check className="h-4 w-4 text-green-500" />
                 ) : showUsernameError ? (
-                  <X className="h-4 w-4 text-destructive" />
+                  <X className="h-4 w-4 text-error" />
                 ) : null}
               </div>
             </div>
             {usernameValidation.error && username !== profile.username && (
-              <p className="text-xs text-destructive">
+              <p className="text-xs text-error">
                 {usernameValidation.error}
               </p>
             )}
             {usernameValidation.available && (
-              <p className="text-xs text-green-600 dark:text-green-400">
+              <p className="text-xs text-success">
                 Username is available!
               </p>
             )}
-            <p className="text-xs text-muted-foreground">
+            <p className="text-xs text-base-content/70">
               Your unique identifier. Only lowercase letters, numbers, hyphens,
               and underscores.
             </p>
@@ -217,7 +217,7 @@ export function ProfileForm({ profile }: ProfileFormProps) {
 
           {/* Display Name */}
           <div className="space-y-2">
-            <label htmlFor="display_name" className="label-text">
+            <label htmlFor="display_name" className="text-sm font-medium">
               Display Name
             </label>
             <input
@@ -228,7 +228,7 @@ export function ProfileForm({ profile }: ProfileFormProps) {
               maxLength={100}
               className="input w-full"
             />
-            <p className="text-xs text-muted-foreground">
+            <p className="text-xs text-base-content/70">
               How your name appears publicly. This can include spaces and
               special characters.
             </p>
@@ -236,7 +236,7 @@ export function ProfileForm({ profile }: ProfileFormProps) {
 
           {/* Bio */}
           <div className="space-y-2">
-            <label htmlFor="bio" className="label-text">
+            <label htmlFor="bio" className="text-sm font-medium">
               Bio
             </label>
             <textarea
@@ -250,15 +250,15 @@ export function ProfileForm({ profile }: ProfileFormProps) {
               className="textarea resize-none"
             />
             <div className="flex justify-between">
-              <p className="text-xs text-muted-foreground">
+              <p className="text-xs text-base-content/70">
                 A short description about yourself.
               </p>
               <p
                 className={`text-xs ${
                   bioLength > 450
-                    ? "text-yellow-600 dark:text-yellow-400"
-                    : "text-muted-foreground"
-                } ${bioLength >= 500 ? "text-destructive" : ""}`}
+                    ? "text-warning"
+                    : "text-base-content/70"
+                } ${bioLength >= 500 ? "text-error" : ""}`}
               >
                 {bioLength}/500
               </p>
@@ -267,7 +267,7 @@ export function ProfileForm({ profile }: ProfileFormProps) {
 
           {/* Error Display */}
           {state?.error && (
-            <div className="rounded-lg bg-destructive/10 p-3 text-sm text-destructive">
+            <div className="rounded-lg bg-error/10 p-3 text-sm text-error">
               {state.error}
             </div>
           )}

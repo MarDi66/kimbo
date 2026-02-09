@@ -3,13 +3,6 @@ import Image from "next/image";
 import { createClient } from "@/lib/supabase/server";
 import type { Metadata } from "next";
 import type { Profile, Video } from "@/types/database";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import { Video as VideoIcon } from "lucide-react";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -79,120 +72,79 @@ export default async function PublicVideosPage() {
       throw new Error("Unable to load creator profiles");
     }
 
-    profileById = new Map(
-      (profiles || []).map((profile) => [profile.id, profile]),
-    );
+    profileById = new Map((profiles || []).map((profile) => [profile.id, profile]));
   }
 
   return (
-    <div className="min-h-screen bg-background">
-      <header className="border-b border-border bg-background/95">
-        <div className="mx-auto flex h-14 max-w-5xl items-center justify-between px-4 sm:h-16">
-          <Link
-            href="/"
-            className="flex items-center gap-2 text-lg font-bold text-foreground"
-          >
-            <Image src="/kimbo_logo.webp" alt="Kimbo" width={24} height={24} />
-            Kimbo
-          </Link>
-          <nav className="flex items-center gap-3 text-sm">
-            <Link href="/videos" className="text-foreground">
-              Videos
-            </Link>
-            <Link href="/login" className="text-muted-foreground">
-              Log in
-            </Link>
-          </nav>
-        </div>
+    <div className="mx-auto max-w-5xl px-4 py-6 sm:py-10">
+      <header className="space-y-2">
+        <h1 className="text-2xl font-bold text-base-content sm:text-3xl">Videos</h1>
+        <p className="text-sm text-base-content/70 sm:text-base">
+          Explore published videos with AI-friendly hybrid pages.
+        </p>
       </header>
 
-      <main className="mx-auto max-w-5xl px-4 py-6 sm:py-10">
-        <header className="space-y-2">
-          <h1 className="text-2xl font-bold text-foreground sm:text-3xl">
-            Videos
-          </h1>
-          <p className="text-sm text-muted-foreground sm:text-base">
-            Explore published videos with AI-friendly hybrid pages.
+      {videoItems.length === 0 ? (
+        <section className="mt-10 rounded-xl border border-dashed border-base-300 p-8 text-center">
+          <VideoIcon className="mx-auto h-8 w-8 text-base-content/70" />
+          <h2 className="mt-4 text-lg font-semibold text-base-content">No videos yet</h2>
+          <p className="mt-2 text-sm text-base-content/70">
+            Once creators publish videos, they&apos;ll show up here.
           </p>
-        </header>
+        </section>
+      ) : (
+        <section className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {videoItems.map((video) => {
+            const profile = profileById.get(video.user_id);
+            const authorName = profile?.display_name || profile?.username || "Creator";
+            const authorUrl = profile?.username ? `/${profile.username}` : null;
+            const videoUrl = profile?.username ? `/${profile.username}/${video.slug}` : "/videos";
 
-        {videoItems.length === 0 ? (
-          <section className="mt-10 rounded-xl border border-dashed border-border p-8 text-center">
-            <VideoIcon className="mx-auto h-8 w-8 text-muted-foreground" />
-            <h2 className="mt-4 text-lg font-semibold text-foreground">
-              No videos yet
-            </h2>
-            <p className="mt-2 text-sm text-muted-foreground">
-              Once creators publish videos, they&apos;ll show up here.
-            </p>
-          </section>
-        ) : (
-          <section className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {videoItems.map((video) => {
-              const profile = profileById.get(video.user_id);
-              const authorName = profile?.display_name || profile?.username || "Creator";
-              const authorUrl = profile?.username ? `/${profile.username}` : null;
-              const videoUrl = profile?.username
-                ? `/${profile.username}/${video.slug}`
-                : "/videos";
-
-              return (
-                <div key={video.id} className="overflow-hidden border-border/60 pt-0">
-                  <Link href={videoUrl} className="group block">
-                    <div className="relative aspect-video bg-muted">
-                      {video.thumbnail_url ? (
-                        <Image
-                          src={video.thumbnail_url}
-                          alt={video.title}
-                          fill
-                          className="object-cover transition-transform group-hover:scale-105"
-                        />
-                      ) : (
-                        <div className="flex h-full w-full items-center justify-center text-muted-foreground">
-                          <VideoIcon className="h-6 w-6" />
-                        </div>
-                      )}
-                    </div>
-                    <div className="pt-4">
-                      <div className="text-base sm:text-lg line-clamp-2">
-                        {video.title}
+            return (
+              <article key={video.id} className="card card-border overflow-hidden border-base-300/60 bg-base-100">
+                <Link href={videoUrl} className="group block">
+                  <div className="relative aspect-video bg-base-200">
+                    {video.thumbnail_url ? (
+                      <Image
+                        src={video.thumbnail_url}
+                        alt={video.title}
+                        fill
+                        className="object-cover transition-transform group-hover:scale-105"
+                      />
+                    ) : (
+                      <div className="flex h-full w-full items-center justify-center text-base-content/70">
+                        <VideoIcon className="h-6 w-6" />
                       </div>
-                      <div className="line-clamp-2">
-                        {video.description || video.target_question}
-                      </div>
-                    </div>
-                  </Link>
-                  <div className="pt-0 text-xs text-muted-foreground sm:text-sm">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      {authorUrl ? (
-                        <Link
-                          href={authorUrl}
-                          className="font-medium text-foreground hover:underline"
-                        >
-                          {authorName}
-                        </Link>
-                      ) : (
-                        <span className="badge font-medium text-foreground">
-                          {authorName}
-                        </span>
-                      )}
-                      <time dateTime={video.published_at || video.created_at}>
-                        {new Date(
-                          video.published_at || video.created_at,
-                        ).toLocaleDateString("en-US", {
-                          month: "short",
-                          day: "numeric",
-                          year: "numeric",
-                        })}
-                      </time>
-                    </div>
+                    )}
                   </div>
+                  <div className="card-body gap-2 p-4">
+                    <h2 className="line-clamp-2 text-base font-semibold sm:text-lg">{video.title}</h2>
+                    <p className="line-clamp-2 text-sm text-base-content/70">
+                      {video.description || video.target_question}
+                    </p>
+                  </div>
+                </Link>
+                <div className="flex flex-wrap items-center justify-between gap-2 px-4 pb-4 text-xs text-base-content/70 sm:text-sm">
+                  {authorUrl ? (
+                    <Link href={authorUrl} className="font-medium text-base-content hover:underline">
+                      {authorName}
+                    </Link>
+                  ) : (
+                    <span className="font-medium text-base-content">{authorName}</span>
+                  )}
+                  <time dateTime={video.published_at || video.created_at}>
+                    {new Date(video.published_at || video.created_at).toLocaleDateString("en-US", {
+                      month: "short",
+                      day: "numeric",
+                      year: "numeric",
+                    })}
+                  </time>
                 </div>
-              );
-            })}
-          </section>
-        )}
-      </main>
+              </article>
+            );
+          })}
+        </section>
+      )}
     </div>
   );
 }

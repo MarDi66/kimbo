@@ -64,8 +64,8 @@ export function TroubleshootingEditor({
   return (
     <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-6">
       <div className="space-y-2">
-        <label className="label-text sr-only">Troubleshooting</label>
-        <p className="text-sm text-muted-foreground">
+        <label className="text-sm font-medium sr-only">Troubleshooting</label>
+        <p className="text-sm text-base-content/70">
           Capture common issues and their fixes so AI answers can quote them
           directly.
         </p>
@@ -75,23 +75,23 @@ export function TroubleshootingEditor({
         {items.map((item, index) => (
           <div
             key={index}
-            className="rounded-lg border border-border bg-card p-3 sm:p-4"
+            className="rounded-lg border border-base-300 bg-base-100 p-3 sm:p-4"
           >
             <div className="flex items-center justify-between">
-              <span className="badge text-xs font-medium text-muted-foreground">
+              <span className="badge text-xs font-medium text-base-content/70">
                 Issue {index + 1}
               </span>
               <button
                 type="button"
                 onClick={() => removeItem(index)}
-                className="btn btn-ghost h-8 w-8 text-muted-foreground hover:text-error"
+                className="btn btn-ghost h-8 w-8 text-base-content/70 hover:text-error"
               >
                 <Trash2 className="h-4 w-4" />
               </button>
             </div>
             <div className="mt-3 space-y-3">
               <div className="space-y-2">
-                <label htmlFor={`problem-${index}`} className="label-text">
+                <label htmlFor={`problem-${index}`} className="text-sm font-medium">
                   Problem
                 </label>
                 <input
@@ -103,7 +103,7 @@ export function TroubleshootingEditor({
                 />
               </div>
               <div className="space-y-2">
-                <label htmlFor={`fix-${index}`} className="label-text">
+                <label htmlFor={`fix-${index}`} className="text-sm font-medium">
                   Fix
                 </label>
                 <textarea

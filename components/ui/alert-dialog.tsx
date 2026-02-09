@@ -76,7 +76,6 @@ function AlertDialogTrigger({
 
   if (asChild) {
     const child = React.Children.only(children) as React.ReactElement<{
-      className?: string;
       onClick?: React.MouseEventHandler;
     }>;
 
@@ -111,7 +110,7 @@ function AlertDialogPortal({ children }: { children: React.ReactNode }) {
 }
 
 function AlertDialogOverlay({ className, ...props }: React.ComponentProps<"div">) {
-  return <div className={cn("fixed inset-0 bg-black/50", className)} {...props} />;
+  return <div className={cn("modal-backdrop", className)} {...props} />;
 }
 
 function AlertDialogContent({
@@ -124,55 +123,68 @@ function AlertDialogContent({
 }) {
   const { open, setOpen } = useAlertDialogContext();
   const [mounted, setMounted] = React.useState(false);
+  const dialogRef = React.useRef<HTMLDialogElement>(null);
 
   React.useEffect(() => {
     setMounted(true);
   }, []);
 
   React.useEffect(() => {
-    if (!open) {
+    const dialog = dialogRef.current;
+    if (!dialog) {
       return;
     }
 
-    const handleEscape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        setOpen(false);
-      }
+    if (open && !dialog.open) {
+      dialog.showModal();
+    }
+
+    if (!open && dialog.open) {
+      dialog.close();
+    }
+  }, [open]);
+
+  React.useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) {
+      return;
+    }
+
+    const handleClose = () => setOpen(false);
+    const handleCancel = () => setOpen(false);
+
+    dialog.addEventListener("close", handleClose);
+    dialog.addEventListener("cancel", handleCancel);
+
+    return () => {
+      dialog.removeEventListener("close", handleClose);
+      dialog.removeEventListener("cancel", handleCancel);
     };
+  }, [setOpen]);
 
-    window.addEventListener("keydown", handleEscape);
-    return () => window.removeEventListener("keydown", handleEscape);
-  }, [open, setOpen]);
-
-  if (!open || !mounted) {
+  if (!mounted) {
     return null;
   }
 
   return createPortal(
     <AlertDialogPortal>
-      <div
-        className="fixed inset-0 z-50 flex items-center justify-center p-4"
-        onMouseDown={(event) => {
-          if (event.target === event.currentTarget) {
-            setOpen(false);
-          }
-        }}
-      >
-        <AlertDialogOverlay />
+      <dialog ref={dialogRef} className="modal" role="alertdialog">
         <div
-          role="alertdialog"
-          aria-modal="true"
           className={cn(
-            "modal-box relative z-10 w-full",
+            "modal-box w-full",
             size === "sm" ? "max-w-xs" : "max-w-lg",
             className,
           )}
-          onMouseDown={(event) => event.stopPropagation()}
           {...props}
         >
           {children}
         </div>
-      </div>
+        <form method="dialog" className="modal-backdrop">
+          <button type="submit" aria-label="close dialog">
+            close
+          </button>
+        </form>
+      </dialog>
     </AlertDialogPortal>,
     document.body,
   );
@@ -196,7 +208,7 @@ function AlertDialogTitle({ className, ...props }: React.ComponentProps<"h3">) {
 }
 
 function AlertDialogDescription({ className, ...props }: React.ComponentProps<"div">) {
-  return <div className={cn("text-sm text-muted-foreground", className)} {...props} />;
+  return <div className={cn("text-sm text-base-content/70", className)} {...props} />;
 }
 
 function AlertDialogMedia({ className, ...props }: React.ComponentProps<"div">) {

@@ -3,14 +3,7 @@ import { redirect } from "next/navigation";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { createClient } from "@/lib/supabase/server";
-import { Badge } from "@/components/ui/badge";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
   title: "Analytics Dashboard",
@@ -92,11 +85,18 @@ const CATEGORY_LABELS: Record<BotCategory, string> = {
   other: "Other",
 };
 
-const CATEGORY_COLORS: Record<BotCategory, string> = {
-  ai: "var(--chart-1)",
-  search: "var(--chart-2)",
-  social: "var(--chart-3)",
-  other: "var(--chart-4)",
+const CATEGORY_TEXT_COLORS: Record<BotCategory, string> = {
+  ai: "text-primary",
+  search: "text-info",
+  social: "text-secondary",
+  other: "text-neutral",
+};
+
+const CATEGORY_BG_COLORS: Record<BotCategory, string> = {
+  ai: "bg-primary",
+  search: "bg-info",
+  social: "bg-secondary",
+  other: "bg-neutral",
 };
 
 function startOfDayUTC(date: Date) {
@@ -168,7 +168,7 @@ function getDelta(current: number, previous: number) {
 function TrendLineChart({ data }: { data: TrendPoint[] }) {
   if (data.length === 0) {
     return (
-      <div className="flex h-24 items-center justify-center text-sm text-muted-foreground">
+      <div className="flex h-24 items-center justify-center text-sm text-base-content/70">
         No trend data yet
       </div>
     );
@@ -191,9 +191,9 @@ function TrendLineChart({ data }: { data: TrendPoint[] }) {
   const areaPath = `${linePath} L ${width} ${height} L 0 ${height} Z`;
 
   return (
-    <svg viewBox={`0 0 ${width} ${height}`} className="h-24 w-full">
-      <path d={areaPath} fill="var(--chart-1)" fillOpacity={0.12} />
-      <path d={linePath} fill="none" stroke="var(--chart-1)" strokeWidth={2} />
+    <svg viewBox={`0 0 ${width} ${height}`} className="h-24 w-full text-primary">
+      <path d={areaPath} fill="currentColor" fillOpacity={0.12} />
+      <path d={linePath} fill="none" stroke="currentColor" strokeWidth={2} />
     </svg>
   );
 }
@@ -202,10 +202,10 @@ function DeltaIndicator({ current, previous }: { current: number; previous: numb
   const delta = getDelta(current, previous);
   const colorClass =
     delta.direction === "up"
-      ? "text-green-600 dark:text-green-400"
+      ? "text-success"
       : delta.direction === "down"
-        ? "text-red-600 dark:text-red-400"
-        : "text-muted-foreground";
+        ? "text-error"
+        : "text-base-content/70";
 
   return <span className={`text-xs font-medium ${colorClass}`}>{delta.label}</span>;
 }
@@ -327,7 +327,8 @@ export default async function AnalyticsDashboardPage() {
       id: category,
       label: CATEGORY_LABELS[category],
       value: totals.last[category],
-      color: CATEGORY_COLORS[category],
+      textClass: CATEGORY_TEXT_COLORS[category],
+      bgClass: CATEGORY_BG_COLORS[category],
     }),
   );
 
@@ -365,10 +366,10 @@ export default async function AnalyticsDashboardPage() {
   return (
     <div className="space-y-6 sm:space-y-8">
       <div>
-        <h1 className="text-xl font-bold text-foreground sm:text-2xl">
+        <h1 className="text-xl font-bold text-base-content sm:text-2xl">
           Analytics Dashboard
         </h1>
-        <p className="mt-1 text-sm text-muted-foreground">
+        <p className="mt-1 text-sm text-base-content/70">
           Track crawler visibility, AI discovery, and Hybrid Page performance.
         </p>
       </div>
@@ -401,7 +402,7 @@ export default async function AnalyticsDashboardPage() {
       </div>
 
       <div className="grid gap-4 lg:grid-cols-3">
-        <div className="border-border/50 lg:col-span-2">
+        <div className="card card-border border-base-300/50 bg-base-100 lg:col-span-2">
           <div className="p-4 sm:p-6">
             <div className="text-lg sm:text-xl">Crawler visit trends</div>
             <div className="text-sm">
@@ -410,7 +411,7 @@ export default async function AnalyticsDashboardPage() {
           </div>
           <div className="p-4 pt-0 sm:p-6 sm:pt-0">
             <TrendLineChart data={trendData} />
-            <div className="mt-4 flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-2 text-xs text-base-content/70">
               <span>{totalLastPeriod} total visits</span>
               <span>{totals.last.ai} AI visits</span>
               <span>{totals.last.search} search visits</span>
@@ -419,7 +420,7 @@ export default async function AnalyticsDashboardPage() {
           </div>
         </div>
 
-        <div className="border-border/50">
+        <div className="card card-border border-base-300/50 bg-base-100">
           <div className="p-4 sm:p-6">
             <div className="text-lg sm:text-xl">Bot category mix</div>
             <div className="text-sm">
@@ -428,12 +429,12 @@ export default async function AnalyticsDashboardPage() {
           </div>
           <div className="p-4 pt-0 sm:p-6 sm:pt-0">
             {totalLastPeriod === 0 ? (
-              <p className="text-sm text-muted-foreground">
+              <p className="text-sm text-base-content/70">
                 No crawler traffic yet. Publish your hybrid pages to start collecting data.
               </p>
             ) : (
               <div className="space-y-4">
-                <div className="flex h-3 w-full overflow-hidden rounded-full bg-muted">
+                <div className="flex h-3 w-full overflow-hidden rounded-full bg-base-200">
                   {categorySummary.map((category) => {
                     const width = totalLastPeriod
                       ? (category.value / totalLastPeriod) * 100
@@ -441,8 +442,8 @@ export default async function AnalyticsDashboardPage() {
                     return (
                       <span
                         key={category.id}
-                        className="badge h-full"
-                        style={{ width: `${width}%`, backgroundColor: category.color }}
+                        className={cn("h-full", category.bgClass)}
+                        style={{ width: `${width}%` }}
                       />
                     );
                   })}
@@ -459,14 +460,13 @@ export default async function AnalyticsDashboardPage() {
                       >
                         <div className="flex items-center gap-2">
                           <span
-                            className="badge h-2.5 w-2.5 rounded-full"
-                            style={{ backgroundColor: category.color }}
+                            className={cn("h-2.5 w-2.5 rounded-full", category.bgClass)}
                           />
-                          <span className="badge text-muted-foreground">
+                          <span className={cn("text-base-content/70", category.textClass)}>
                             {category.label}
                           </span>
                         </div>
-                        <span className="badge text-xs text-muted-foreground">
+                        <span className="badge text-xs text-base-content/70">
                           {category.value} - {percent}%
                         </span>
                       </div>
@@ -479,7 +479,7 @@ export default async function AnalyticsDashboardPage() {
         </div>
       </div>
 
-      <div className="border-border/50">
+      <div className="card card-border border-base-300/50 bg-base-100">
         <div className="p-4 sm:p-6">
           <div className="text-lg sm:text-xl">Historical comparison</div>
           <div className="text-sm">
@@ -491,17 +491,17 @@ export default async function AnalyticsDashboardPage() {
             {comparisonRows.map((row) => (
               <div
                 key={row.label}
-                className="rounded-lg border border-border bg-card/50 p-3"
+                className="rounded-lg border border-base-300 bg-base-100/50 p-3"
               >
                 <div className="flex items-center justify-between">
-                  <span className="badge text-xs text-muted-foreground">{row.label}</span>
+                  <span className="badge text-xs text-base-content/70">{row.label}</span>
                   <DeltaIndicator current={row.current} previous={row.previous} />
                 </div>
                 <div className="mt-2 flex items-baseline gap-2">
-                  <span className="badge text-lg font-semibold text-foreground">
+                  <span className="badge text-lg font-semibold text-base-content">
                     {row.current}
                   </span>
-                  <span className="badge text-xs text-muted-foreground">
+                  <span className="badge text-xs text-base-content/70">
                     prev {row.previous}
                   </span>
                 </div>
@@ -511,7 +511,7 @@ export default async function AnalyticsDashboardPage() {
         </div>
       </div>
 
-      <div className="border-border/50">
+      <div className="card card-border border-base-300/50 bg-base-100">
         <div className="p-4 sm:p-6">
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
             <div>
@@ -527,20 +527,20 @@ export default async function AnalyticsDashboardPage() {
         </div>
         <div className="p-4 pt-0 sm:p-6 sm:pt-0">
           {topVideos.length === 0 ? (
-            <p className="text-sm text-muted-foreground">
+            <p className="text-sm text-base-content/70">
               No crawler visits recorded yet for your videos.
             </p>
           ) : (
             <div className="overflow-x-auto">
               <div className="min-w-180">
-                <div className="grid grid-cols-[minmax(0,2fr)_repeat(4,auto)] gap-4 border-b border-border pb-2 text-xs font-medium text-muted-foreground">
+                <div className="grid grid-cols-[minmax(0,2fr)_repeat(4,auto)] gap-4 border-b border-base-300 pb-2 text-xs font-medium text-base-content/70">
                   <span>Video</span>
                   <span className="badge text-right">Total</span>
                   <span className="badge text-right">AI</span>
                   <span className="badge text-right">Search</span>
                   <span className="badge text-right">Social</span>
                 </div>
-                <div className="divide-y divide-border">
+                <div className="divide-y divide-base-300">
                   {topVideos.map((video) => (
                     <div
                       key={video.id}
@@ -549,11 +549,11 @@ export default async function AnalyticsDashboardPage() {
                       <div className="min-w-0">
                         <Link
                           href={`/dashboard/videos/${video.id}`}
-                          className="truncate font-medium text-foreground hover:text-primary"
+                          className="truncate font-medium text-base-content hover:text-primary"
                         >
                           {video.title}
                         </Link>
-                        <div className="mt-1 flex items-center gap-2 text-xs text-muted-foreground">
+                        <div className="mt-1 flex items-center gap-2 text-xs text-base-content/70">
                           <span className="badge truncate">/{video.slug}</span>
                           <span className="badge hidden sm:inline">|</span>
                           <span className="badge hidden sm:inline">
@@ -561,16 +561,16 @@ export default async function AnalyticsDashboardPage() {
                           </span>
                         </div>
                       </div>
-                      <span className="badge text-right font-semibold text-foreground">
+                      <span className="badge text-right font-semibold text-base-content">
                         {video.total}
                       </span>
-                      <span className="badge text-right text-muted-foreground">
+                      <span className="badge text-right text-base-content/70">
                         {video.ai}
                       </span>
-                      <span className="badge text-right text-muted-foreground">
+                      <span className="badge text-right text-base-content/70">
                         {video.search}
                       </span>
-                      <span className="badge text-right text-muted-foreground">
+                      <span className="badge text-right text-base-content/70">
                         {video.social}
                       </span>
                     </div>
@@ -597,18 +597,18 @@ function StatCard({
   footer: string;
 }) {
   return (
-    <div className="border-border/50">
+    <div className="card card-border border-base-300/50 bg-base-100">
       <div className="p-4 sm:p-6">
         <div className="text-xs sm:text-sm">{title}</div>
       </div>
       <div className="p-4 pt-0 sm:p-6 sm:pt-0">
         <div className="flex items-center justify-between">
-          <span className="badge text-2xl font-bold text-foreground sm:text-3xl">
+          <span className="badge text-2xl font-bold text-base-content sm:text-3xl">
             {value}
           </span>
           {delta}
         </div>
-        <p className="mt-2 text-xs text-muted-foreground">{footer}</p>
+        <p className="mt-2 text-xs text-base-content/70">{footer}</p>
       </div>
     </div>
   );

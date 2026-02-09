@@ -4,8 +4,6 @@ import { ArrowLeft } from "lucide-react";
 import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
 import type { Profile, Video } from "@/types/database";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import {
   PublishToggle,
   TranscriptUpload,
@@ -25,17 +23,17 @@ function getCaptionsStatusMeta(status: Video["captions_status"]) {
     case "available":
       return {
         label: "Captions available",
-        className: "bg-green-500/10 text-green-600",
+        className: "bg-success/15 text-success",
       };
     case "unavailable":
       return {
         label: "No captions",
-        className: "bg-yellow-500/10 text-yellow-700",
+        className: "bg-warning/15 text-warning",
       };
     default:
       return {
         label: "Captions unknown",
-        className: "bg-muted text-muted-foreground",
+        className: "bg-base-200 text-base-content/70",
       };
   }
 }
@@ -84,12 +82,12 @@ export default async function VideoEditPage({ params }: VideoEditPageProps) {
       <div className="space-y-3">
         <Link
           href="/dashboard/videos"
-          className="inline-flex items-center text-sm text-muted-foreground transition-colors hover:text-foreground"
+          className="inline-flex items-center text-sm text-base-content/70 transition-colors hover:text-base-content"
         >
           <ArrowLeft className="mr-1 h-4 w-4" />
           Back to Videos
         </Link>
-        <h1 className="text-xl font-bold text-foreground sm:text-2xl wrap-break-word">
+        <h1 className="text-xl font-bold text-base-content sm:text-2xl break-words">
           {video.title}
         </h1>
       </div>
@@ -100,7 +98,7 @@ export default async function VideoEditPage({ params }: VideoEditPageProps) {
         publicUrl={publicUrl}
       />
 
-      <div className="border-border/50">
+      <div className="border-base-300/50">
         <div>
           <div>Video Details</div>
         </div>
@@ -117,7 +115,7 @@ export default async function VideoEditPage({ params }: VideoEditPageProps) {
 
       <section className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-base font-semibold text-foreground sm:text-lg">
+          <h2 className="text-base font-semibold text-base-content sm:text-lg">
             Captions and Transcript
           </h2>
           <div className="flex flex-wrap items-center gap-2">

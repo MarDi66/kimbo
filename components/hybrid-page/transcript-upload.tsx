@@ -111,7 +111,7 @@ export function TranscriptUpload({
     : 0;
 
   return (
-    <div className="border-border/50">
+    <div className="border-base-300/50">
       <div>
         <div className="flex items-start justify-between">
           <div>
@@ -121,7 +121,7 @@ export function TranscriptUpload({
             </div>
           </div>
           {transcript && (
-            <span className="badge rounded-full bg-green-500/10 px-2 py-1 text-xs font-medium text-green-600 dark:text-green-400">
+            <span className="badge rounded-full bg-success/15 px-2 py-1 text-xs font-medium text-success">
               {wordCount.toLocaleString()} words
             </span>
           )}
@@ -150,7 +150,7 @@ export function TranscriptUpload({
                 <textarea
                   value={transcript}
                   readOnly
-                  className="textarea min-h-50 resize-none bg-muted/30 font-mono text-sm"
+                  className="textarea min-h-50 resize-none bg-base-200/30 font-mono text-sm"
                   rows={10}
                 />
               )}
@@ -214,7 +214,7 @@ export function TranscriptUpload({
               className={`relative rounded-lg border-2 border-dashed p-6 text-center transition-colors sm:p-8 ${
                 dragActive
                   ? "border-primary bg-primary/5"
-                  : "border-border hover:border-primary/50"
+                  : "border-base-300 hover:border-primary/50"
               }`}
               onDragEnter={handleDrag}
               onDragLeave={handleDrag}
@@ -231,20 +231,20 @@ export function TranscriptUpload({
                 disabled={isPending}
               />
               <div className="space-y-3">
-                <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-muted">
+                <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-base-200">
                   {isPending ? (
                     <Loader2 className="h-6 w-6 animate-spin text-primary" />
                   ) : (
-                    <FileUp className="h-6 w-6 text-muted-foreground" />
+                    <FileUp className="h-6 w-6 text-base-content/70" />
                   )}
                 </div>
                 <div>
-                  <p className="text-sm font-medium text-foreground">
+                  <p className="text-sm font-medium text-base-content">
                     {isPending
                       ? "Uploading transcript..."
                       : "Drop an SRT file here, or click to browse"}
                   </p>
-                  <p className="mt-1 text-xs text-muted-foreground">
+                  <p className="mt-1 text-xs text-base-content/70">
                     SRT subtitle files (.srt) up to 5MB
                   </p>
                 </div>
@@ -252,8 +252,8 @@ export function TranscriptUpload({
             </div>
 
             {/* Help Text */}
-            <div className="mt-4 rounded-lg bg-muted/30 p-3 text-xs text-muted-foreground">
-              <p className="font-medium text-foreground">
+            <div className="mt-4 rounded-lg bg-base-200/30 p-3 text-xs text-base-content/70">
+              <p className="font-medium text-base-content">
                 Where to get SRT files:
               </p>
               <ul className="mt-1 list-disc space-y-0.5 pl-4">

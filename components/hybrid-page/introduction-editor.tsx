@@ -43,7 +43,7 @@ export function IntroductionEditor({
   return (
     <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-6">
       <div className="space-y-2">
-        <label htmlFor="introduction" className="label-text sr-only">
+        <label htmlFor="introduction" className="text-sm font-medium sr-only">
           Introduction
         </label>
         <textarea
@@ -55,19 +55,19 @@ export function IntroductionEditor({
           rows={6}
           className="textarea resize-none text-sm sm:text-base"
         />
-        <p className="text-sm text-muted-foreground">
+        <p className="text-sm text-base-content/70">
           Write 2-3 paragraphs that directly answer the target question. Be
           concise and informative.
         </p>
       </div>
 
-      <div className="border-t border-border pt-4 sm:pt-6">
-        <h4 className="mb-3 text-sm font-medium text-foreground sm:mb-4">
+      <div className="border-t border-base-300 pt-4 sm:pt-6">
+        <h4 className="mb-3 text-sm font-medium text-base-content sm:mb-4">
           SEO Meta Tags
         </h4>
         <div className="space-y-4">
           <div className="space-y-2">
-            <label htmlFor="meta_title" className="label-text">
+            <label htmlFor="meta_title" className="text-sm font-medium">
               Meta Title
             </label>
             <input
@@ -79,13 +79,13 @@ export function IntroductionEditor({
               maxLength={60}
               className="input w-full text-sm sm:text-base"
             />
-            <p className="text-sm text-muted-foreground">
+            <p className="text-sm text-base-content/70">
               {metaTitle.length}/60 characters
             </p>
           </div>
 
           <div className="space-y-2">
-            <label htmlFor="meta_description" className="label-text">
+            <label htmlFor="meta_description" className="text-sm font-medium">
               Meta Description
             </label>
             <textarea
@@ -98,7 +98,7 @@ export function IntroductionEditor({
               maxLength={160}
               className="textarea resize-none text-sm sm:text-base"
             />
-            <p className="text-sm text-muted-foreground">
+            <p className="text-sm text-base-content/70">
               {metaDescription.length}/160 characters
             </p>
           </div>

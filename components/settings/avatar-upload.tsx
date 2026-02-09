@@ -2,14 +2,6 @@
 
 import { useActionState, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
-import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   updateAvatar,
@@ -140,7 +132,7 @@ export function AvatarUpload({ profile }: AvatarUploadProps) {
   const displayUrl = previewUrl || profile.avatar_url;
 
   return (
-    <div className="border-border/50">
+    <div className="border-base-300/50">
       <div>
         <div className="text-lg sm:text-xl">Profile Picture</div>
         <div className="text-sm">
@@ -175,7 +167,7 @@ export function AvatarUpload({ profile }: AvatarUploadProps) {
                 className={`relative rounded-lg border-2 border-dashed p-4 text-center transition-colors ${
                   dragActive
                     ? "border-primary bg-primary/5"
-                    : "border-border hover:border-primary/50"
+                    : "border-base-300 hover:border-primary/50"
                 }`}
                 onDragEnter={handleDrag}
                 onDragLeave={handleDrag}
@@ -191,14 +183,14 @@ export function AvatarUpload({ profile }: AvatarUploadProps) {
                   className="input absolute inset-0 h-full w-full cursor-pointer opacity-0"
                 />
                 <div className="space-y-2">
-                  <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-full bg-muted">
-                    <Upload className="h-5 w-5 text-muted-foreground" />
+                  <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-full bg-base-200">
+                    <Upload className="h-5 w-5 text-base-content/70" />
                   </div>
                   <div>
-                    <p className="text-sm font-medium text-foreground">
+                    <p className="text-sm font-medium text-base-content">
                       Drop an image here, or click to browse
                     </p>
-                    <p className="mt-1 text-xs text-muted-foreground">
+                    <p className="mt-1 text-xs text-base-content/70">
                       JPEG, PNG, GIF, or WebP. Max 2MB.
                     </p>
                   </div>

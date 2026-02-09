@@ -2,14 +2,6 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
 import type { Video } from "@/types/database";
-import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import Image from "next/image";
 import { Metadata } from "next";
@@ -45,39 +37,35 @@ export default async function VideosPage() {
     <div>
       <div className="mb-4 space-y-3 sm:mb-8 sm:flex sm:items-center sm:justify-between sm:space-y-0">
         <div>
-          <h1 className="text-xl font-bold text-foreground sm:text-2xl">
+          <h1 className="text-xl font-bold text-base-content sm:text-2xl">
             Videos
           </h1>
-          <p className="mt-1 text-sm text-muted-foreground">
+          <p className="mt-1 text-sm text-base-content/70">
             Manage your videos and their Hybrid Pages
           </p>
         </div>
-        <button className="btn w-full sm:w-auto">
-          <Link href="/dashboard/videos/new">
-            <Plus className="mr-2 h-4 w-4" />
-            Import Video
-          </Link>
-        </button>
+        <Link href="/dashboard/videos/new" className="btn w-full sm:w-auto">
+          <Plus className="mr-2 h-4 w-4" />
+          Import Video
+        </Link>
       </div>
 
       {!videos || videos.length === 0 ? (
-        <div className="border-dashed border-border/50">
+        <div className="card card-border border-dashed border-base-300/50 bg-base-100">
           <div className="flex flex-col items-center justify-center py-12 sm:py-16">
-            <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-muted sm:h-14 sm:w-14">
-              <VideoIcon className="h-6 w-6 text-muted-foreground sm:h-7 sm:w-7" />
+            <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-base-200 sm:h-14 sm:w-14">
+              <VideoIcon className="h-6 w-6 text-base-content/70 sm:h-7 sm:w-7" />
             </div>
-            <h3 className="text-base font-semibold text-foreground sm:text-lg">
+            <h3 className="text-base font-semibold text-base-content sm:text-lg">
               No videos yet
             </h3>
-            <p className="mt-1 text-sm text-muted-foreground">
+            <p className="mt-1 text-sm text-base-content/70">
               Get started by importing your first YouTube video
             </p>
-            <button className="btn mt-4 w-full sm:mt-6 sm:w-auto">
-              <Link href="/dashboard/videos/new">
-                <Plus className="mr-2 h-4 w-4" />
-                Import Your First Video
-              </Link>
-            </button>
+            <Link href="/dashboard/videos/new" className="btn mt-4 w-full sm:mt-6 sm:w-auto">
+              <Plus className="mr-2 h-4 w-4" />
+              Import Your First Video
+            </Link>
           </div>
         </div>
       ) : (
@@ -88,9 +76,9 @@ export default async function VideosPage() {
               href={`/dashboard/videos/${video.id}`}
               className="group block"
             >
-              <div className="h-full border-border/50 pt-0 transition-colors hover:border-primary/50 hover:bg-accent/50">
+              <div className="card card-border h-full border-base-300/50 bg-base-100 pt-0 transition-colors hover:border-primary/50 hover:bg-accent/50">
                 {video.thumbnail_url && (
-                  <div className="relative aspect-video overflow-hidden rounded-t-lg bg-muted">
+                  <div className="relative aspect-video overflow-hidden rounded-t-lg bg-base-200">
                     <Image
                       src={video.thumbnail_url}
                       alt={video.title}
@@ -105,7 +93,7 @@ export default async function VideosPage() {
                     <div className="line-clamp-2 text-sm font-semibold transition-colors group-hover:text-primary sm:text-base">
                       {video.title}
                     </div>
-                    <span
+                    <Badge
                       variant={
                         video.status === "published"
                           ? "default"
@@ -120,14 +108,14 @@ export default async function VideosPage() {
                       }
                     >
                       {video.status}
-                    </span>
+                    </Badge>
                   </div>
                   <div className="line-clamp-2 text-xs sm:text-sm">
                     {video.description || "No description available"}
                   </div>
                 </div>
                 <div>
-                  <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground sm:gap-4">
+                  <div className="flex flex-wrap items-center gap-2 text-xs text-base-content/70 sm:gap-4">
                     <span className="badge flex items-center gap-1 whitespace-nowrap">
                       <Clock className="h-3.5 w-3.5" />
                       {new Date(video.created_at).toLocaleDateString("en-US", {

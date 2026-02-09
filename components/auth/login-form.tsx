@@ -25,7 +25,7 @@ export function LoginForm() {
   }, [state, router]);
 
   return (
-    <div className="w-full max-w-sm border-border/50 shadow-lg">
+    <div className="w-full max-w-sm border-base-300/50 shadow-lg">
       <div className="space-y-1 text-center">
         <div className="text-2xl font-bold">Welcome back</div>
         <div>
@@ -35,7 +35,7 @@ export function LoginForm() {
       <div>
         <form action={formAction} className="space-y-4">
           <div className="space-y-2">
-            <label htmlFor="email" className="label-text">
+            <label htmlFor="email" className="text-sm font-medium">
               Email
             </label>
             <input
@@ -63,7 +63,7 @@ export function LoginForm() {
             )}
           </button>
         </form>
-        <p className="mt-4 text-center text-sm text-muted-foreground">
+        <p className="mt-4 text-center text-sm text-base-content/70">
           We&apos;ll send you a one-time login link to your email.
         </p>
       </div>

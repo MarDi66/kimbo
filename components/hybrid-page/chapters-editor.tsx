@@ -125,8 +125,8 @@ export function ChaptersEditor({
   return (
     <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-6">
       <div className="space-y-2">
-        <label className="label-text sr-only">Chapters</label>
-        <p className="text-sm text-muted-foreground">
+        <label className="text-sm font-medium sr-only">Chapters</label>
+        <p className="text-sm text-base-content/70">
           Add timestamps like 0:00 or 01:15:30. These power chapter navigation
           and search features.
         </p>
@@ -136,7 +136,7 @@ export function ChaptersEditor({
         {chapters.map((chapter, index) => (
           <div
             key={index}
-            className="flex flex-col gap-3 rounded-lg border border-border bg-card p-3 sm:flex-row sm:items-start sm:gap-2 sm:p-4"
+            className="flex flex-col gap-3 rounded-lg border border-base-300 bg-base-100 p-3 sm:flex-row sm:items-start sm:gap-2 sm:p-4"
           >
             <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-primary/10 text-primary">
               <Clock className="h-4 w-4" />
@@ -144,7 +144,7 @@ export function ChaptersEditor({
             <div className="flex-1 space-y-2">
               <div className="grid gap-2 sm:grid-cols-3">
                 <div className="space-y-2">
-                  <label htmlFor={`chapter-time-${index}`} className="label-text">
+                  <label htmlFor={`chapter-time-${index}`} className="text-sm font-medium">
                     Timestamp
                   </label>
                   <input
@@ -156,7 +156,7 @@ export function ChaptersEditor({
                   />
                 </div>
                 <div className="space-y-2 sm:col-span-2">
-                  <label htmlFor={`chapter-title-${index}`} className="label-text">
+                  <label htmlFor={`chapter-title-${index}`} className="text-sm font-medium">
                     Title
                   </label>
                   <input
@@ -172,7 +172,7 @@ export function ChaptersEditor({
             <button
               type="button"
               onClick={() => removeChapter(index)}
-              className="btn btn-ghost h-9 w-9 shrink-0 self-start text-muted-foreground hover:text-error sm:self-auto"
+              className="btn btn-ghost h-9 w-9 shrink-0 self-start text-base-content/70 hover:text-error sm:self-auto"
             >
               <Trash2 className="h-4 w-4" />
             </button>

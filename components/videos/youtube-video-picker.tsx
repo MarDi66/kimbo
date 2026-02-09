@@ -13,6 +13,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { Badge } from "@/components/ui/badge";
 import { cn, formatDuration } from "@/lib/utils";
 import { createVideoFromYoutube } from "@/app/(dashboard)/dashboard/videos/actions";
 
@@ -153,7 +154,7 @@ export function YoutubeVideoPicker({
 
   return (
     <div className="grid gap-6 lg:grid-cols-[1.2fr_0.8fr]">
-      <div className="border-border/50">
+      <div className="border-base-300/50">
         <div className="space-y-2">
           <div className="text-lg sm:text-xl">
             Choose a YouTube Video
@@ -176,21 +177,21 @@ export function YoutubeVideoPicker({
               {[...Array(5)].map((_, index) => (
                 <div
                   key={`skeleton-${index}`}
-                  className="h-20 animate-pulse rounded-lg bg-muted"
+                  className="h-20 animate-pulse rounded-lg bg-base-200"
                 />
               ))}
             </div>
           ) : error ? (
-            <div className="rounded-lg border border-destructive/30 bg-destructive/10 p-4 text-sm text-destructive">
+            <div className="rounded-lg border border-error/30 bg-error/10 p-4 text-sm text-error">
               {error}
             </div>
           ) : videos.length === 0 ? (
-            <div className="rounded-lg border border-border/60 bg-muted/40 p-4 text-sm text-muted-foreground">
+            <div className="rounded-lg border border-base-300/60 bg-base-200/40 p-4 text-sm text-base-content/70">
               No videos found. Try a different search.
             </div>
           ) : (
             <div className="space-y-3">
-              <p className="text-xs text-muted-foreground">
+              <p className="text-xs text-base-content/70">
                 Imported videos are locked and cannot be selected.
               </p>
               {videos.map((video) => {
@@ -198,7 +199,7 @@ export function YoutubeVideoPicker({
                 const isImported = Boolean(video.already_imported);
                 const itemContent = (
                   <>
-                    <div className="relative h-16 w-28 shrink-0 overflow-hidden rounded-md bg-muted">
+                    <div className="relative h-16 w-28 shrink-0 overflow-hidden rounded-md bg-base-200">
                       {video.thumbnail_url && (
                         <Image
                           src={video.thumbnail_url}
@@ -210,30 +211,28 @@ export function YoutubeVideoPicker({
                     </div>
                     <div className="flex-1 space-y-1">
                       <div className="flex flex-wrap items-center gap-2">
-                        <p className="line-clamp-2 text-sm font-semibold text-foreground">
+                        <p className="line-clamp-2 text-sm font-semibold text-base-content">
                           {video.title}
                         </p>
                         {isImported ? (
-                          <span className="badge bg-green-500/10 text-green-600">
-                            Imported
-                          </span>
+                          <Badge className="bg-success/15 text-success">Imported</Badge>
                         ) : (
-                          <span
+                          <Badge
                             variant={video.has_captions ? "default" : "outline"}
                             className={
                               video.has_captions
-                                ? "bg-green-500/10 text-green-600"
-                                : "text-yellow-600 dark:text-yellow-400"
+                                ? "bg-success/15 text-success"
+                                : "text-warning"
                             }
                           >
                             {video.has_captions ? "Captions available" : "No captions"}
-                          </span>
+                          </Badge>
                         )}
                       </div>
-                      <p className="line-clamp-2 text-xs text-muted-foreground">
+                      <p className="line-clamp-2 text-xs text-base-content/70">
                         {video.description || "No description available"}
                       </p>
-                      <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+                      <div className="flex flex-wrap items-center gap-2 text-xs text-base-content/70">
                         {video.duration_seconds && (
                           <span>{formatDuration(video.duration_seconds)}</span>
                         )}
@@ -265,7 +264,7 @@ export function YoutubeVideoPicker({
                     <div
                       key={video.id}
                       aria-disabled="true"
-                      className="flex w-full items-start gap-3 rounded-lg border border-border/60 bg-muted/40 p-3 text-left opacity-75"
+                      className="flex w-full items-start gap-3 rounded-lg border border-base-300/60 bg-base-200/40 p-3 text-left opacity-75"
                     >
                       {itemContent}
                     </div>
@@ -278,7 +277,7 @@ export function YoutubeVideoPicker({
                     type="button"
                     onClick={() => setSelected(video)}
                     className={cn(
-                      "flex w-full items-start gap-3 rounded-lg border border-border/60 bg-background p-3 text-left transition hover:border-primary/50 hover:bg-accent/40",
+                      "flex w-full items-start gap-3 rounded-lg border border-base-300/60 bg-base-100 p-3 text-left transition hover:border-primary/50 hover:bg-accent/40",
                       isSelected && "border-primary/60 bg-accent/40",
                     )}
                   >
@@ -302,7 +301,7 @@ export function YoutubeVideoPicker({
         </div>
       </div>
 
-      <div className="border-border/50">
+      <div className="border-base-300/50">
         <div>
           <div className="text-lg sm:text-xl">Selected Video</div>
           <div className="text-sm">
@@ -311,13 +310,13 @@ export function YoutubeVideoPicker({
         </div>
         <div className="space-y-4">
           {!selected ? (
-            <div className="rounded-lg border border-dashed border-border/60 bg-muted/30 p-6 text-sm text-muted-foreground">
+            <div className="rounded-lg border border-dashed border-base-300/60 bg-base-200/30 p-6 text-sm text-base-content/70">
               Select a video to continue.
             </div>
           ) : (
             <>
               <div className="space-y-2">
-                <div className="relative aspect-video overflow-hidden rounded-lg bg-muted">
+                <div className="relative aspect-video overflow-hidden rounded-lg bg-base-200">
                   {selected.thumbnail_url ? (
                     <Image
                       src={selected.thumbnail_url}
@@ -328,35 +327,35 @@ export function YoutubeVideoPicker({
                   ) : null}
                 </div>
                 <div className="space-y-1">
-                  <p className="text-sm font-semibold text-foreground">
+                  <p className="text-sm font-semibold text-base-content">
                     {selected.title}
                   </p>
                   <div className="flex flex-wrap items-center gap-2">
-                    <span
+                    <Badge
                       variant={selected.has_captions ? "default" : "outline"}
                       className={
                         selected.has_captions
-                          ? "bg-green-500/10 text-green-600"
-                          : "text-yellow-600 dark:text-yellow-400"
+                          ? "bg-success/15 text-success"
+                          : "text-warning"
                       }
                     >
                       {selected.has_captions ? "Captions available" : "No captions"}
-                    </span>
+                    </Badge>
                     {selected.already_imported && (
-                      <span>Already imported</span>
+                      <Badge variant="secondary">Already imported</Badge>
                     )}
                   </div>
                 </div>
               </div>
 
               {selectionWarning ? (
-                <div className="rounded-lg border border-yellow-500/30 bg-yellow-500/10 p-3 text-xs text-yellow-700 dark:text-yellow-300">
+                <div className="rounded-lg border border-warning/30 bg-warning/10 p-3 text-xs text-warning">
                   {selectionWarning}
                 </div>
               ) : null}
 
               {createError ? (
-                <div className="rounded-lg border border-destructive/30 bg-destructive/10 p-3 text-xs text-destructive">
+                <div className="rounded-lg border border-error/30 bg-error/10 p-3 text-xs text-error">
                   {createError}
                 </div>
               ) : null}
@@ -402,7 +401,7 @@ export function YoutubeVideoPicker({
           {selected ? (
             <div className="space-y-4">
               <div className="flex flex-col gap-3 sm:flex-row">
-                <div className="relative aspect-video w-full overflow-hidden rounded-lg bg-muted sm:h-28 sm:w-44 sm:shrink-0">
+                <div className="relative aspect-video w-full overflow-hidden rounded-lg bg-base-200 sm:h-28 sm:w-44 sm:shrink-0">
                   {selected.thumbnail_url ? (
                     <Image
                       src={selected.thumbnail_url}
@@ -414,14 +413,14 @@ export function YoutubeVideoPicker({
                 </div>
                 <div className="space-y-2">
                   <div>
-                    <p className="text-sm font-semibold text-foreground">
+                    <p className="text-sm font-semibold text-base-content">
                       {selected.title}
                     </p>
-                    <p className="line-clamp-3 text-xs text-muted-foreground">
+                    <p className="line-clamp-3 text-xs text-base-content/70">
                       {selected.description || "No description available."}
                     </p>
                   </div>
-                  <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+                  <div className="flex flex-wrap items-center gap-2 text-xs text-base-content/70">
                     {selected.duration_seconds && (
                       <span>{formatDuration(selected.duration_seconds)}</span>
                     )}
@@ -438,7 +437,7 @@ export function YoutubeVideoPicker({
               </div>
 
               {createError ? (
-                <div className="rounded-lg border border-destructive/30 bg-destructive/10 p-3 text-xs text-destructive">
+                <div className="rounded-lg border border-error/30 bg-error/10 p-3 text-xs text-error">
                   {createError}
                 </div>
               ) : null}

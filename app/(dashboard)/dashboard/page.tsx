@@ -3,14 +3,6 @@ import Link from "next/link";
 import Image from "next/image";
 import { createClient } from "@/lib/supabase/server";
 import type { Profile } from "@/types/database";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
 import { CrawlerStats } from "@/components/dashboard/crawler-stats";
 import { ChevronRight, List, Plus, Settings, Video } from "lucide-react";
 
@@ -116,17 +108,17 @@ export default async function DashboardPage() {
     {
       label: "Total Videos",
       value: videosCount || 0,
-      className: "text-foreground",
+      className: "text-base-content",
     },
     {
       label: "Published",
       value: publishedCount || 0,
-      className: "text-green-600 dark:text-green-400",
+      className: "text-success",
     },
     {
       label: "Drafts",
       value: draftCount || 0,
-      className: "text-yellow-600 dark:text-yellow-400",
+      className: "text-warning",
     },
     {
       label: "AI Bot Visits",
@@ -166,10 +158,10 @@ export default async function DashboardPage() {
     <div className="space-y-4 sm:space-y-6 md:space-y-8">
       {/* Welcome Section */}
       <div>
-        <h1 className="text-xl font-bold text-foreground sm:text-2xl">
+        <h1 className="text-xl font-bold text-base-content sm:text-2xl">
           Welcome back, {profile?.display_name || profile?.username || "there"}!
         </h1>
-        <p className="mt-1 text-sm text-muted-foreground sm:text-base">
+        <p className="mt-1 text-sm text-base-content/70 sm:text-base">
           Here&apos;s an overview of your Kimbo dashboard.
         </p>
       </div>
@@ -177,7 +169,10 @@ export default async function DashboardPage() {
       {/* Stats Grid */}
       <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         {stats.map((stat) => (
-          <div key={stat.label} className="border-border/50">
+          <div
+            key={stat.label}
+            className="card card-border border-base-300/50 bg-base-100"
+          >
             <div className="pb-2 p-3 sm:p-6 sm:pb-2">
               <div className="text-xs sm:text-sm">
                 {stat.label}
@@ -195,7 +190,7 @@ export default async function DashboardPage() {
       {/* Main Content Grid */}
       <div className="grid gap-4 sm:gap-6 lg:grid-cols-2">
         {/* Quick Actions */}
-        <div className="border-border/50">
+        <div className="card card-border border-base-300/50 bg-base-100">
           <div className="p-4 sm:p-6">
             <div className="text-lg sm:text-xl">Quick Actions</div>
             <div className="text-sm">
@@ -208,16 +203,16 @@ export default async function DashboardPage() {
                 <Link
                   key={action.href}
                   href={action.href}
-                  className="group flex items-center gap-3 rounded-lg border border-border/50 p-3 transition-colors hover:bg-accent sm:p-4"
+                  className="group flex items-center gap-3 rounded-lg border border-base-300/50 p-3 transition-colors hover:bg-accent sm:p-4"
                 >
                   <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/10 text-primary sm:h-10 sm:w-10">
                     {action.icon}
                   </div>
                   <div className="min-w-0 flex-1">
-                    <p className="text-sm font-medium text-foreground group-hover:text-primary transition-colors sm:text-base">
+                    <p className="text-sm font-medium text-base-content group-hover:text-primary transition-colors sm:text-base">
                       {action.title}
                     </p>
-                    <p className="text-xs text-muted-foreground sm:text-sm">
+                    <p className="text-xs text-base-content/70 sm:text-sm">
                       {action.description}
                     </p>
                   </div>
@@ -233,7 +228,7 @@ export default async function DashboardPage() {
 
       {/* Recent Videos */}
       {(videosCount || 0) > 0 && (
-        <div className="border-border/50">
+        <div className="card card-border border-base-300/50 bg-base-100">
           <div className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-6">
             <div>
               <div className="text-lg sm:text-xl">
@@ -243,11 +238,9 @@ export default async function DashboardPage() {
                 Your latest hybrid pages
               </div>
             </div>
-            <button
-              className="btn w-full sm:w-auto"
-            >
-              <Link href="/dashboard/videos">View All</Link>
-            </button>
+            <Link href="/dashboard/videos" className="btn w-full sm:w-auto">
+              View All
+            </Link>
           </div>
           <div className="p-4 pt-0 sm:p-6 sm:pt-0">
             <RecentVideosList userId={user.id} />
@@ -292,12 +285,12 @@ export default async function DashboardPage() {
                 },
               ].map((item) => (
                 <li key={item.step} className="flex items-start gap-2 sm:gap-3">
-                  <span className="badge mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground">
+                  <span className="badge mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-content">
                     {item.step}
                   </span>
-                  <span className="badge text-xs sm:text-sm">
-                    <strong className="text-foreground">{item.title}</strong>
-                    <span className="badge text-muted-foreground">
+                  <span className="text-xs sm:text-sm">
+                    <strong className="text-base-content">{item.title}</strong>
+                    <span className="text-base-content/70">
                       {" "}
                       — {item.description}
                     </span>
@@ -305,12 +298,10 @@ export default async function DashboardPage() {
                 </li>
               ))}
             </ol>
-            <button className="btn mt-4 w-full sm:mt-6 sm:w-auto">
-              <Link href="/dashboard/videos/new">
-                <Plus className="mr-2 h-4 w-4" />
-                Add Your First Video
-              </Link>
-            </button>
+            <Link href="/dashboard/videos/new" className="btn mt-4 w-full sm:mt-6 sm:w-auto">
+              <Plus className="mr-2 h-4 w-4" />
+              Add Your First Video
+            </Link>
           </div>
         </div>
       )}
@@ -341,7 +332,7 @@ async function RecentVideosList({ userId }: { userId: string }) {
 
   if (!videos || videos.length === 0) {
     return (
-      <p className="text-sm text-muted-foreground">
+      <p className="text-sm text-base-content/70">
         No videos yet. Add your first one!
       </p>
     );
@@ -353,7 +344,7 @@ async function RecentVideosList({ userId }: { userId: string }) {
         <Link
           key={video.id}
           href={`/dashboard/videos/${video.id}`}
-          className="flex items-center gap-3 rounded-lg border border-border/50 p-3 transition-colors hover:bg-accent sm:gap-4"
+          className="flex items-center gap-3 rounded-lg border border-base-300/50 p-3 transition-colors hover:bg-accent sm:gap-4"
         >
           {video.thumbnail_url ? (
             <Image
@@ -364,27 +355,27 @@ async function RecentVideosList({ userId }: { userId: string }) {
               height={64}
             />
           ) : (
-            <div className="flex h-16 w-28 shrink-0 items-center justify-center rounded-md bg-muted">
-              <Video className="h-6 w-6 text-muted-foreground sm:h-8 sm:w-8" />
+            <div className="flex h-16 w-28 shrink-0 items-center justify-center rounded-md bg-base-200">
+              <Video className="h-6 w-6 text-base-content/70 sm:h-8 sm:w-8" />
             </div>
           )}
           <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-medium text-foreground sm:text-base">
+            <p className="truncate text-sm font-medium text-base-content sm:text-base">
               {video.title}
             </p>
             <div className="mt-1 flex flex-wrap items-center gap-1.5 sm:gap-2">
               <span
                 className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ${
                   video.status === "published"
-                    ? "bg-green-500/10 text-green-600 dark:text-green-400"
+                    ? "bg-success/15 text-success"
                     : video.status === "draft"
-                      ? "bg-yellow-500/10 text-yellow-600 dark:text-yellow-400"
-                      : "bg-muted text-muted-foreground"
+                      ? "bg-warning/15 text-warning"
+                      : "bg-base-200 text-base-content/70"
                 }`}
               >
                 {video.status}
               </span>
-              <span className="badge text-xs text-muted-foreground whitespace-nowrap">
+              <span className="badge text-xs text-base-content/70 whitespace-nowrap">
                 {new Date(video.created_at).toLocaleDateString(undefined, {
                   month: "short",
                   day: "numeric",
@@ -393,7 +384,7 @@ async function RecentVideosList({ userId }: { userId: string }) {
               </span>
             </div>
           </div>
-          <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground sm:h-5 sm:w-5" />
+          <ChevronRight className="h-4 w-4 shrink-0 text-base-content/70 sm:h-5 sm:w-5" />
         </Link>
       ))}
     </div>

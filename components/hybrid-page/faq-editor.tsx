@@ -55,8 +55,8 @@ export function FaqEditor({ videoId, initialFaq }: FaqEditorProps) {
   return (
     <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-6">
       <div className="space-y-2">
-        <label className="label-text sr-only">FAQ</label>
-        <p className="text-sm text-muted-foreground">
+        <label className="text-sm font-medium sr-only">FAQ</label>
+        <p className="text-sm text-base-content/70">
           Add real questions viewers ask. Keep answers short and concrete.
         </p>
       </div>
@@ -65,24 +65,24 @@ export function FaqEditor({ videoId, initialFaq }: FaqEditorProps) {
         {faq.map((item, index) => (
           <div
             key={index}
-            className="rounded-lg border border-border bg-card p-3 sm:p-4"
+            className="rounded-lg border border-base-300 bg-base-100 p-3 sm:p-4"
           >
             <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
+              <div className="flex items-center gap-2 text-xs font-medium text-base-content/70">
                 <HelpCircle className="h-4 w-4" />
                 Question {index + 1}
               </div>
               <button
                 type="button"
                 onClick={() => removeItem(index)}
-                className="btn btn-ghost h-8 w-8 text-muted-foreground hover:text-error"
+                className="btn btn-ghost h-8 w-8 text-base-content/70 hover:text-error"
               >
                 <Trash2 className="h-4 w-4" />
               </button>
             </div>
             <div className="mt-3 space-y-3">
               <div className="space-y-2">
-                <label htmlFor={`faq-question-${index}`} className="label-text">
+                <label htmlFor={`faq-question-${index}`} className="text-sm font-medium">
                   Question
                 </label>
                 <input
@@ -94,7 +94,7 @@ export function FaqEditor({ videoId, initialFaq }: FaqEditorProps) {
                 />
               </div>
               <div className="space-y-2">
-                <label htmlFor={`faq-answer-${index}`} className="label-text">
+                <label htmlFor={`faq-answer-${index}`} className="text-sm font-medium">
                   Answer
                 </label>
                 <textarea

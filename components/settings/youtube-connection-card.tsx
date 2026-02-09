@@ -1,13 +1,4 @@
 import Link from "next/link";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 
 type YoutubeConnection = {
   channel_id: string | null;
@@ -21,56 +12,54 @@ export function YoutubeConnectionCard({
   connection: YoutubeConnection | null;
 }) {
   return (
-    <div className="border-border/50">
-      <div className="space-y-2">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="text-lg">YouTube</div>
-          {connection ? <span>Connected</span> : null}
-        </div>
-        <div>
-          Connect your YouTube account to import videos and captions.
-        </div>
-      </div>
-      <div className="space-y-4">
-        {connection ? (
-          <div className="space-y-2 text-sm text-muted-foreground">
-            <p className="text-foreground">
-              Channel:{" "}
-              <span className="badge font-medium">
-                {connection.channel_title || "YouTube Channel"}
-              </span>
-            </p>
+    <div className="card card-border border-base-300/50 bg-base-100">
+      <div className="card-body gap-4 sm:gap-6">
+        <div className="space-y-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="card-title">YouTube</h2>
+            {connection ? <span className="badge badge-success badge-soft">Connected</span> : null}
           </div>
-        ) : (
-          <p className="text-sm text-muted-foreground">
-            Once connected, you&apos;ll be able to choose from your YouTube videos.
-          </p>
-        )}
-
-        <div className="flex flex-col gap-2 sm:flex-row">
+          <div className="text-base-content/70">
+            Connect your YouTube account to import videos and captions.
+          </div>
+        </div>
+        <div className="space-y-4">
           {connection ? (
-            <>
-              <button className="btn w-full sm:w-auto">
-                <Link href="/api/youtube/connect?next=/dashboard/settings">
+            <div className="space-y-2 text-sm text-base-content/70">
+              <p className="text-base-content">
+                Channel:{" "}
+                <span className="badge font-medium">
+                  {connection.channel_title || "YouTube Channel"}
+                </span>
+              </p>
+            </div>
+          ) : (
+            <p className="text-sm text-base-content/70">
+              Once connected, you&apos;ll be able to choose from your YouTube videos.
+            </p>
+          )}
+
+          <div className="flex flex-col gap-2 sm:flex-row">
+            {connection ? (
+              <>
+                <Link href="/api/youtube/connect?next=/dashboard/settings" className="btn w-full sm:w-auto">
                   Reconnect YouTube
                 </Link>
-              </button>
-              <form action="/api/youtube/disconnect" method="post">
-                <button
-                  type="submit"
-                  className="btn w-full sm:w-auto"
-                >
-                  Disconnect
-                </button>
-              </form>
-            </>
-          ) : (
-            <button className="btn w-full sm:w-auto">
-              <Link href="/api/youtube/connect?next=/dashboard/settings">
+                <form action="/api/youtube/disconnect" method="post">
+                  <button
+                    type="submit"
+                    className="btn btn-outline w-full sm:w-auto"
+                  >
+                    Disconnect
+                  </button>
+                </form>
+              </>
+            ) : (
+              <Link href="/api/youtube/connect?next=/dashboard/settings" className="btn w-full sm:w-auto">
                 Connect YouTube
               </Link>
-            </button>
-          )}
+            )}
+          </div>
         </div>
       </div>
     </div>

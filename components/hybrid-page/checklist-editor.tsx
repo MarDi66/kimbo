@@ -55,8 +55,8 @@ export function ChecklistEditor({
   return (
     <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-6">
       <div className="space-y-2">
-        <label className="label-text sr-only">Final Checklist</label>
-        <p className="text-sm text-muted-foreground">
+        <label className="text-sm font-medium sr-only">Final Checklist</label>
+        <p className="text-sm text-base-content/70">
           Provide a concise checklist viewers can follow at the end.
         </p>
       </div>
@@ -76,7 +76,7 @@ export function ChecklistEditor({
             <button
               type="button"
               onClick={() => removeItem(index)}
-              className="btn btn-ghost h-8 w-8 shrink-0 text-muted-foreground hover:text-error sm:h-9 sm:w-9"
+              className="btn btn-ghost h-8 w-8 shrink-0 text-base-content/70 hover:text-error sm:h-9 sm:w-9"
             >
               <Trash2 className="h-4 w-4" />
             </button>

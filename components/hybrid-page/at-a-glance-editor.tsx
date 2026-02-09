@@ -1,10 +1,6 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
 import { updateHybridPage } from "@/app/(dashboard)/dashboard/videos/actions";
 import { toast } from "sonner";
 import { Plus, Trash2 } from "lucide-react";
@@ -83,7 +79,7 @@ export function AtAGlanceEditor({
   return (
     <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-6">
       <div className="space-y-2">
-        <label htmlFor="summary" className="label-text">Summary</label>
+        <label htmlFor="summary" className="text-sm font-medium">Summary</label>
         <textarea
           id="summary"
           placeholder="2-4 sentences that clearly explain what this video covers."
@@ -96,7 +92,7 @@ export function AtAGlanceEditor({
 
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-2">
-          <label htmlFor="who_its_for" className="label-text">Who it&apos;s for</label>
+          <label htmlFor="who_its_for" className="text-sm font-medium">Who it&apos;s for</label>
           <input
             id="who_its_for"
             placeholder="Beginner, Intermediate, Advanced, or a role"
@@ -106,7 +102,7 @@ export function AtAGlanceEditor({
           />
         </div>
         <div className="space-y-2">
-          <label htmlFor="time_required_minutes" className="label-text">Time required (minutes)</label>
+          <label htmlFor="time_required_minutes" className="text-sm font-medium">Time required (minutes)</label>
           <input
             id="time_required_minutes"
             type="number"
@@ -121,8 +117,8 @@ export function AtAGlanceEditor({
       </div>
 
       <div className="space-y-2">
-        <label className="label-text">Key outcomes</label>
-        <p className="text-sm text-muted-foreground">
+        <label className="text-sm font-medium">Key outcomes</label>
+        <p className="text-sm text-base-content/70">
           List the concrete results viewers will achieve after watching.
         </p>
       </div>
@@ -142,7 +138,7 @@ export function AtAGlanceEditor({
             <button
               type="button"
               onClick={() => removeOutcome(index)}
-              className="h-8 w-8 shrink-0 text-muted-foreground hover:text-destructive sm:h-9 sm:w-9"
+              className="h-8 w-8 shrink-0 text-base-content/70 hover:text-error sm:h-9 sm:w-9"
             >
               <Trash2 className="h-4 w-4" />
             </button>

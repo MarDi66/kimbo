@@ -7,16 +7,17 @@ export const metadata: Metadata = {
   title: "Log in",
 };
 
-export default function LoginPage({
+export default async function LoginPage({
   searchParams,
 }: {
-  searchParams: { error?: string };
+  searchParams: Promise<{ error?: string }>;
 }) {
-  const errorMessage = searchParams.error
-    ? decodeURIComponent(searchParams.error)
+  const resolvedSearchParams = await searchParams;
+  const errorMessage = resolvedSearchParams.error
+    ? decodeURIComponent(resolvedSearchParams.error)
     : null;
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-background px-4">
+    <div className="flex min-h-screen flex-col items-center justify-center bg-base-100 px-4">
       {/* Background gradient */}
       <div className="pointer-events-none absolute inset-0 overflow-hidden">
         <div className="absolute -top-1/2 left-1/2 h-200 w-200 -translate-x-1/2 rounded-full bg-primary/5 blur-3xl" />
@@ -27,7 +28,7 @@ export default function LoginPage({
         <div className="text-center">
           <Link
             href="/"
-            className="inline-flex items-center gap-2 text-2xl font-bold text-foreground"
+            className="inline-flex items-center gap-2 text-2xl font-bold text-base-content"
           >
             <Layers3 className="h-8 w-8 text-primary" />
             Kimbo
@@ -36,8 +37,8 @@ export default function LoginPage({
 
         {/* Error message */}
         {errorMessage && (
-          <div className="rounded-lg border border-destructive/50 bg-destructive/10 p-4">
-            <p className="text-sm text-destructive">{errorMessage}</p>
+          <div className="rounded-lg border border-error/50 bg-error/10 p-4">
+            <p className="text-sm text-error">{errorMessage}</p>
           </div>
         )}
 
@@ -45,7 +46,7 @@ export default function LoginPage({
         <LoginForm />
 
         {/* Footer links */}
-        <p className="text-center text-sm text-muted-foreground">
+        <p className="text-center text-sm text-base-content/70">
           Don&apos;t have an account?{" "}
           <Link
             href="/login"

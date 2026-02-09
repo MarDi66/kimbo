@@ -3,14 +3,6 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -22,8 +14,6 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { deleteAccount } from "@/app/(dashboard)/dashboard/settings/actions";
 import { signOut } from "@/app/(auth)/actions";
 import { Loader2, Trash2 } from "lucide-react";
@@ -62,9 +52,9 @@ export function DangerZone({ username }: DangerZoneProps) {
   };
 
   return (
-    <div className="border-destructive/50 bg-destructive/5">
+    <div className="border-error/50 bg-error/5">
       <div>
-        <div className="text-lg text-destructive sm:text-xl">
+        <div className="text-lg text-error sm:text-xl">
           Danger Zone
         </div>
         <div className="text-sm">
@@ -74,10 +64,10 @@ export function DangerZone({ username }: DangerZoneProps) {
       <div>
         <div className="space-y-4">
           {/* Delete Account */}
-          <div className="flex flex-col gap-3 rounded-lg border border-destructive/30 p-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-col gap-3 rounded-lg border border-error/30 p-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="space-y-1">
-              <h4 className="font-medium text-foreground">Delete Account</h4>
-              <p className="text-sm text-muted-foreground">
+              <h4 className="font-medium text-base-content">Delete Account</h4>
+              <p className="text-sm text-base-content/70">
                 Permanently delete your account and all of your data. This action
                 cannot be undone.
               </p>
@@ -93,7 +83,7 @@ export function DangerZone({ username }: DangerZoneProps) {
               </AlertDialogTrigger>
               <AlertDialogContent className="max-w-md">
                 <AlertDialogHeader>
-                  <AlertDialogTitle className="text-destructive">
+                  <AlertDialogTitle className="text-error">
                     Delete your account?
                   </AlertDialogTitle>
                   <AlertDialogDescription className="space-y-3">
@@ -106,14 +96,14 @@ export function DangerZone({ username }: DangerZoneProps) {
                       <li>Your profile information</li>
                       <li>All crawler logs and analytics</li>
                     </ul>
-                    <span className="badge block font-medium text-destructive">
+                    <span className="badge block font-medium text-error">
                       This action cannot be undone.
                     </span>
                   </AlertDialogDescription>
                 </AlertDialogHeader>
 
                 <div className="space-y-2 py-2">
-                  <label htmlFor="confirm-delete" className="label-text text-sm">
+                  <label htmlFor="confirm-delete" className="text-sm font-medium text-sm">
                     Type <span className="badge font-mono font-bold">{username}</span> to
                     confirm
                   </label>
@@ -124,7 +114,7 @@ export function DangerZone({ username }: DangerZoneProps) {
                     placeholder={username}
                     className={`input w-full ${
                       confirmText && !isConfirmValid
-                        ? "border-destructive focus-visible:ring-destructive"
+                        ? "border-error focus-visible:ring-destructive"
                         : ""
                     }`}
                   />
@@ -140,7 +130,7 @@ export function DangerZone({ username }: DangerZoneProps) {
                   <AlertDialogAction
                     onClick={handleDeleteAccount}
                     disabled={!isConfirmValid || isDeleting}
-                    className="w-full bg-destructive text-destructive-foreground hover:bg-destructive/90 sm:w-auto"
+                    className="w-full bg-error text-error-content hover:bg-error/90 sm:w-auto"
                   >
                     {isDeleting ? (
                       <>

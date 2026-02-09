@@ -1,9 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
-import { Label } from "@/components/ui/label";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -96,11 +94,11 @@ export function PublishToggle({
 
   if (status === "archived") {
     return (
-      <div className="rounded-lg border border-border bg-card p-4 sm:p-6">
+      <div className="rounded-lg border border-base-300 bg-base-100 p-4 sm:p-6">
         <div className="space-y-4">
           <div>
-            <h3 className="font-semibold text-foreground">Archived</h3>
-            <p className="mt-1 text-sm text-muted-foreground">
+            <h3 className="font-semibold text-base-content">Archived</h3>
+            <p className="mt-1 text-sm text-base-content/70">
               This video is archived and not visible to the public.
             </p>
           </div>
@@ -133,7 +131,7 @@ export function PublishToggle({
                   <AlertDialogCancel>Cancel</AlertDialogCancel>
                   <AlertDialogAction
                     onClick={handleDelete}
-                    className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                    className="bg-error text-error-content hover:bg-error/90"
                   >
                     Delete
                   </AlertDialogAction>
@@ -147,14 +145,14 @@ export function PublishToggle({
   }
 
   return (
-    <div className="rounded-lg border border-border bg-card p-4 sm:p-6">
+    <div className="rounded-lg border border-base-300 bg-base-100 p-4 sm:p-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-3 sm:gap-4">
           <div
             className={`flex h-10 w-10 items-center justify-center rounded-full ${
               isPublished
-                ? "bg-green-500/10 text-green-600 dark:text-green-400"
-                : "bg-yellow-500/10 text-yellow-600 dark:text-yellow-400"
+                ? "bg-success/15 text-success"
+                : "bg-warning/15 text-warning"
             }`}
           >
             {isPublished ? (
@@ -164,10 +162,10 @@ export function PublishToggle({
             )}
           </div>
           <div className="min-w-0 flex-1">
-            <h3 className="font-semibold text-foreground">
+            <h3 className="font-semibold text-base-content">
               {isPublished ? "Published" : "Draft"}
             </h3>
-            <p className="mt-0.5 text-sm text-muted-foreground">
+            <p className="mt-0.5 text-sm text-base-content/70">
               {isPublished
                 ? "Your hybrid page is live and visible to AI bots"
                 : "Your hybrid page is not yet visible to the public"}
@@ -183,7 +181,7 @@ export function PublishToggle({
               onCheckedChange={handleTogglePublish}
               disabled={isPending}
             />
-            <label htmlFor="publish-toggle" className="label-text sr-only">
+            <label htmlFor="publish-toggle" className="text-sm font-medium sr-only">
               {isPublished ? "Unpublish" : "Publish"}
             </label>
           </div>
@@ -191,10 +189,10 @@ export function PublishToggle({
       </div>
 
       {isPublished && publicUrl && (
-        <div className="mt-4 flex flex-col gap-3 rounded-md border border-border bg-muted/50 p-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-4 flex flex-col gap-3 rounded-md border border-base-300 bg-base-200/50 p-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-2 overflow-hidden min-w-0">
-            <LinkIcon className="h-4 w-4 shrink-0 text-muted-foreground" />
-            <code className="truncate text-xs text-muted-foreground sm:text-sm">
+            <LinkIcon className="h-4 w-4 shrink-0 text-base-content/70" />
+            <code className="truncate text-xs text-base-content/70 sm:text-sm">
               {publicUrl}
             </code>
           </div>
@@ -209,15 +207,15 @@ export function PublishToggle({
         </div>
       )}
 
-      <div className="mt-4 border-t border-border pt-4">
+      <div className="mt-4 border-t border-base-300 pt-4">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-sm text-muted-foreground">
+          <p className="text-sm text-base-content/70">
             Want to hide this video?
           </p>
           <AlertDialog>
             <AlertDialogTrigger>
               <button
-                className="btn text-muted-foreground w-full sm:w-auto"
+                className="btn text-base-content/70 w-full sm:w-auto"
               >
                 Archive video
               </button>
