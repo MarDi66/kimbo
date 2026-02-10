@@ -26,28 +26,20 @@ export function LoginForm() {
 
   return (
     <div className="w-full max-w-sm border-base-300/50 shadow-lg">
-      <div className="space-y-1 text-center">
-        <div className="text-2xl font-bold">Welcome back</div>
-        <div>
-          Enter your email to sign in to your account
-        </div>
-      </div>
+      <h1 className="text-2xl font-bold text-center mb-6">Welcome back</h1>
       <div>
         <form action={formAction} className="space-y-4">
-          <div className="space-y-2">
-            <label htmlFor="email" className="text-sm font-medium">
-              Email
-            </label>
-            <input
-              id="email"
+          <label className="floating-label">
+            <span>Your Email</span>
+            <input id="email"
               name="email"
-              type="email"
+              type="email" 
               placeholder="you@example.com"
               required
               disabled={isPending}
-              className="input h-11"
+              className="input input-md w-full"
             />
-          </div>
+          </label>
           <button
             type="submit"
             className="btn w-full h-11 font-semibold"

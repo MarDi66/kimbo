@@ -1,7 +1,7 @@
 import { createClient } from "@supabase/supabase-js";
-import type { Database } from "@/types/database";
+import type { SupabaseDatabase } from "@/types/supabase-database";
 
-let cachedClient: ReturnType<typeof createClient<Database>> | null = null;
+let cachedClient: ReturnType<typeof createClient<SupabaseDatabase>> | null = null;
 
 export function createAdminClient() {
   if (cachedClient) {
@@ -15,7 +15,7 @@ export function createAdminClient() {
     throw new Error("Missing Supabase service role configuration");
   }
 
-  cachedClient = createClient<Database>(supabaseUrl, serviceRoleKey, {
+  cachedClient = createClient<SupabaseDatabase>(supabaseUrl, serviceRoleKey, {
     auth: {
       persistSession: false,
       autoRefreshToken: false,

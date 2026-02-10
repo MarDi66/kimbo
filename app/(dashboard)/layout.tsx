@@ -46,7 +46,7 @@ export default async function DashboardLayout({
               >
                 <PanelLeft className="h-4 w-4" />
               </label>
-              <span className="text-sm font-medium text-base-content/70">Dashboard</span>
+              <span className="text-sm font-medium text-base-content/70 lg:ml-8">Dashboard</span>
             </div>
             <div className="navbar-end">
               <ThemeToggle />

@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useMemo, useState } from "react";
+import Link from "next/link";
 import { Loader2, Sparkles } from "lucide-react";
 import {
   aiHybridUpdateResponseSchema,
@@ -10,18 +11,28 @@ import {
 interface AIUpdateEditorProps {
   videoId: string;
   initialSections: HybridSection[];
+  isAiAvailable?: boolean;
+  upgradeUrl?: string;
+  quotaMessage?: string | null;
 }
 
-export function AIUpdateEditor({ videoId, initialSections }: AIUpdateEditorProps) {
+export function AIUpdateEditor({
+  videoId,
+  initialSections,
+  isAiAvailable = true,
+  upgradeUrl = "/dashboard/billing",
+  quotaMessage,
+}: AIUpdateEditorProps) {
   const [userPrompt, setUserPrompt] = useState("");
   const [sections, setSections] = useState<HybridSection[]>(initialSections);
   const [changesSummary, setChangesSummary] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [upgradeActionUrl, setUpgradeActionUrl] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
 
   const disableSend = useMemo(
-    () => isLoading || userPrompt.trim().length < 4,
-    [isLoading, userPrompt],
+    () => isLoading || !isAiAvailable || userPrompt.trim().length < 4,
+    [isLoading, isAiAvailable, userPrompt],
   );
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
@@ -35,6 +46,7 @@ export function AIUpdateEditor({ videoId, initialSections }: AIUpdateEditorProps
 
     setIsLoading(true);
     setErrorMessage(null);
+    setUpgradeActionUrl(null);
 
     try {
       const response = await fetch("/api/hybrid-pages/ai-update", {
@@ -54,6 +66,28 @@ export function AIUpdateEditor({ videoId, initialSections }: AIUpdateEditorProps
         .catch(() => null);
 
       if (!response.ok) {
+        const errorCode =
+          payload && typeof payload?.code === "string"
+            ? payload.code
+            : null;
+        const serverUpgradeUrl =
+          payload && typeof payload?.upgradeUrl === "string"
+            ? payload.upgradeUrl
+            : null;
+
+        if (errorCode === "quota_exceeded") {
+          setErrorMessage(
+            "You have reached your monthly AI quota. Upgrade your plan to continue using AI edits.",
+          );
+          setUpgradeActionUrl(serverUpgradeUrl || upgradeUrl);
+          return;
+        }
+
+        if (errorCode === "rate_limited") {
+          setErrorMessage("Too many AI requests. Please try again in a minute.");
+          return;
+        }
+
         const serverError =
           payload && typeof payload?.error === "string"
             ? payload.error
@@ -194,6 +228,27 @@ export function AIUpdateEditor({ videoId, initialSections }: AIUpdateEditorProps
           </div>
         )}
       </div>
+
+      {!isAiAvailable && (
+        <div className="rounded-lg border border-warning/30 bg-warning/10 p-4 text-sm text-warning">
+          <p>
+            {quotaMessage ||
+              "AI updates are unavailable because your monthly credits are exhausted."}
+          </p>
+          <Link href={upgradeUrl} className="link mt-2 inline-flex text-sm">
+            Upgrade to Pro
+          </Link>
+        </div>
+      )}
+
+      {upgradeActionUrl && (
+        <div className="rounded-lg border border-warning/30 bg-warning/10 p-4 text-sm text-warning">
+          <p>Need more AI credits to continue editing with AI.</p>
+          <Link href={upgradeActionUrl} className="link mt-2 inline-flex text-sm">
+            Upgrade to Pro
+          </Link>
+        </div>
+      )}
     </section>
   );
 }

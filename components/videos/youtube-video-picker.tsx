@@ -37,8 +37,14 @@ type VideosResponse = {
 
 export function YoutubeVideoPicker({
   channelTitle,
+  aiCreditsRemaining,
+  aiCreditsLimit,
+  aiPeriodEnd,
 }: {
   channelTitle?: string | null;
+  aiCreditsRemaining?: number | null;
+  aiCreditsLimit?: number | null;
+  aiPeriodEnd?: string | null;
 }) {
   const router = useRouter();
   const [query, setQuery] = useState("");
@@ -51,6 +57,21 @@ export function YoutubeVideoPicker({
   const [error, setError] = useState<string | null>(null);
   const [createError, setCreateError] = useState<string | null>(null);
   const [isCreating, startTransition] = useTransition();
+  const normalizedAiCreditsRemaining = aiCreditsRemaining ?? null;
+  const normalizedAiCreditsLimit = aiCreditsLimit ?? null;
+  const hasAiCredits =
+    normalizedAiCreditsRemaining === null || normalizedAiCreditsRemaining > 0;
+  const quotaLabel =
+    normalizedAiCreditsRemaining === null || normalizedAiCreditsLimit === null
+      ? null
+      : `${normalizedAiCreditsRemaining}/${normalizedAiCreditsLimit} AI credits remaining`;
+  const quotaResetLabel = aiPeriodEnd
+    ? new Date(aiPeriodEnd).toLocaleDateString("en-US", {
+        month: "short",
+        day: "numeric",
+        year: "numeric",
+      })
+    : null;
 
   const selectionWarning = useMemo(() => {
     if (!selected) return null;
@@ -305,10 +326,30 @@ export function YoutubeVideoPicker({
         <div>
           <div className="text-lg sm:text-xl">Selected Video</div>
           <div className="text-sm">
-            We’ll import this video and generate the discoverability metadata automatically.
+            {hasAiCredits
+              ? "We’ll import this video and generate the discoverability metadata automatically."
+              : "We’ll import this video now. AI draft generation is paused until you upgrade or credits reset."}
           </div>
         </div>
         <div className="space-y-4">
+          {!hasAiCredits && (
+            <div className="rounded-lg border border-warning/30 bg-warning/10 p-3 text-xs text-warning">
+              <p>
+                {quotaLabel
+                  ? `${quotaLabel}. Upgrade to Pro for more AI credits.`
+                  : "Your AI credits are exhausted. Upgrade to Pro for more AI credits."}
+              </p>
+              <p className="mt-1">
+                {quotaResetLabel
+                  ? `Credits reset on ${quotaResetLabel}.`
+                  : "Credits reset at the start of next month."}
+              </p>
+              <Link href="/dashboard/billing" className="link mt-2 inline-flex">
+                Upgrade to Pro
+              </Link>
+            </div>
+          )}
+
           {!selected ? (
             <div className="rounded-lg border border-dashed border-base-300/60 bg-base-200/30 p-6 text-sm text-base-content/70">
               Select a video to continue.
@@ -378,7 +419,13 @@ export function YoutubeVideoPicker({
                     onClick={handleCreateVideo}
                     disabled={isCreating}
                   >
-                    {isCreating ? "Creating with AI..." : "Create Video"}
+                    {isCreating
+                      ? hasAiCredits
+                        ? "Creating with AI..."
+                        : "Creating..."
+                      : hasAiCredits
+                        ? "Create Video"
+                        : "Create Video (No AI)"}
                   </button>
                 )}
               </div>
@@ -392,9 +439,9 @@ export function YoutubeVideoPicker({
           <AlertDialogHeader>
             <AlertDialogTitle>Create this video</AlertDialogTitle>
             <AlertDialogDescription>
-              We will import your video details, captions status, and transcript
-              (when available), then generate AI discoverability metadata in the
-              background.
+              {hasAiCredits
+                ? "We will import your video details, captions status, and transcript (when available), then generate AI discoverability metadata in the background."
+                : "We will import your video details, captions status, and transcript (when available). AI draft generation is currently disabled for your plan usage."}
             </AlertDialogDescription>
           </AlertDialogHeader>
 
@@ -447,7 +494,13 @@ export function YoutubeVideoPicker({
           <AlertDialogFooter>
             <AlertDialogCancel disabled={isCreating}>Cancel</AlertDialogCancel>
             <button type="button" onClick={handleLaunchAi} disabled={isCreating} className="btn">
-              {isCreating ? "Launching AI..." : "Launch AI"}
+              {isCreating
+                ? hasAiCredits
+                  ? "Launching AI..."
+                  : "Creating..."
+                : hasAiCredits
+                  ? "Launch AI"
+                  : "Create Without AI"}
             </button>
           </AlertDialogFooter>
         </AlertDialogContent>

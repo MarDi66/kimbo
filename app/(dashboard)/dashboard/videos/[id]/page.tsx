@@ -3,6 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
+import { getAiQuotaSnapshot } from "@/lib/billing/ai-usage";
 import type { HybridPage, Profile, Video } from "@/types/database";
 import { PublishToggle, TranscriptUpload, AIUpdateEditor } from "@/components/hybrid-page";
 import { getHybridSections } from "@/lib/hybrid-sections";
@@ -85,6 +86,20 @@ export default async function VideoEditPage({ params }: VideoEditPageProps) {
     : 0;
 
   const captionsStatus = getCaptionsStatusMeta(video.captions_status);
+  const quota = await getAiQuotaSnapshot(user.id).catch((error) => {
+    console.error("Failed to load AI quota for video edit page:", error);
+    return null;
+  });
+  const isAiAvailable = quota ? quota.creditsRemaining > 0 : true;
+  const quotaMessage = quota
+    ? `AI credits used: ${quota.creditsUsed}/${quota.creditsLimit}. Resets on ${new Date(
+        quota.periodEnd,
+      ).toLocaleDateString("en-US", {
+        month: "short",
+        day: "numeric",
+        year: "numeric",
+      })}.`
+    : null;
 
   return (
     <div className="space-y-4 md:space-y-8">
@@ -107,7 +122,13 @@ export default async function VideoEditPage({ params }: VideoEditPageProps) {
         publicUrl={publicUrl}
       />
 
-      <AIUpdateEditor videoId={video.id} initialSections={initialSections} />
+      <AIUpdateEditor
+        videoId={video.id}
+        initialSections={initialSections}
+        isAiAvailable={isAiAvailable}
+        quotaMessage={quotaMessage}
+        upgradeUrl="/dashboard/billing"
+      />
 
       <section className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Metadata } from "next";
 import { ArrowLeft, Layers3, Mail } from "lucide-react";
+import Image from "next/image";
 
 export const metadata: Metadata = {
   title: "Check your email",
@@ -21,17 +22,14 @@ export default function VerifyPage() {
             href="/"
             className="inline-flex items-center gap-2 text-2xl font-bold text-base-content"
           >
-            <Layers3 className="h-8 w-8 text-primary" />
+            <Image src="/kimbo_logo.webp" alt="Kimbo Logo" width={100} height={100} className="h-16 w-16" />
             Kimbo
           </Link>
         </div>
 
         {/* Verify Card */}
         <div className="w-full border-base-300/50 shadow-lg">
-          <div className="space-y-1 text-center">
-            <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-primary/10">
-              <Mail className="h-8 w-8 text-primary" />
-            </div>
+          <div className="space-y-1 text-center mb-6">
             <div className="text-2xl font-bold">
               Check your email
             </div>
@@ -45,15 +43,6 @@ export default function VerifyPage() {
                 Click the link in your email to sign in to your account. If you
                 don&apos;t see it, check your spam folder.
               </p>
-            </div>
-
-            <div className="relative">
-              <div className="absolute inset-0 flex items-center">
-                <span className="badge w-full border-t" />
-              </div>
-              <div className="relative flex justify-center text-xs uppercase">
-                <span className="badge bg-base-100 px-2 text-base-content/70">or</span>
-              </div>
             </div>
 
             <Link href="/login" className="btn h-11 w-full">

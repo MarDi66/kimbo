@@ -7,6 +7,7 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import {
   BarChart3,
   ChevronsUpDown,
+  CreditCard,
   ExternalLink,
   LayoutDashboard,
   LogOut,
@@ -38,6 +39,11 @@ const navItems = [
     icon: BarChart3,
   },
   {
+    href: "/dashboard/billing",
+    label: "Billing",
+    icon: CreditCard,
+  },
+  {
     href: "/dashboard/settings",
     label: "Settings",
     icon: Settings,
@@ -55,7 +61,7 @@ export function AppSidebar({ user, profile }: AppSidebarProps) {
         <div className="flex items-center justify-between gap-1">
           <Link href="/dashboard" className="btn btn-ghost justify-start px-2">
             <Image
-              src="/kimbo_logo.webp"
+              src="/kimbo-logo.webp"
               alt="Kimbo Logo"
               width={40}
               height={40}
@@ -66,7 +72,7 @@ export function AppSidebar({ user, profile }: AppSidebarProps) {
 
           <label
             htmlFor="dashboard-drawer"
-            className="btn btn-ghost btn-square"
+            className="btn btn-ghost btn-square is-drawer-close:ml-2"
             aria-label="Toggle sidebar"
           >
             <PanelLeft className="h-4 w-4 transition-transform duration-200 is-drawer-close:rotate-180" />

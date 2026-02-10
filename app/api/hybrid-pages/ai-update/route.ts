@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
-import { generateText, Output } from "ai";
+import { generateText, Output, type LanguageModelUsage } from "ai";
 import { openai } from "@ai-sdk/openai";
 import { createClient } from "@/lib/supabase/server";
+import { addAiTokenUsage, consumeAiQuota } from "@/lib/billing/ai-usage";
 import {
   deriveSectionsFromLegacyHybridPage,
   parseSectionsFromDb,
@@ -127,6 +128,40 @@ export async function POST(request: Request) {
   const fallbackSections =
     currentSections.length > 0 ? currentSections : requestSections || [];
 
+  let quotaResult: Awaited<ReturnType<typeof consumeAiQuota>>;
+  try {
+    quotaResult = await consumeAiQuota({
+      userId: user.id,
+      action: "hybrid_update",
+      credits: 1,
+      requests: 1,
+    });
+  } catch (error) {
+    console.error("Failed to check billing quota for AI update:", error);
+    return NextResponse.json(
+      { error: "AI is temporarily unavailable. Please try again shortly." },
+      { status: 503 },
+    );
+  }
+
+  if (!quotaResult.allowed) {
+    const code = quotaResult.denyReason || "quota_exceeded";
+    const message =
+      code === "rate_limited"
+        ? "Too many AI requests. Please retry in a minute."
+        : "Monthly AI quota reached. Upgrade to continue using AI updates.";
+
+    return NextResponse.json(
+      {
+        error: message,
+        code,
+        upgradeUrl: "/dashboard/billing",
+        retryAt: quotaResult.minuteResetAt,
+      },
+      { status: 429 },
+    );
+  }
+
   const prompt = buildPrompt({
     userPrompt,
     videoTitle: video.title,
@@ -135,15 +170,17 @@ export async function POST(request: Request) {
   });
 
   let aiOutput: unknown;
+  let totalUsage: LanguageModelUsage | undefined;
 
   try {
-    const { output } = await generateText({
+    const result = await generateText({
       model,
       output: Output.object({ schema: aiHybridUpdateResponseSchema }),
       prompt,
     });
 
-    aiOutput = output;
+    aiOutput = result.output;
+    totalUsage = result.totalUsage;
   } catch (error) {
     console.error("AI generation failed for hybrid update:", error);
     return NextResponse.json(
@@ -163,6 +200,16 @@ export async function POST(request: Request) {
   }
 
   const { updatedSections, summary } = parsedOutput.data;
+
+  try {
+    await addAiTokenUsage({
+      userId: user.id,
+      periodStart: quotaResult.periodStart,
+      usage: totalUsage,
+    });
+  } catch (error) {
+    console.error("Failed to persist token usage for AI update:", error);
+  }
 
   const { error: saveError } = await supabase
     .from("hybrid_pages")

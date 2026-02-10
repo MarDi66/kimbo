@@ -1,4 +1,4 @@
-import { generateText, Output } from "ai";
+import { generateText, Output, type LanguageModelUsage } from "ai";
 import { openai } from "@ai-sdk/openai";
 import { z } from "zod";
 
@@ -57,7 +57,47 @@ const summarySchema = z.object({
   summary: z.string().min(50).max(1500),
 });
 
-const MAX_TRANSCRIPT_CHARS = 12000;
+export const MAX_TRANSCRIPT_CHARS = 12000;
+
+function sumTokenValue(...values: Array<number | undefined>): number {
+  return values.reduce<number>((total, value) => total + (value ?? 0), 0);
+}
+
+function mergeUsage(
+  first: LanguageModelUsage,
+  second: LanguageModelUsage,
+): LanguageModelUsage {
+  return {
+    inputTokens: sumTokenValue(first.inputTokens, second.inputTokens),
+    inputTokenDetails: {
+      noCacheTokens: sumTokenValue(
+        first.inputTokenDetails.noCacheTokens,
+        second.inputTokenDetails.noCacheTokens,
+      ),
+      cacheReadTokens: sumTokenValue(
+        first.inputTokenDetails.cacheReadTokens,
+        second.inputTokenDetails.cacheReadTokens,
+      ),
+      cacheWriteTokens: sumTokenValue(
+        first.inputTokenDetails.cacheWriteTokens,
+        second.inputTokenDetails.cacheWriteTokens,
+      ),
+    },
+    outputTokens: sumTokenValue(first.outputTokens, second.outputTokens),
+    outputTokenDetails: {
+      textTokens: sumTokenValue(
+        first.outputTokenDetails.textTokens,
+        second.outputTokenDetails.textTokens,
+      ),
+      reasoningTokens: sumTokenValue(
+        first.outputTokenDetails.reasoningTokens,
+        second.outputTokenDetails.reasoningTokens,
+      ),
+    },
+    totalTokens: sumTokenValue(first.totalTokens, second.totalTokens),
+    raw: second.raw ?? first.raw,
+  };
+}
 
 async function summarizeTranscript(input: {
   title: string;
@@ -76,13 +116,16 @@ User-provided description: ${input.userDescription || "N/A"}
 Transcript:
 ${input.transcript}`;
 
-  const { output } = await generateText({
+  const { output, totalUsage } = await generateText({
     model,
     output: Output.object({ schema: summarySchema }),
     prompt,
   });
 
-  return output.summary;
+  return {
+    summary: output.summary,
+    usage: totalUsage,
+  };
 }
 
 export async function generateHybridDraft(input: {
@@ -92,14 +135,17 @@ export async function generateHybridDraft(input: {
   userDescription?: string | null;
 }) {
   let transcriptContext = input.transcript;
+  let accumulatedUsage: LanguageModelUsage | null = null;
 
   if (transcriptContext && transcriptContext.length > MAX_TRANSCRIPT_CHARS) {
-    transcriptContext = await summarizeTranscript({
+    const summary = await summarizeTranscript({
       title: input.title,
       description: input.description,
       transcript: transcriptContext,
       userDescription: input.userDescription,
     });
+    transcriptContext = summary.summary;
+    accumulatedUsage = summary.usage;
   }
 
   const prompt = `You are generating a structured draft for a "Hybrid Page" based on a YouTube video.
@@ -128,13 +174,18 @@ Description: ${input.description || "N/A"}
 User-provided description: ${input.userDescription || "N/A"}
 Transcript: ${transcriptContext || "Not available"}`;
 
-  const { output } = await generateText({
+  const { output, totalUsage } = await generateText({
     model,
     output: Output.object({ schema: hybridDraftSchema }),
     prompt,
   });
 
-  return output;
+  return {
+    draft: output,
+    totalUsage: accumulatedUsage
+      ? mergeUsage(accumulatedUsage, totalUsage)
+      : totalUsage,
+  };
 }
 
 export type HybridDraft = z.infer<typeof hybridDraftSchema>;

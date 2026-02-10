@@ -15,8 +15,10 @@ import {
 } from "@/lib/youtube";
 import {
   generateHybridDraft,
+  MAX_TRANSCRIPT_CHARS,
   type HybridDraft,
 } from "@/lib/ai/generate-hybrid-draft";
+import { addAiTokenUsage, consumeAiQuota } from "@/lib/billing/ai-usage";
 import type { Video } from "@/types/database";
 
 export type ActionState = {
@@ -32,6 +34,8 @@ export type ActionState = {
 type CreateVideoResult = ActionState & {
   videoId?: string;
   existingVideoId?: string;
+  warning?: string;
+  warningCode?: "quota_exceeded" | "rate_limited" | "billing_unavailable";
 };
 
 async function ensureUniqueSlug(
@@ -183,15 +187,50 @@ export async function createVideoFromYoutube(
 
   const normalizedUserDescription = userDescription?.trim() || null;
   let draft: HybridDraft | null = null;
+  let warning: CreateVideoResult["warning"];
+  let warningCode: CreateVideoResult["warningCode"];
+  const requiredDraftCredits =
+    transcript && transcript.length > MAX_TRANSCRIPT_CHARS ? 2 : 1;
+
+  let quotaResult:
+    | Awaited<ReturnType<typeof consumeAiQuota>>
+    | null = null;
+
   try {
-    draft = await generateHybridDraft({
-      title: details.title,
-      description: details.description || null,
-      transcript,
-      userDescription: normalizedUserDescription,
+    quotaResult = await consumeAiQuota({
+      userId: user.id,
+      action: "hybrid_draft",
+      credits: requiredDraftCredits,
+      requests: requiredDraftCredits,
     });
+
+    if (!quotaResult.allowed) {
+      warningCode = quotaResult.denyReason || "quota_exceeded";
+      warning =
+        warningCode === "rate_limited"
+          ? "AI is currently rate limited. Your video was imported without AI draft generation."
+          : "You have reached your monthly AI credits. Your video was imported without AI draft generation.";
+    } else {
+      const generationResult = await generateHybridDraft({
+        title: details.title,
+        description: details.description || null,
+        transcript,
+        userDescription: normalizedUserDescription,
+      });
+
+      draft = generationResult.draft;
+
+      await addAiTokenUsage({
+        userId: user.id,
+        periodStart: quotaResult.periodStart,
+        usage: generationResult.totalUsage,
+      });
+    }
   } catch (error) {
-    console.error("Hybrid draft generation failed:", error);
+    console.error("Hybrid draft generation/usage tracking failed:", error);
+    warningCode = "billing_unavailable";
+    warning =
+      "AI is temporarily unavailable. Your video was imported without AI draft generation.";
   }
 
   const slug = await ensureUniqueSlug(supabase, user.id, details.title);
@@ -263,8 +302,12 @@ export async function createVideoFromYoutube(
 
   return {
     success: true,
-    message: "Video created successfully",
+    message: warning
+      ? "Video created successfully (without AI draft)"
+      : "Video created successfully",
     videoId: video.id,
+    warning,
+    warningCode,
   };
 }
 

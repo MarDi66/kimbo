@@ -5,6 +5,7 @@ import { ThemeToggle } from "@/components/theme/theme-toggle";
 
 const navItems = [
   { href: "/videos", label: "Videos" },
+  { href: "/pricing", label: "Pricing" },
   { href: "/login", label: "Log in" },
 ];
 
@@ -13,13 +14,13 @@ export function PublicNavbar() {
     <header className="border-b border-base-300 bg-base-100/95 backdrop-blur">
       <div className="navbar mx-auto max-w-6xl px-4">
         <div className="navbar-start">
-          <Link href="/" className="flex items-center gap-2 text-lg font-bold">
+          <Link href="/" className="flex items-center gap-2 text-xl font-bold">
             <Image
               src="/kimbo_logo.webp"
               alt="Kimbo Logo"
-              width={32}
-              height={32}
-              className="h-6 w-6"
+              width={100}
+              height={100}
+              className="h-16 w-16"
             />
             <span>Kimbo</span>
           </Link>
@@ -44,7 +45,7 @@ export function PublicNavbar() {
             </button>
             <ul
               tabIndex={0}
-              className="menu dropdown-content z-[1] mt-3 w-40 rounded-box border border-base-300 bg-base-100 p-2 shadow"
+              className="menu dropdown-content z-1 mt-3 w-40 rounded-box border border-base-300 bg-base-100 p-2 shadow"
             >
               {navItems.map((item) => (
                 <li key={item.href}>

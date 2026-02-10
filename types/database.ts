@@ -9,6 +9,130 @@ export type Json =
 export type Database = {
   public: {
     Tables: {
+      billing_customers: {
+        Row: {
+          user_id: string;
+          stripe_customer_id: string;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          user_id: string;
+          stripe_customer_id: string;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          user_id?: string;
+          stripe_customer_id?: string;
+          created_at?: string;
+          updated_at?: string;
+        };
+      };
+      billing_subscriptions: {
+        Row: {
+          id: string;
+          user_id: string;
+          stripe_subscription_id: string;
+          stripe_price_id: string;
+          status: string;
+          current_period_start: string | null;
+          current_period_end: string | null;
+          cancel_at_period_end: boolean;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          user_id: string;
+          stripe_subscription_id: string;
+          stripe_price_id: string;
+          status: string;
+          current_period_start?: string | null;
+          current_period_end?: string | null;
+          cancel_at_period_end?: boolean;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          user_id?: string;
+          stripe_subscription_id?: string;
+          stripe_price_id?: string;
+          status?: string;
+          current_period_start?: string | null;
+          current_period_end?: string | null;
+          cancel_at_period_end?: boolean;
+          created_at?: string;
+          updated_at?: string;
+        };
+      };
+      billing_webhook_events: {
+        Row: {
+          event_id: string;
+          event_type: string;
+          processed_at: string;
+        };
+        Insert: {
+          event_id: string;
+          event_type: string;
+          processed_at?: string;
+        };
+        Update: {
+          event_id?: string;
+          event_type?: string;
+          processed_at?: string;
+        };
+      };
+      ai_usage_periods: {
+        Row: {
+          user_id: string;
+          period_start: string;
+          period_end: string;
+          used_credits: number;
+          input_tokens: number;
+          output_tokens: number;
+          total_tokens: number;
+          updated_at: string;
+        };
+        Insert: {
+          user_id: string;
+          period_start: string;
+          period_end: string;
+          used_credits?: number;
+          input_tokens?: number;
+          output_tokens?: number;
+          total_tokens?: number;
+          updated_at?: string;
+        };
+        Update: {
+          user_id?: string;
+          period_start?: string;
+          period_end?: string;
+          used_credits?: number;
+          input_tokens?: number;
+          output_tokens?: number;
+          total_tokens?: number;
+          updated_at?: string;
+        };
+      };
+      ai_usage_minute_buckets: {
+        Row: {
+          user_id: string;
+          bucket_start: string;
+          request_count: number;
+        };
+        Insert: {
+          user_id: string;
+          bucket_start: string;
+          request_count?: number;
+        };
+        Update: {
+          user_id?: string;
+          bucket_start?: string;
+          request_count?: number;
+        };
+      };
       profiles: {
         Row: {
           id: string;
@@ -264,3 +388,5 @@ export type Profile = Database["public"]["Tables"]["profiles"]["Row"];
 export type Video = Database["public"]["Tables"]["videos"]["Row"];
 export type HybridPage = Database["public"]["Tables"]["hybrid_pages"]["Row"];
 export type CrawlerLog = Database["public"]["Tables"]["crawler_logs"]["Row"];
+export type BillingSubscription =
+  Database["public"]["Tables"]["billing_subscriptions"]["Row"];

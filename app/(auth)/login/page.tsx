@@ -2,6 +2,7 @@ import Link from "next/link";
 import { LoginForm } from "@/components/auth/login-form";
 import { Metadata } from "next";
 import { Layers3 } from "lucide-react";
+import Image from "next/image";
 
 export const metadata: Metadata = {
   title: "Log in",
@@ -30,7 +31,7 @@ export default async function LoginPage({
             href="/"
             className="inline-flex items-center gap-2 text-2xl font-bold text-base-content"
           >
-            <Layers3 className="h-8 w-8 text-primary" />
+            <Image src="/kimbo_logo.webp" alt="Kimbo Logo" width={100} height={100} className="h-16 w-16" />
             Kimbo
           </Link>
         </div>

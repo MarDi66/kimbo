@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
+import { getAiQuotaSnapshot } from "@/lib/billing/ai-usage";
 import { YoutubeVideoPicker } from "@/components/videos/youtube-video-picker";
 
 export const metadata: Metadata = {
@@ -28,6 +29,11 @@ export default async function NewVideoPage() {
       channel_title: string | null;
       scopes: string[];
     }>();
+
+  const aiQuota = await getAiQuotaSnapshot(user.id).catch((error) => {
+    console.error("Failed to load AI quota on import page:", error);
+    return null;
+  });
 
   return (
     <div className="space-y-6">
@@ -63,7 +69,12 @@ export default async function NewVideoPage() {
           </div>
         </div>
       ) : (
-        <YoutubeVideoPicker channelTitle={youtubeAccount.channel_title} />
+        <YoutubeVideoPicker
+          channelTitle={youtubeAccount.channel_title}
+          aiCreditsRemaining={aiQuota?.creditsRemaining ?? null}
+          aiCreditsLimit={aiQuota?.creditsLimit ?? null}
+          aiPeriodEnd={aiQuota?.periodEnd ?? null}
+        />
       )}
     </div>
   );
