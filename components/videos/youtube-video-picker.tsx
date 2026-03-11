@@ -446,9 +446,9 @@ export function YoutubeVideoPicker({
           </AlertDialogHeader>
 
           {selected ? (
-            <div className="space-y-4">
-              <div className="flex flex-col gap-3 sm:flex-row">
-                <div className="relative aspect-video w-full overflow-hidden rounded-lg bg-base-200 sm:h-28 sm:w-44 sm:shrink-0">
+            <div className="space-y-4 mt-4">
+              <div className="flex flex-col gap-3">
+                <div className="relative aspect-video w-full overflow-hidden rounded-lg bg-base-200 sm:shrink-0">
                   {selected.thumbnail_url ? (
                     <Image
                       src={selected.thumbnail_url}

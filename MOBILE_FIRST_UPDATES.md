@@ -42,8 +42,8 @@ All pages and components have been updated to follow a mobile-first responsive d
 - **Header**: Simplified mobile layout
 - **Title**: Responsive (text-xl → text-2xl)
 - **Video preview**: Single column mobile, 2:1 layout desktop
-- **Tabs**: Horizontal scroll on mobile, shorter labels ("Intro" vs "Introduction")
-- **Tab height**: Reduced (h-12 → h-14)
+- **Editor workspace**: Single-column section cards instead of tab navigation
+- **Section controls**: Mobile-friendly add, reorder, AI, and save actions
 - **Content padding**: Mobile-optimized (p-4 → p-6)
 - **Stats sidebar**: Stacks below video on mobile
 
@@ -174,7 +174,7 @@ px-3 py-2 sm:px-4 sm:py-3
 - [x] Buttons are touch-friendly (minimum 44x44px)
 - [x] Text is readable without zooming
 - [x] Forms are usable with mobile keyboard
-- [x] Tabs scroll horizontally on mobile
+- [x] Section actions remain usable on mobile without horizontal overflow
 - [x] No horizontal overflow on any page
 - [x] Images scale appropriately
 - [x] Modals/dialogs work on mobile

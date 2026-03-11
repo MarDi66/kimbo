@@ -1,22 +1,35 @@
 import Link from "next/link";
 import { Metadata } from "next";
-import { ArrowLeft, Layers3, Mail } from "lucide-react";
+import { redirect } from "next/navigation";
+import { ArrowLeft } from "lucide-react";
 import Image from "next/image";
+import { VerifyOtpForm } from "@/components/auth/verify-otp-form";
 
 export const metadata: Metadata = {
-  title: "Check your email",
+  title: "Verify your code",
 };
 
-export default function VerifyPage() {
+export default async function VerifyPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ email?: string }>;
+}) {
+  const resolvedSearchParams = await searchParams;
+  const initialEmail = resolvedSearchParams.email
+    ? decodeURIComponent(resolvedSearchParams.email)
+    : "";
+
+  if (!initialEmail) {
+    redirect("/login");
+  }
+
   return (
     <div className="flex min-h-screen flex-col items-center justify-center bg-base-100 px-4">
-      {/* Background gradient */}
       <div className="pointer-events-none absolute inset-0 overflow-hidden">
         <div className="absolute -top-1/2 left-1/2 h-200 w-200 -translate-x-1/2 rounded-full bg-primary/5 blur-3xl" />
       </div>
 
       <div className="relative z-10 w-full max-w-sm space-y-8">
-        {/* Logo */}
         <div className="text-center">
           <Link
             href="/"
@@ -27,32 +40,13 @@ export default function VerifyPage() {
           </Link>
         </div>
 
-        {/* Verify Card */}
-        <div className="w-full border-base-300/50 shadow-lg">
-          <div className="space-y-1 text-center mb-6">
-            <div className="text-2xl font-bold">
-              Check your email
-            </div>
-            <div>
-              We&apos;ve sent you a magic link to sign in
-            </div>
-          </div>
-          <div className="space-y-4">
-            <div className="rounded-lg bg-base-200/50 p-4 text-center">
-              <p className="text-sm text-base-content/70">
-                Click the link in your email to sign in to your account. If you
-                don&apos;t see it, check your spam folder.
-              </p>
-            </div>
+        <VerifyOtpForm initialEmail={initialEmail} />
 
-            <Link href="/login" className="btn h-11 w-full">
-              <ArrowLeft className="mr-2 h-4 w-4" />
-              Back to login
-            </Link>
-          </div>
-        </div>
+        <Link href={`/login?email=${encodeURIComponent(initialEmail)}`} className="btn h-11 w-full">
+          <ArrowLeft className="mr-2 h-4 w-4" />
+          Back to email
+        </Link>
 
-        {/* Help text */}
         <p className="text-center text-sm text-base-content/70">
           Having trouble?{" "}
           <a

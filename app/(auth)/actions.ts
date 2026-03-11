@@ -1,7 +1,6 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { headers } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
 import type { Profile } from "@/types/database";
 
@@ -9,14 +8,15 @@ export type AuthState = {
   error?: string;
   success?: boolean;
   message?: string;
+  email?: string;
 };
 
-export async function loginWithOtp(
+export async function requestEmailOtp(
   prevState: AuthState | null,
   formData: FormData,
 ): Promise<AuthState> {
   const supabase = await createClient();
-  const email = formData.get("email") as string;
+  const email = (formData.get("email") as string | null)?.trim().toLowerCase();
 
   if (!email) {
     return { error: "Email is required" };
@@ -28,26 +28,60 @@ export async function loginWithOtp(
     return { error: "Please enter a valid email address" };
   }
 
-  // Get the actual host from headers to handle any port
-  const headersList = await headers();
-  const host = headersList.get("host");
-  const protocol = process.env.NODE_ENV === "development" ? "http" : "https";
-  const redirectUrl = `${protocol}://${host}/api/auth/callback`;
-
-  const { error } = await supabase.auth.signInWithOtp({
-    email,
-    options: {
-      emailRedirectTo: redirectUrl,
-    },
-  });
+  const { error } = await supabase.auth.signInWithOtp({ email });
 
   if (error) {
+    console.error("Failed to send email OTP:", error);
     return { error: error.message };
   }
 
   return {
     success: true,
-    message: "Check your email for the magic link!",
+    email,
+    message: "We sent a 6-digit code to your email.",
+  };
+}
+
+export async function verifyEmailOtp(
+  prevState: AuthState | null,
+  formData: FormData,
+): Promise<AuthState> {
+  const supabase = await createClient();
+  const email = (formData.get("email") as string | null)?.trim().toLowerCase();
+  const token = (formData.get("token") as string | null)?.replace(/\D/g, "");
+
+  if (!email) {
+    return { error: "Email is required" };
+  }
+
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  if (!emailRegex.test(email)) {
+    return { error: "Please enter a valid email address" };
+  }
+
+  if (!token) {
+    return { error: "Verification code is required" };
+  }
+
+  if (!/^\d{6}$/.test(token)) {
+    return { error: "Enter the 6-digit verification code" };
+  }
+
+  const { error } = await supabase.auth.verifyOtp({
+    email,
+    token,
+    type: "email",
+  });
+
+  if (error) {
+    console.error("Failed to verify email OTP:", error);
+    return { error: error.message, email };
+  }
+
+  return {
+    success: true,
+    email,
+    message: "You are now signed in.",
   };
 }
 
