@@ -69,14 +69,10 @@ export function AppSidebar({
   return (
     <aside
       className={cn(
-        "flex h-full min-h-screen flex-col overflow-y-auto border-r border-border bg-background/95 px-4 pb-4 pt-3 backdrop-blur lg:min-h-screen",
+        "flex h-full min-h-screen flex-col overflow-y-auto overscroll-contain border-r border-border bg-background/95 px-4 pb-4 backdrop-blur",
         className,
       )}
     >
-      <div className="border-b border-border pb-4">
-        <BrandLink href="/dashboard" imageClassName="h-11 w-11 rounded-2xl" />
-      </div>
-
       <nav className="flex-1 py-6">
         <div className="mb-3 px-3 text-[0.65rem] font-medium uppercase tracking-[0.24em] text-muted-foreground">
           Workspace

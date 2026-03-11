@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { updateHybridPage } from "@/app/(dashboard)/dashboard/videos/actions";
+import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { CheckSquareIcon, PlusIcon, TrashIcon } from "@phosphor-icons/react";
 
@@ -73,30 +74,33 @@ export function ChecklistEditor({
               onChange={(e) => updateItem(index, e.target.value)}
               className="input flex-1 text-sm sm:text-base"
             />
-            <button
+            <Button
               type="button"
+              variant="ghost"
+              size="icon-sm"
               onClick={() => removeItem(index)}
-              className="btn btn-ghost h-8 w-8 shrink-0 text-error sm:h-9 sm:w-9"
+              className="shrink-0 text-error sm:h-9 sm:w-9"
+              aria-label={`Remove checklist item ${index + 1}`}
             >
               <TrashIcon className="h-4 w-4" />
-            </button>
+            </Button>
           </div>
         ))}
       </div>
 
-      <button
+      <Button
         type="button"
         onClick={addItem}
-        className="btn w-full text-sm sm:text-base"
+        className="w-full text-sm sm:text-base"
       >
-        <PlusIcon className="mr-2 h-4 w-4" />
+        <PlusIcon className="h-4 w-4" />
         Add Checklist Item
-      </button>
+      </Button>
 
       <div className="flex justify-end">
-        <button type="submit" disabled={isPending} className="btn w-full sm:w-auto">
+        <Button type="submit" disabled={isPending} className="w-full sm:w-auto">
           {isPending ? "Saving..." : "Save Checklist"}
-        </button>
+        </Button>
       </div>
     </form>
   );

@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { updateHybridPageConstraints } from "@/app/(dashboard)/dashboard/videos/actions";
+import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { PlusIcon, TrashIcon, WarningIcon } from "@phosphor-icons/react";
 
@@ -72,30 +73,33 @@ export function ConstraintsEditor({
               onChange={(e) => updateConstraint(index, e.target.value)}
               className="input flex-1 text-sm sm:text-base"
             />
-            <button
+            <Button
               type="button"
+              variant="ghost"
+              size="icon-sm"
               onClick={() => removeConstraint(index)}
-              className="btn btn-ghost h-8 w-8 shrink-0 text-error sm:h-9 sm:w-9"
+              className="shrink-0 text-error sm:h-9 sm:w-9"
+              aria-label={`Remove note ${index + 1}`}
             >
               <TrashIcon className="h-4 w-4" />
-            </button>
+            </Button>
           </div>
         ))}
       </div>
 
-      <button
+      <Button
         type="button"
         onClick={addConstraint}
-        className="btn w-full text-sm sm:text-base"
+        className="w-full text-sm sm:text-base"
       >
-        <PlusIcon className="mr-2 h-4 w-4" />
+        <PlusIcon className="h-4 w-4" />
         Add Note
-      </button>
+      </Button>
 
       <div className="flex justify-end">
-        <button type="submit" disabled={isPending} className="btn w-full sm:w-auto">
+        <Button type="submit" disabled={isPending} className="w-full sm:w-auto">
           {isPending ? "Saving..." : "Save Notes"}
-        </button>
+        </Button>
       </div>
     </form>
   );

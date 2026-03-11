@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { Button } from "@/components/ui/button";
 
 export default function Error({ reset }: { reset: () => void }) {
   return (
@@ -10,9 +11,9 @@ export default function Error({ reset }: { reset: () => void }) {
         We couldn’t load the YouTube import flow. Please try again.
       </p>
       <div className="mt-4 flex flex-col gap-2 sm:flex-row">
-        <button onClick={reset} className="btn w-full sm:w-auto">
+        <Button type="button" onClick={reset} className="w-full sm:w-auto">
           Retry
-        </button>
+        </Button>
         <Link href="/dashboard/settings" className="btn w-full sm:w-auto">
           Go to Settings
         </Link>

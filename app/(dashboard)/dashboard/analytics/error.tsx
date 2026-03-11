@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { Button } from "@/components/ui/button";
 
 export default function AnalyticsDashboardError({
   error,
@@ -21,9 +22,9 @@ export default function AnalyticsDashboardError({
       <p className="text-sm text-base-content/70">
         Something went wrong while loading your analytics. Please try again.
       </p>
-      <button onClick={reset} className="btn">
+      <Button type="button" onClick={reset}>
         Try again
-      </button>
+      </Button>
     </div>
   );
 }

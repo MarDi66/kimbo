@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { updateHybridPageIntroduction } from "@/app/(dashboard)/dashboard/videos/actions";
+import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 
 interface IntroductionEditorProps {
@@ -106,9 +107,9 @@ export function IntroductionEditor({
       </div>
 
       <div className="flex justify-end">
-        <button type="submit" disabled={isPending} className="btn w-full sm:w-auto">
+        <Button type="submit" disabled={isPending} className="w-full sm:w-auto">
           {isPending ? "Saving..." : "Save Introduction"}
-        </button>
+        </Button>
       </div>
     </form>
   );

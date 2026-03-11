@@ -14,6 +14,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { cn, formatDuration } from "@/lib/utils";
 import { createVideoFromYoutube } from "@/app/(dashboard)/dashboard/videos/actions";
 
@@ -293,31 +294,32 @@ export function YoutubeVideoPicker({
                 }
 
                 return (
-                  <button
+                  <Button
                     key={video.id}
                     type="button"
+                    variant="ghost"
                     onClick={() => setSelected(video)}
                     className={cn(
-                      "flex w-full items-start gap-3 rounded-lg border border-base-300/60 bg-base-100 p-3 text-left transition-colors hover:bg-base-200",
+                      "h-auto w-full items-start justify-start rounded-lg border border-base-300/60 bg-base-100 px-3 py-3 text-left whitespace-normal shadow-none transition-colors hover:bg-base-200",
                       isSelected && "border-primary bg-base-200",
                     )}
                   >
                     {itemContent}
-                  </button>
+                  </Button>
                 );
               })}
             </div>
           )}
 
           {nextPageToken && !isLoading && !error ? (
-            <button
+            <Button
               type="button"
               onClick={handleLoadMore}
               disabled={isLoadingMore}
-              className="btn w-full"
+              className="w-full"
             >
               {isLoadingMore ? "Loading more..." : "Load more"}
-            </button>
+            </Button>
           ) : null}
         </div>
       </div>
@@ -403,19 +405,19 @@ export function YoutubeVideoPicker({
 
               <div className="space-y-2">
                 {selected.already_imported && selected.existing_video_id ? (
-                  <button
+                  <Button
                     type="button"
-                    className="btn w-full"
+                    className="w-full"
                     onClick={() =>
                       router.push(`/dashboard/videos/${selected.existing_video_id}`)
                     }
                   >
                     View Imported Video
-                  </button>
+                  </Button>
                 ) : (
-                  <button
+                  <Button
                     type="button"
-                    className="btn w-full"
+                    className="w-full"
                     onClick={handleCreateVideo}
                     disabled={isCreating}
                   >
@@ -426,7 +428,7 @@ export function YoutubeVideoPicker({
                       : hasAiCredits
                         ? "Create Video"
                         : "Create Video (No AI)"}
-                  </button>
+                  </Button>
                 )}
               </div>
             </>
@@ -493,7 +495,11 @@ export function YoutubeVideoPicker({
 
           <AlertDialogFooter>
             <AlertDialogCancel disabled={isCreating}>Cancel</AlertDialogCancel>
-            <button type="button" onClick={handleLaunchAi} disabled={isCreating} className="btn">
+            <Button
+              type="button"
+              onClick={handleLaunchAi}
+              disabled={isCreating}
+            >
               {isCreating
                 ? hasAiCredits
                   ? "Launching AI..."
@@ -501,7 +507,7 @@ export function YoutubeVideoPicker({
                 : hasAiCredits
                   ? "Launch AI"
                   : "Create Without AI"}
-            </button>
+            </Button>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

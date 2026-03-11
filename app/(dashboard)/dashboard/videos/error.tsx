@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { Button } from "@/components/ui/button";
 
 export default function VideosError({
   reset,
@@ -14,9 +15,15 @@ export default function VideosError({
         <p className="text-sm">We could not fetch your videos right now.</p>
       </div>
       <div className="flex w-full gap-2 sm:w-auto">
-        <button onClick={reset} className="btn btn-sm btn-error flex-1 sm:flex-none">
+        <Button
+          type="button"
+          variant="destructive"
+          size="sm"
+          onClick={reset}
+          className="flex-1 sm:flex-none"
+        >
           Retry
-        </button>
+        </Button>
         <Link href="/dashboard/videos/new" className="btn btn-sm btn-outline flex-1 sm:flex-none">
           Import Video
         </Link>

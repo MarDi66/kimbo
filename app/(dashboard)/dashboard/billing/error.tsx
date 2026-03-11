@@ -1,5 +1,7 @@
 "use client";
 
+import { Button } from "@/components/ui/button";
+
 export default function BillingError({
   reset,
 }: {
@@ -14,9 +16,15 @@ export default function BillingError({
         <h2 className="font-semibold">Unable to load billing data</h2>
         <p className="text-sm">Please try again in a few seconds.</p>
       </div>
-      <button onClick={reset} className="btn btn-sm btn-error w-full sm:w-auto">
+      <Button
+        type="button"
+        variant="destructive"
+        size="sm"
+        onClick={reset}
+        className="w-full sm:w-auto"
+      >
         Retry
-      </button>
+      </Button>
     </div>
   );
 }

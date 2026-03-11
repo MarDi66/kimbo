@@ -95,13 +95,13 @@ function AlertDialogTrigger({
   }
 
   return (
-    <button
+    <Button
       type="button"
       onClick={composeEventHandlers(onClick, () => setOpen(true))}
       {...props}
     >
       {children}
-    </button>
+    </Button>
   );
 }
 

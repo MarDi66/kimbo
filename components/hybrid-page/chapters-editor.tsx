@@ -2,6 +2,7 @@
 
 import { useMemo, useState, useTransition } from "react";
 import { updateVideoChapters } from "@/app/(dashboard)/dashboard/videos/actions";
+import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { ClockIcon, PlusIcon, TrashIcon } from "@phosphor-icons/react";
 
@@ -169,30 +170,33 @@ export function ChaptersEditor({
                 </div>
               </div>
             </div>
-            <button
+            <Button
               type="button"
+              variant="ghost"
+              size="icon"
               onClick={() => removeChapter(index)}
-              className="btn btn-ghost h-9 w-9 shrink-0 self-start text-error sm:self-auto"
+              className="shrink-0 self-start text-error sm:self-auto"
+              aria-label={`Remove chapter ${index + 1}`}
             >
               <TrashIcon className="h-4 w-4" />
-            </button>
+            </Button>
           </div>
         ))}
       </div>
 
-      <button
+      <Button
         type="button"
         onClick={addChapter}
-        className="btn w-full text-sm sm:text-base"
+        className="w-full text-sm sm:text-base"
       >
-        <PlusIcon className="mr-2 h-4 w-4" />
+        <PlusIcon className="h-4 w-4" />
         Add Chapter
-      </button>
+      </Button>
 
       <div className="flex justify-end">
-        <button type="submit" disabled={isPending} className="btn w-full sm:w-auto">
+        <Button type="submit" disabled={isPending} className="w-full sm:w-auto">
           {isPending ? "Saving..." : "Save Chapters"}
-        </button>
+        </Button>
       </div>
     </form>
   );

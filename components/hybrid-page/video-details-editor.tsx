@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { updateVideo } from "@/app/(dashboard)/dashboard/videos/actions";
+import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 
 interface VideoDetailsEditorProps {
@@ -73,9 +74,9 @@ export function VideoDetailsEditor({
       </div>
 
       <div className="flex justify-end">
-        <button type="submit" disabled={isPending} className="btn w-full sm:w-auto">
+        <Button type="submit" disabled={isPending} className="w-full sm:w-auto">
           {isPending ? "Saving..." : "Save Video Details"}
-        </button>
+        </Button>
       </div>
     </form>
   );

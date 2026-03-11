@@ -20,7 +20,10 @@ import {
   deleteVideo,
 } from "@/app/(dashboard)/dashboard/videos/actions";
 import { toast } from "sonner";
-import { ArrowSquareOutIcon, CheckIcon, LinkSimpleIcon, PencilLineIcon } from "@phosphor-icons/react";
+import { ArchiveIcon, ArrowSquareOutIcon, LinkSimpleIcon, PaperPlaneTiltIcon, PencilLineIcon } from "@phosphor-icons/react";
+import { Label } from "../ui/label";
+import { Button } from "../ui/button";
+import Link from "next/link";
 
 interface PublishToggleProps {
   videoId: string;
@@ -103,21 +106,23 @@ export function PublishToggle({
             </p>
           </div>
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-            <button
+            <Button
+              type="button"
               onClick={handleUnarchive}
               disabled={isPending}
-              className="btn w-full sm:w-auto"
+              className="w-full sm:w-auto"
             >
               {isPending ? "Restoring..." : "Restore to Draft"}
-            </button>
+            </Button>
             <AlertDialog>
-              <AlertDialogTrigger>
-                <button
+              <AlertDialogTrigger asChild>
+                <Button
+                  type="button"
                   disabled={isPending}
-                  className="btn w-full sm:w-auto"
+                  className="w-full sm:w-auto"
                 >
                   Delete Permanently
-                </button>
+                </Button>
               </AlertDialogTrigger>
               <AlertDialogContent>
                 <AlertDialogHeader>
@@ -156,7 +161,7 @@ export function PublishToggle({
             }`}
           >
             {isPublished ? (
-              <CheckIcon className="h-5 w-5" />
+              <PaperPlaneTiltIcon className="h-5 w-5" />
             ) : (
               <PencilLineIcon className="h-5 w-5" />
             )}
@@ -181,9 +186,9 @@ export function PublishToggle({
               onCheckedChange={handleTogglePublish}
               disabled={isPending}
             />
-            <label htmlFor="publish-toggle" className="text-sm font-medium sr-only">
-              {isPublished ? "Unpublish" : "Publish"}
-            </label>
+            <Label htmlFor="publish-toggle">
+              Published
+            </Label>
           </div>
         </div>
       </div>
@@ -196,48 +201,44 @@ export function PublishToggle({
               {publicUrl}
             </code>
           </div>
-          <button
-            className="btn shrink-0 w-full sm:w-auto"
+          <Button
+            asChild
+            variant="outline"
           >
-            <a href={publicUrl} target="_blank" rel="noopener noreferrer">
-              <ArrowSquareOutIcon className="mr-1 h-4 w-4" />
+            <Link href={publicUrl} target="_blank" rel="noopener noreferrer">
+              <ArrowSquareOutIcon />
               View
-            </a>
-          </button>
+            </Link>
+          </Button>
         </div>
       )}
 
-      <div className="mt-4 border-t border-base-300 pt-4">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-sm text-base-content/70">
-            Want to hide this video?
-          </p>
-          <AlertDialog>
-            <AlertDialogTrigger>
-              <button
-                className="btn text-base-content/70 w-full sm:w-auto"
-              >
-                Archive video
-              </button>
-            </AlertDialogTrigger>
-            <AlertDialogContent>
-              <AlertDialogHeader>
-                <AlertDialogTitle>Archive this video?</AlertDialogTitle>
-                <AlertDialogDescription>
-                  Archiving will unpublish the video and hide it from your video
-                  list. You can restore it later from the archived section.
-                </AlertDialogDescription>
-              </AlertDialogHeader>
-              <AlertDialogFooter>
-                <AlertDialogCancel>Cancel</AlertDialogCancel>
-                <AlertDialogAction onClick={handleArchive}>
-                  Archive
-                </AlertDialogAction>
-              </AlertDialogFooter>
-            </AlertDialogContent>
-          </AlertDialog>
-        </div>
-      </div>
+      <AlertDialog>
+        <AlertDialogTrigger>
+          <Button
+            variant="secondary"
+            className="mt-4"
+          >
+            <ArchiveIcon />
+            Archive video
+          </Button>
+        </AlertDialogTrigger>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Archive this video?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Archiving will unpublish the video and hide it from your video
+              list. You can restore it later from the archived section.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={handleArchive}>
+              Archive
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

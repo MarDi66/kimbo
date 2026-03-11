@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { updateHybridPage } from "@/app/(dashboard)/dashboard/videos/actions";
+import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { PlusIcon, TrashIcon } from "@phosphor-icons/react";
 
@@ -81,13 +82,16 @@ export function TroubleshootingEditor({
               <span className="badge text-xs font-medium text-base-content/70">
                 Issue {index + 1}
               </span>
-              <button
+              <Button
                 type="button"
+                variant="ghost"
+                size="icon-sm"
                 onClick={() => removeItem(index)}
-                className="btn btn-ghost h-8 w-8 text-error"
+                className="text-error"
+                aria-label={`Remove issue ${index + 1}`}
               >
                 <TrashIcon className="h-4 w-4" />
-              </button>
+              </Button>
             </div>
             <div className="mt-3 space-y-3">
               <div className="space-y-2">
@@ -120,19 +124,19 @@ export function TroubleshootingEditor({
         ))}
       </div>
 
-      <button
+      <Button
         type="button"
         onClick={addItem}
-        className="btn w-full text-sm sm:text-base"
+        className="w-full text-sm sm:text-base"
       >
-        <PlusIcon className="mr-2 h-4 w-4" />
+        <PlusIcon className="h-4 w-4" />
         Add Issue
-      </button>
+      </Button>
 
       <div className="flex justify-end">
-        <button type="submit" disabled={isPending} className="btn w-full sm:w-auto">
+        <Button type="submit" disabled={isPending} className="w-full sm:w-auto">
           {isPending ? "Saving..." : "Save Troubleshooting"}
-        </button>
+        </Button>
       </div>
     </form>
   );

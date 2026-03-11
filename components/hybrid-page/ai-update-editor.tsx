@@ -3,6 +3,7 @@
 import { FormEvent, useMemo, useState } from "react";
 import Link from "next/link";
 import { SpinnerGapIcon, SparkleIcon } from "@phosphor-icons/react";
+import { Button } from "@/components/ui/button";
 import {
   aiHybridUpdateResponseSchema,
   type HybridSection,
@@ -148,9 +149,9 @@ export function AIUpdateEditor({
           )}
 
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-            <button
+            <Button
               type="submit"
-              className="btn w-full sm:w-auto"
+              className="w-full sm:w-auto"
               disabled={disableSend}
             >
               {isLoading ? (
@@ -164,7 +165,7 @@ export function AIUpdateEditor({
                   Send to AI
                 </>
               )}
-            </button>
+            </Button>
           </div>
         </form>
       </div>

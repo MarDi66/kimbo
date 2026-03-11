@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { updateHybridPageTools } from "@/app/(dashboard)/dashboard/videos/actions";
+import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { PlusIcon, ToolboxIcon, TrashIcon } from "@phosphor-icons/react";
 
@@ -86,30 +87,33 @@ export function ToolsEditor({ videoId, initialTools }: ToolsEditorProps) {
                 className="input w-full text-sm sm:text-base"
               />
             </div>
-            <button
+            <Button
               type="button"
+              variant="ghost"
+              size="icon"
               onClick={() => removeTool(index)}
-              className="btn btn-ghost h-9 w-9 shrink-0 self-start text-error sm:self-auto"
+              className="shrink-0 self-start text-error sm:self-auto"
+              aria-label={`Remove tool ${index + 1}`}
             >
               <TrashIcon className="h-4 w-4" />
-            </button>
+            </Button>
           </div>
         ))}
       </div>
 
-      <button
+      <Button
         type="button"
         onClick={addTool}
-        className="btn w-full text-sm sm:text-base"
+        className="w-full text-sm sm:text-base"
       >
-        <PlusIcon className="mr-2 h-4 w-4" />
+        <PlusIcon className="h-4 w-4" />
         Add Tool
-      </button>
+      </Button>
 
       <div className="flex justify-end">
-        <button type="submit" disabled={isPending} className="btn w-full sm:w-auto">
+        <Button type="submit" disabled={isPending} className="w-full sm:w-auto">
           {isPending ? "Saving..." : "Save Tools"}
-        </button>
+        </Button>
       </div>
     </form>
   );

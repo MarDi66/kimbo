@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { updateHybridPageSteps } from "@/app/(dashboard)/dashboard/videos/actions";
+import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { CaretDownIcon, CaretUpIcon, PlusIcon, TrashIcon } from "@phosphor-icons/react";
 
@@ -90,29 +91,38 @@ export function StepsEditor({ videoId, initialSteps }: StepsEditorProps) {
                 </span>
               </div>
               <div className="flex items-center gap-0.5 sm:gap-1">
-                <button
+                <Button
                   type="button"
+                  variant="ghost"
+                  size="icon-xs"
                   onClick={() => moveStep(index, "up")}
                   disabled={index === 0}
-                  className="btn btn-ghost h-7 w-7 text-base-content/70 sm:h-8 sm:w-8"
+                  className="text-base-content/70 sm:h-8 sm:w-8"
+                  aria-label={`Move step ${index + 1} up`}
                 >
                   <CaretUpIcon className="h-4 w-4" />
-                </button>
-                <button
+                </Button>
+                <Button
                   type="button"
+                  variant="ghost"
+                  size="icon-xs"
                   onClick={() => moveStep(index, "down")}
                   disabled={index === steps.length - 1}
-                  className="btn btn-ghost h-7 w-7 text-base-content/70 sm:h-8 sm:w-8"
+                  className="text-base-content/70 sm:h-8 sm:w-8"
+                  aria-label={`Move step ${index + 1} down`}
                 >
                   <CaretDownIcon className="h-4 w-4" />
-                </button>
-                <button
+                </Button>
+                <Button
                   type="button"
+                  variant="ghost"
+                  size="icon-xs"
                   onClick={() => removeStep(index)}
-                  className="btn btn-ghost h-7 w-7 text-error sm:h-8 sm:w-8"
+                  className="text-error sm:h-8 sm:w-8"
+                  aria-label={`Remove step ${index + 1}`}
                 >
                   <TrashIcon className="h-4 w-4" />
-                </button>
+                </Button>
               </div>
             </div>
 
@@ -148,19 +158,19 @@ export function StepsEditor({ videoId, initialSteps }: StepsEditorProps) {
         ))}
       </div>
 
-      <button
+      <Button
         type="button"
         onClick={addStep}
-        className="btn w-full text-sm sm:text-base"
+        className="w-full text-sm sm:text-base"
       >
-        <PlusIcon className="mr-2 h-4 w-4" />
+        <PlusIcon className="h-4 w-4" />
         Add Step
-      </button>
+      </Button>
 
       <div className="flex justify-end">
-        <button type="submit" disabled={isPending} className="btn w-full sm:w-auto">
+        <Button type="submit" disabled={isPending} className="w-full sm:w-auto">
           {isPending ? "Saving..." : "Save Steps"}
-        </button>
+        </Button>
       </div>
     </form>
   );

@@ -23,14 +23,14 @@ export function DashboardShell({
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
 
   return (
-    <div className="min-h-screen bg-background lg:h-screen lg:overflow-hidden">
-      <div className="flex min-h-screen lg:h-screen">
+    <div className="fixed inset-0 bg-background">
+      <div className="flex h-full">
         <div className="hidden lg:fixed lg:inset-y-0 lg:left-0 lg:block lg:w-72">
           <AppSidebar user={user} profile={profile} />
         </div>
 
-        <div className="flex min-h-screen min-w-0 flex-1 flex-col lg:ml-72 lg:h-screen lg:overflow-y-auto">
-          <header className="sticky top-0 z-30 border-b border-border bg-background/80 backdrop-blur">
+        <div className="flex h-full min-w-0 flex-1 flex-col overflow-hidden lg:ml-72">
+          <header className="shrink-0 border-b border-border bg-background/80 backdrop-blur">
             <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between px-4 sm:px-6 lg:px-8">
               <div className="flex items-center gap-3">
                 <Button
@@ -55,7 +55,7 @@ export function DashboardShell({
             </div>
           </header>
 
-          <main className="flex-1">
+          <main className="min-h-0 flex-1 overflow-y-auto">
             <div className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 lg:px-8">
               {children}
             </div>

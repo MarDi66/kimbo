@@ -7,6 +7,7 @@ import {
   clearTranscript,
   type ActionState,
 } from "@/app/(dashboard)/dashboard/videos/actions";
+import { Button } from "@/components/ui/button";
 import {
   CaretDownIcon,
   FileTextIcon,
@@ -132,10 +133,10 @@ export function TranscriptUpload({
           <div className="space-y-4">
             {/* Transcript Preview */}
             <div className="relative">
-              <button
+              <Button
                 type="button"
                 onClick={() => setShowTranscript(!showTranscript)}
-                className="btn mb-2 w-full justify-between"
+                className="mb-2 w-full justify-between"
               >
                 <span className="badge flex items-center gap-2">
                   <FileTextIcon className="h-4 w-4" />
@@ -144,7 +145,7 @@ export function TranscriptUpload({
                 <CaretDownIcon
                   className={`h-4 w-4 transition-transform ${showTranscript ? "rotate-180" : ""}`}
                 />
-              </button>
+              </Button>
 
               {showTranscript && (
                 <textarea
@@ -168,9 +169,9 @@ export function TranscriptUpload({
                     onChange={handleInputChange}
                     className="input absolute inset-0 h-full w-full cursor-pointer opacity-0"
                   />
-                  <button
+                  <Button
                     type="button"
-                    className="btn w-full"
+                    className="w-full"
                     disabled={isPending}
                   >
                     {isPending ? (
@@ -184,14 +185,14 @@ export function TranscriptUpload({
                         Replace Transcript
                       </>
                     )}
-                  </button>
+                  </Button>
                 </div>
               </form>
-              <button
+              <Button
                 type="button"
                 onClick={handleClearTranscript}
                 disabled={isClearing}
-                className="btn w-full sm:w-auto"
+                className="w-full sm:w-auto"
               >
                 {isClearing ? (
                   <>
@@ -204,7 +205,7 @@ export function TranscriptUpload({
                     Clear
                   </>
                 )}
-              </button>
+              </Button>
             </div>
           </div>
         ) : (

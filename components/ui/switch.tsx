@@ -1,55 +1,32 @@
-"use client";
+"use client"
 
-import * as React from "react";
-import { cn } from "@/lib/utils";
+import { Switch as SwitchPrimitive } from "@base-ui/react/switch"
 
-type SwitchProps = Omit<React.ComponentProps<"input">, "size" | "onChange"> & {
-  size?: "sm" | "default";
-  checked?: boolean;
-  defaultChecked?: boolean;
-  onCheckedChange?: (checked: boolean) => void;
-  onChange?: React.ChangeEventHandler<HTMLInputElement>;
-};
+import { cn } from "@/lib/utils"
 
 function Switch({
   className,
   size = "default",
-  checked,
-  defaultChecked,
-  onCheckedChange,
-  onChange,
   ...props
-}: SwitchProps) {
+}: SwitchPrimitive.Root.Props & {
+  size?: "sm" | "default"
+}) {
   return (
-    <label
+    <SwitchPrimitive.Root
+      data-slot="switch"
+      data-size={size}
       className={cn(
-        "relative inline-flex shrink-0 cursor-pointer items-center",
-        props.disabled && "cursor-not-allowed opacity-50",
-        className,
+        "peer group/switch relative inline-flex shrink-0 items-center rounded-full border border-transparent transition-all outline-none after:absolute after:-inset-x-3 after:-inset-y-2 focus-visible:border-ring focus-visible:ring-1 focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-1 aria-invalid:ring-destructive/20 data-[size=default]:h-[18.4px] data-[size=default]:w-[32px] data-[size=sm]:h-[14px] data-[size=sm]:w-[24px] dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 data-checked:bg-primary data-unchecked:bg-input dark:data-unchecked:bg-input/80 data-disabled:cursor-not-allowed data-disabled:opacity-50",
+        className
       )}
+      {...props}
     >
-      <input
-        type="checkbox"
-        role="switch"
-        className="peer sr-only"
-        checked={checked}
-        defaultChecked={defaultChecked}
-        onChange={(event) => {
-          onChange?.(event);
-          onCheckedChange?.(event.target.checked);
-        }}
-        {...props}
+      <SwitchPrimitive.Thumb
+        data-slot="switch-thumb"
+        className="pointer-events-none block rounded-full bg-background ring-0 transition-transform group-data-[size=default]/switch:size-4 group-data-[size=sm]/switch:size-3 group-data-[size=default]/switch:data-checked:translate-x-[calc(100%-2px)] group-data-[size=sm]/switch:data-checked:translate-x-[calc(100%-2px)] dark:data-checked:bg-primary-foreground group-data-[size=default]/switch:data-unchecked:translate-x-0 group-data-[size=sm]/switch:data-unchecked:translate-x-0 dark:data-unchecked:bg-foreground"
       />
-      <span
-        aria-hidden="true"
-        className={cn(
-          "inline-flex h-6 w-11 items-center rounded-full border border-transparent bg-input transition-colors after:ml-[2px] after:block after:size-5 after:rounded-full after:bg-background after:shadow-sm after:transition-transform peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-focus-visible:ring-offset-2 peer-checked:bg-primary peer-checked:after:translate-x-5",
-          size === "sm" &&
-            "h-5 w-9 after:size-4 peer-checked:after:translate-x-4",
-        )}
-      />
-    </label>
-  );
+    </SwitchPrimitive.Root>
+  )
 }
 
-export { Switch };
+export { Switch }

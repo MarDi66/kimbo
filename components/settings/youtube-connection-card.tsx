@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { buttonVariants } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 
@@ -56,12 +56,13 @@ export function YoutubeConnectionCard({
                   Reconnect YouTube
                 </Link>
                 <form action="/api/youtube/disconnect" method="post">
-                  <button
+                  <Button
                     type="submit"
-                    className={cn(buttonVariants({ variant: "outline" }), "w-full sm:w-auto")}
+                    variant="outline"
+                    className="w-full sm:w-auto"
                   >
                     Disconnect
-                  </button>
+                  </Button>
                 </form>
               </>
             ) : (

@@ -1,5 +1,7 @@
 "use client";
 
+import { Button } from "@/components/ui/button";
+
 export default function PublicVideosError({
   reset,
 }: {
@@ -14,12 +16,13 @@ export default function PublicVideosError({
         <p className="mt-2 text-sm text-base-content/70">
           We couldn&apos;t load the videos right now.
         </p>
-        <button
+        <Button
+          type="button"
           onClick={reset}
-          className="btn mt-6 inline-flex items-center rounded-full bg-primary px-5 py-2 text-sm font-semibold text-primary-content"
+          className="mt-6 rounded-full px-5 text-sm font-semibold"
         >
           Try again
-        </button>
+        </Button>
       </div>
     </div>
   );
