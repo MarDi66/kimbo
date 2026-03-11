@@ -17,6 +17,9 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { cn, formatDuration } from "@/lib/utils";
 import { createVideoFromYoutube } from "@/app/(dashboard)/dashboard/videos/actions";
+import { Input } from "../ui/input";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../ui/card";
+import { Label } from "../ui/label";
 
 type YoutubeVideoItem = {
   id: string;
@@ -176,24 +179,19 @@ export function YoutubeVideoPicker({
 
   return (
     <div className="grid gap-6 lg:grid-cols-[1.2fr_0.8fr]">
-      <div className="border-base-300/50">
-        <div className="space-y-2">
-          <div className="text-lg sm:text-xl">
+      <Card>
+        <CardHeader>
+          <CardTitle>
             Choose a YouTube Video
-          </div>
-          <div className="text-sm">
-            {channelTitle
-              ? `Import from ${channelTitle}`
-              : "Import from your YouTube channel"}
-          </div>
-          <input
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-3">
+          <Input
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             placeholder="Search your YouTube videos..."
-            className="input h-11 w-full"
+            id="youtube-search"
           />
-        </div>
-        <div className="space-y-3">
           {isLoading ? (
             <div className="space-y-3">
               {[...Array(5)].map((_, index) => (
@@ -212,7 +210,7 @@ export function YoutubeVideoPicker({
               No videos found. Try a different search.
             </div>
           ) : (
-            <div className="space-y-3">
+            <>
               <p className="text-xs text-base-content/70">
                 Imported videos are locked and cannot be selected.
               </p>
@@ -308,7 +306,7 @@ export function YoutubeVideoPicker({
                   </Button>
                 );
               })}
-            </div>
+            </>
           )}
 
           {nextPageToken && !isLoading && !error ? (
@@ -321,19 +319,19 @@ export function YoutubeVideoPicker({
               {isLoadingMore ? "Loading more..." : "Load more"}
             </Button>
           ) : null}
-        </div>
-      </div>
+        </CardContent>
+      </Card>
 
-      <div className="border-base-300/50">
-        <div>
-          <div className="text-lg sm:text-xl">Selected Video</div>
-          <div className="text-sm">
+      <Card>
+        <CardHeader>
+          <CardTitle>Selected Video</CardTitle>
+          <CardDescription>
             {hasAiCredits
-              ? "We’ll import this video and generate the discoverability metadata automatically."
-              : "We’ll import this video now. AI draft generation is paused until you upgrade or credits reset."}
-          </div>
-        </div>
-        <div className="space-y-4">
+              ? "We'll import this video and generate the discoverability metadata automatically."
+              : "We'll import this video now. AI draft generation is paused until you upgrade or credits reset."}
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
           {!hasAiCredits && (
             <div className="rounded-lg border border-warning/30 bg-warning/10 p-3 text-xs text-warning">
               <p>
@@ -433,8 +431,8 @@ export function YoutubeVideoPicker({
               </div>
             </>
           )}
-        </div>
-      </div>
+        </CardContent>
+      </Card>
 
       <AlertDialog open={dialogOpen} onOpenChange={handleDialogChange}>
         <AlertDialogContent>
