@@ -3,13 +3,21 @@
 import { useActionState, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import {
   updateAvatar,
   removeAvatar,
   type SettingsState,
 } from "@/app/(dashboard)/dashboard/settings/actions";
 import type { Profile } from "@/types/database";
-import { Check, Loader2, Plus, Trash2, Upload } from "lucide-react";
+import { Check, Plus, SpinnerGap, Trash, UploadSimple } from "@phosphor-icons/react";
 
 interface AvatarUploadProps {
   profile: Profile;
@@ -132,16 +140,13 @@ export function AvatarUpload({ profile }: AvatarUploadProps) {
   const displayUrl = previewUrl || profile.avatar_url;
 
   return (
-    <div className="border-base-300/50">
-      <div>
-        <div className="text-lg sm:text-xl">Profile Picture</div>
-        <div className="text-sm">
-          Upload a photo to personalize your profile
-        </div>
-      </div>
-      <div>
+    <Card className="border-border/70 bg-card/80 backdrop-blur">
+      <CardHeader>
+        <CardTitle>Profile Picture</CardTitle>
+        <CardDescription>Upload a photo to personalize your profile.</CardDescription>
+      </CardHeader>
+      <CardContent>
         <div className="flex flex-col items-center gap-4 sm:flex-row sm:gap-6">
-          {/* Avatar Preview */}
           <div className="relative">
             <Avatar className="h-24 w-24 sm:h-32 sm:w-32">
               <AvatarImage
@@ -159,10 +164,8 @@ export function AvatarUpload({ profile }: AvatarUploadProps) {
             )}
           </div>
 
-          {/* Upload Form */}
           <div className="w-full flex-1">
             <form action={formAction}>
-              {/* Drop Zone */}
               <div
                 className={`relative rounded-lg border-2 border-dashed p-4 text-center transition-colors ${
                   dragActive
@@ -184,7 +187,7 @@ export function AvatarUpload({ profile }: AvatarUploadProps) {
                 />
                 <div className="space-y-2">
                   <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-full bg-base-200">
-                    <Upload className="h-5 w-5 text-base-content/70" />
+                    <UploadSimple className="h-5 w-5 text-base-content/70" />
                   </div>
                   <div>
                     <p className="text-sm font-medium text-base-content">
@@ -197,18 +200,17 @@ export function AvatarUpload({ profile }: AvatarUploadProps) {
                 </div>
               </div>
 
-              {/* Action Buttons */}
               <div className="mt-4 flex flex-col gap-2 sm:flex-row">
                 {previewUrl ? (
                   <>
-                    <button
+                    <Button
                       type="submit"
                       disabled={isPending}
-                      className="btn w-full sm:w-auto"
+                      className="w-full sm:w-auto"
                     >
                       {isPending ? (
                         <>
-                          <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                          <SpinnerGap className="mr-2 h-4 w-4 animate-spin" />
                           Uploading...
                         </>
                       ) : (
@@ -217,41 +219,43 @@ export function AvatarUpload({ profile }: AvatarUploadProps) {
                           Save Photo
                         </>
                       )}
-                    </button>
-                    <button
+                    </Button>
+                    <Button
                       type="button"
                       onClick={handleCancelPreview}
                       disabled={isPending}
-                      className="btn w-full sm:w-auto"
+                      variant="outline"
+                      className="w-full sm:w-auto"
                     >
                       Cancel
-                    </button>
+                    </Button>
                   </>
                 ) : profile.avatar_url ? (
-                  <button
+                  <Button
                     type="button"
                     onClick={handleRemoveAvatar}
                     disabled={isRemoving}
-                    className="btn w-full sm:w-auto"
+                    variant="outline"
+                    className="w-full sm:w-auto"
                   >
                     {isRemoving ? (
                       <>
-                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                        <SpinnerGap className="mr-2 h-4 w-4 animate-spin" />
                         Removing...
                       </>
                     ) : (
                       <>
-                        <Trash2 className="mr-2 h-4 w-4" />
+                        <Trash className="mr-2 h-4 w-4" />
                         Remove Photo
                       </>
                     )}
-                  </button>
+                  </Button>
                 ) : null}
               </div>
             </form>
           </div>
         </div>
-      </div>
-    </div>
+      </CardContent>
+    </Card>
   );
 }

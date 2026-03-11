@@ -3,7 +3,7 @@
 import { useMemo, useState, useTransition } from "react";
 import { updateVideoChapters } from "@/app/(dashboard)/dashboard/videos/actions";
 import { toast } from "sonner";
-import { Clock, Plus, Trash2 } from "lucide-react";
+import { Clock, Plus, Trash } from "@phosphor-icons/react";
 
 type Chapter = {
   start_seconds: number;
@@ -174,7 +174,7 @@ export function ChaptersEditor({
               onClick={() => removeChapter(index)}
               className="btn btn-ghost h-9 w-9 shrink-0 self-start text-error sm:self-auto"
             >
-              <Trash2 className="h-4 w-4" />
+              <Trash className="h-4 w-4" />
             </button>
           </div>
         ))}

@@ -1,17 +1,19 @@
-import type { LucideIcon } from "lucide-react";
+import type { ComponentType } from "react";
 import {
-  BarChart3,
-  Bird,
-  BookOpen,
-  Bot,
-  Brain,
-  Briefcase,
-  Globe,
-  MessageCircle,
-  Search,
-  Smile,
-  User,
-} from "lucide-react";
+  BirdIcon,
+  BookOpenIcon,
+  BrainIcon,
+  BriefcaseIcon,
+  ChartBarIcon,
+  ChatCircleDotsIcon,
+  GlobeHemisphereWestIcon,
+  MagnifyingGlassIcon,
+  RobotIcon,
+  SmileyIcon,
+  UserIcon,
+} from "@phosphor-icons/react/ssr";
+import { Badge } from "@/components/ui/badge";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 interface CrawlerStat {
   bot_name: string;
@@ -24,26 +26,26 @@ interface CrawlerStatsProps {
   totalVisits: number;
 }
 
-const BOT_ICONS: Record<string, LucideIcon> = {
-  ChatGPT: Bot,
-  GPTBot: Bot,
-  Claude: Brain,
-  Anthropic: Brain,
-  Perplexity: Search,
-  PerplexityBot: Search,
-  Googlebot: Globe,
-  Bingbot: Globe,
-  "Google-Extended": Globe,
-  CCBot: BookOpen,
-  Cohere: Bot,
-  FacebookBot: User,
-  Twitterbot: Bird,
-  Slackbot: MessageCircle,
-  Discordbot: MessageCircle,
-  LinkedInBot: Briefcase,
-  WhatsApp: MessageCircle,
-  TelegramBot: MessageCircle,
-  DuckDuckBot: Search,
+const BOT_ICONS: Record<string, ComponentType<{ className?: string }>> = {
+  ChatGPT: RobotIcon,
+  GPTBot: RobotIcon,
+  Claude: BrainIcon,
+  Anthropic: BrainIcon,
+  Perplexity: MagnifyingGlassIcon,
+  PerplexityBot: MagnifyingGlassIcon,
+  Googlebot: GlobeHemisphereWestIcon,
+  Bingbot: GlobeHemisphereWestIcon,
+  "Google-Extended": GlobeHemisphereWestIcon,
+  CCBot: BookOpenIcon,
+  Cohere: RobotIcon,
+  FacebookBot: UserIcon,
+  Twitterbot: BirdIcon,
+  Slackbot: ChatCircleDotsIcon,
+  Discordbot: ChatCircleDotsIcon,
+  LinkedInBot: BriefcaseIcon,
+  WhatsApp: ChatCircleDotsIcon,
+  TelegramBot: ChatCircleDotsIcon,
+  DuckDuckBot: MagnifyingGlassIcon,
 };
 
 const AI_BOTS = [
@@ -100,117 +102,100 @@ export function CrawlerStats({ stats, totalVisits }: CrawlerStatsProps) {
 
   if (stats.length === 0) {
     return (
-      <div className="card card-border border-base-300/50 bg-base-100">
-        <div>
-          <div className="flex items-center gap-2">
-            <BarChart3 className="h-5 w-5 text-base-content/70" />
-            Crawler Activity
-          </div>
-        </div>
-        <div>
+      <Card className="border-border/70 bg-card/80 backdrop-blur">
+        <CardHeader>
+          <CardTitle>
+            Crawler activity
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
           <div className="flex flex-col items-center justify-center py-8 text-center">
-            <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-base-200">
-              <Smile className="h-6 w-6 text-base-content/70" />
+            <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-muted">
+              <ChartBarIcon className="h-6 w-6 text-muted-foreground" weight="duotone" />
             </div>
-            <p className="text-sm font-medium text-base-content">
-              No crawler activity yet
-            </p>
-            <p className="mt-1 text-sm text-base-content/70">
-              Publish your hybrid pages to start tracking AI bot visits
+            <p className="text-sm font-medium">No crawler activity yet</p>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Publish your hybrid pages to start tracking AI bot visits.
             </p>
           </div>
-        </div>
-      </div>
+        </CardContent>
+      </Card>
     );
   }
 
   return (
-    <div className="card card-border border-base-300/50 bg-base-100">
-      <div>
-        <div className="flex items-center justify-between">
-          <span className="badge flex items-center gap-2">
-            <BarChart3 className="h-5 w-5 text-primary" />
-            Crawler Activity
-          </span>
-          <span className="badge text-sm font-normal text-base-content/70">
-            {totalVisits} total visits
-          </span>
-        </div>
-      </div>
-      <div className="space-y-6">
-        {/* Summary Stats */}
+    <Card className="border-border/70 bg-card/80 backdrop-blur">
+      <CardHeader className="flex-row items-center justify-between space-y-0">
+        <CardTitle className="flex items-center gap-2 text-lg">
+          <ChartBarIcon className="size-5 text-primary" weight="duotone" />
+          Crawler activity
+        </CardTitle>
+        <Badge variant="secondary">{totalVisits} total visits</Badge>
+      </CardHeader>
+      <CardContent className="space-y-6">
         <div className="grid grid-cols-3 gap-4">
-          <div className="rounded-lg border border-base-300 bg-base-100 p-3 text-center">
+          <div className="rounded-xl border border-border bg-background p-3 text-center">
             <div className="text-2xl font-bold text-primary">{aiBotVisits}</div>
-            <div className="mt-1 text-xs text-base-content/70">AI Bots</div>
+            <div className="mt-1 text-xs text-muted-foreground">AI Bots</div>
           </div>
-          <div className="rounded-lg border border-base-300 bg-base-100 p-3 text-center">
-            <div className="text-2xl font-bold text-info">
+          <div className="rounded-xl border border-border bg-background p-3 text-center">
+            <div className="text-2xl font-bold text-sky-600 dark:text-sky-400">
               {searchEngineVisits}
             </div>
-            <div className="mt-1 text-xs text-base-content/70">
-              Search Engines
-            </div>
+            <div className="mt-1 text-xs text-muted-foreground">Search</div>
           </div>
-          <div className="rounded-lg border border-base-300 bg-base-100 p-3 text-center">
-            <div className="text-2xl font-bold text-secondary">
+          <div className="rounded-xl border border-border bg-background p-3 text-center">
+            <div className="text-2xl font-bold text-violet-600 dark:text-violet-400">
               {socialVisits}
             </div>
-            <div className="mt-1 text-xs text-base-content/70">Social</div>
+            <div className="mt-1 text-xs text-muted-foreground">Social</div>
           </div>
         </div>
 
-        {/* Bot List */}
         <div className="space-y-2">
-          <h4 className="text-sm font-medium text-base-content/70">
-            Recent Activity
-          </h4>
+          <h4 className="text-sm font-medium text-muted-foreground">Recent activity</h4>
           <div className="space-y-2">
-            {stats.slice(0, 6).map((stat) => (
-              <div
-                key={stat.bot_name}
-                className="flex items-center justify-between rounded-lg border border-base-300 bg-base-100/50 p-3"
-              >
-                <div className="flex items-center gap-3">
-                  {(() => {
-                    const Icon = BOT_ICONS[stat.bot_name] ?? Globe;
-                    return <Icon className="h-5 w-5 text-base-content/70" />;
-                  })()}
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <span className="badge text-sm font-medium text-base-content">
-                        {stat.bot_name}
-                      </span>
-                      {AI_BOTS.includes(stat.bot_name) && (
-                        <span className="badge rounded-full bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary">
-                          AI
-                        </span>
-                      )}
+            {stats.slice(0, 6).map((stat) => {
+              const Icon = BOT_ICONS[stat.bot_name] ?? GlobeHemisphereWestIcon;
+
+              return (
+                <div
+                  key={stat.bot_name}
+                  className="flex items-center justify-between rounded-xl border border-border bg-background/70 p-3"
+                >
+                  <div className="flex items-center gap-3">
+                    <Icon className="h-5 w-5 text-muted-foreground" />
+                    <div>
+                      <div className="flex items-center gap-2">
+                        <Badge variant="outline">{stat.bot_name}</Badge>
+                        {AI_BOTS.includes(stat.bot_name) ? (
+                          <Badge className="border-primary/20 bg-primary/10 text-primary hover:bg-primary/10">
+                            AI
+                          </Badge>
+                        ) : null}
+                      </div>
+                      <p className="mt-1 text-xs text-muted-foreground">
+                        Last visit: {formatDate(stat.last_visit)}
+                      </p>
                     </div>
-                    <span className="badge text-xs text-base-content/70">
-                      Last visit: {formatDate(stat.last_visit)}
-                    </span>
+                  </div>
+
+                  <div className="text-right">
+                    <p className="text-lg font-semibold">{stat.visit_count}</p>
+                    <p className="text-xs text-muted-foreground">visits</p>
                   </div>
                 </div>
-                <div className="text-right">
-                  <span className="badge text-lg font-semibold text-base-content">
-                    {stat.visit_count}
-                  </span>
-                  <span className="badge ml-1 text-xs text-base-content/70">
-                    visits
-                  </span>
-                </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </div>
 
-        {stats.length > 6 && (
-          <p className="text-center text-sm text-base-content/70">
+        {stats.length > 6 ? (
+          <p className="text-center text-sm text-muted-foreground">
             +{stats.length - 6} more bots
           </p>
-        )}
-      </div>
-    </div>
+        ) : null}
+      </CardContent>
+    </Card>
   );
 }

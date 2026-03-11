@@ -1,10 +1,11 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
-import { createClient } from "@/lib/supabase/server";
 import type { Metadata } from "next";
+import { VideoCamera } from "@phosphor-icons/react/ssr";
+import { createClient } from "@/lib/supabase/server";
 import type { Profile, Video } from "@/types/database";
-import { Video as VideoIcon } from "lucide-react";
+import { Card, CardContent } from "@/components/ui/card";
 
 type Params = Promise<{ username: string }>;
 
@@ -96,8 +97,8 @@ export default async function PublicCreatorPage({ params }: { params: Params }) 
   const videoItems = videos || [];
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-6 sm:py-10">
-      <section className="flex flex-col gap-4 sm:flex-row sm:items-center">
+    <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-12">
+      <section className="flex flex-col gap-4 rounded-3xl border border-border bg-card/70 p-6 shadow-sm backdrop-blur sm:flex-row sm:items-center sm:p-8">
         {profile.avatar_url ? (
           <Image
             src={profile.avatar_url}
@@ -112,25 +113,25 @@ export default async function PublicCreatorPage({ params }: { params: Params }) 
           </div>
         )}
         <div className="space-y-1">
-          <h1 className="text-2xl font-bold text-base-content sm:text-3xl">{authorName}</h1>
-          <p className="text-sm text-base-content/70 sm:text-base">
+          <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">{authorName}</h1>
+          <p className="text-sm text-muted-foreground sm:text-base">
             {profile.bio || `Videos published by ${authorName}.`}
           </p>
         </div>
       </section>
 
       {videoItems.length === 0 ? (
-        <section className="mt-10 rounded-xl border border-dashed border-base-300 p-8 text-center">
-          <VideoIcon className="mx-auto h-8 w-8 text-base-content/70" />
-          <h2 className="mt-4 text-lg font-semibold text-base-content">No published videos yet</h2>
-          <p className="mt-2 text-sm text-base-content/70">Check back soon for new uploads.</p>
+        <section className="mt-10 rounded-2xl border border-dashed border-border bg-card/60 p-10 text-center">
+          <VideoCamera className="mx-auto h-8 w-8 text-muted-foreground" />
+          <h2 className="mt-4 text-lg font-semibold">No published videos yet</h2>
+          <p className="mt-2 text-sm text-muted-foreground">Check back soon for new uploads.</p>
         </section>
       ) : (
         <section className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {videoItems.map((video) => (
-            <article key={video.id} className="card card-border overflow-hidden border-base-300/60 bg-base-100">
+            <Card key={video.id} className="overflow-hidden border-border/70 bg-card/80 backdrop-blur">
               <Link href={`/${username}/${video.slug}`} className="block">
-                <div className="relative aspect-video bg-base-200">
+                <div className="relative aspect-video bg-muted">
                   {video.thumbnail_url ? (
                     <Image
                       src={video.thumbnail_url}
@@ -139,19 +140,19 @@ export default async function PublicCreatorPage({ params }: { params: Params }) 
                       className="object-cover"
                     />
                   ) : (
-                    <div className="flex h-full w-full items-center justify-center text-base-content/70">
-                      <VideoIcon className="h-6 w-6" />
+                    <div className="flex h-full w-full items-center justify-center text-muted-foreground">
+                      <VideoCamera className="h-6 w-6" />
                     </div>
                   )}
                 </div>
-                <div className="card-body gap-2 p-4">
+                <CardContent className="gap-2 p-4">
                   <h2 className="line-clamp-2 text-base font-semibold sm:text-lg">{video.title}</h2>
-                  <p className="line-clamp-2 text-sm text-base-content/70">
+                  <p className="line-clamp-2 text-sm text-muted-foreground">
                     {video.description || video.target_question}
                   </p>
-                </div>
+                </CardContent>
               </Link>
-              <div className="px-4 pb-4 text-xs text-base-content/70 sm:text-sm">
+              <div className="px-4 pb-4 text-xs text-muted-foreground sm:text-sm">
                 <time dateTime={video.published_at || video.created_at}>
                   {new Date(video.published_at || video.created_at).toLocaleDateString("en-US", {
                     month: "short",
@@ -160,7 +161,7 @@ export default async function PublicCreatorPage({ params }: { params: Params }) 
                   })}
                 </time>
               </div>
-            </article>
+            </Card>
           ))}
         </section>
       )}

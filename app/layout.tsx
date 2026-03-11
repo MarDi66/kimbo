@@ -1,11 +1,19 @@
 import type { Metadata } from "next";
 import Script from "next/script";
+import { Inter, JetBrains_Mono } from "next/font/google";
 import { Toaster } from "@/components/ui/sonner";
 import "./globals.css";
-import { JetBrains_Mono } from "next/font/google";
 import { cn } from "@/lib/utils";
 
-const jetbrainsMono = JetBrains_Mono({subsets:['latin'],variable:'--font-mono'});
+const inter = Inter({
+  subsets: ["latin"],
+  variable: "--font-sans",
+});
+
+const jetbrainsMono = JetBrains_Mono({
+  subsets: ["latin"],
+  variable: "--font-mono",
+});
 
 export const metadata: Metadata = {
   title: {
@@ -29,14 +37,18 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning className={cn("font-mono", jetbrainsMono.variable)}>
-      <body className="antialiased">
+    <html
+      lang="en"
+      suppressHydrationWarning
+      className={cn(inter.variable, jetbrainsMono.variable)}
+    >
+      <body className="min-h-screen bg-background text-foreground">
         <Script id="theme-init" strategy="beforeInteractive">
           {`try {
-            var storedTheme = window.localStorage.getItem("kimbo-theme");
-            if (storedTheme === "emerald" || storedTheme === "kimbo") {
-              document.documentElement.setAttribute("data-theme", storedTheme);
-            }
+            var storedTheme = window.localStorage.getItem("theme");
+            var prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+            var isDark = storedTheme ? storedTheme === "dark" : prefersDark;
+            document.documentElement.classList.toggle("dark", isDark);
           } catch (_) {}`}
         </Script>
         {children}

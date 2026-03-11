@@ -16,7 +16,15 @@ import {
 } from "@/components/ui/alert-dialog";
 import { deleteAccount } from "@/app/(dashboard)/dashboard/settings/actions";
 import { signOut } from "@/app/(auth)/actions";
-import { Loader2, Trash2 } from "lucide-react";
+import { SpinnerGap, Trash } from "@phosphor-icons/react";
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 
 interface DangerZoneProps {
   username: string;
@@ -52,18 +60,13 @@ export function DangerZone({ username }: DangerZoneProps) {
   };
 
   return (
-    <div className="border-error/50 bg-error/5">
-      <div>
-        <div className="text-lg text-error sm:text-xl">
-          Danger Zone
-        </div>
-        <div className="text-sm">
-          Irreversible and destructive actions
-        </div>
-      </div>
-      <div>
+    <Card className="border-destructive/20 bg-destructive/5">
+      <CardHeader>
+        <CardTitle className="text-destructive">Danger Zone</CardTitle>
+        <CardDescription>Irreversible and destructive actions.</CardDescription>
+      </CardHeader>
+      <CardContent>
         <div className="space-y-4">
-          {/* Delete Account */}
           <div className="flex flex-col gap-3 rounded-lg border border-error/30 p-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="space-y-1">
               <h4 className="font-medium text-base-content">Delete Account</h4>
@@ -72,14 +75,12 @@ export function DangerZone({ username }: DangerZoneProps) {
                 cannot be undone.
               </p>
             </div>
-            <AlertDialog open={dialogOpen} onOpenChange={setDialogOpen}>
+              <AlertDialog open={dialogOpen} onOpenChange={setDialogOpen}>
               <AlertDialogTrigger>
-                <button
-                  className="btn w-full shrink-0 sm:w-auto"
-                >
-                  <Trash2 className="mr-2 h-4 w-4" />
+                <Button className="w-full shrink-0 sm:w-auto">
+                  <Trash className="mr-2 h-4 w-4" />
                   Delete Account
-                </button>
+                </Button>
               </AlertDialogTrigger>
               <AlertDialogContent className="max-w-md">
                 <AlertDialogHeader>
@@ -135,7 +136,7 @@ export function DangerZone({ username }: DangerZoneProps) {
                   >
                     {isDeleting ? (
                       <>
-                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                        <SpinnerGap className="mr-2 h-4 w-4 animate-spin" />
                         Deleting...
                       </>
                     ) : (
@@ -147,7 +148,7 @@ export function DangerZone({ username }: DangerZoneProps) {
             </AlertDialog>
           </div>
         </div>
-      </div>
-    </div>
+      </CardContent>
+    </Card>
   );
 }

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft } from "@phosphor-icons/react/ssr";
 import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
 import { getAiQuotaSnapshot } from "@/lib/billing/ai-usage";

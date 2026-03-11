@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import { updateHybridPageTools } from "@/app/(dashboard)/dashboard/videos/actions";
 import { toast } from "sonner";
-import { Plus, Toolbox, Trash2 } from "lucide-react";
+import { Plus, Toolbox, Trash } from "@phosphor-icons/react";
 
 interface Tool {
   name: string;
@@ -91,7 +91,7 @@ export function ToolsEditor({ videoId, initialTools }: ToolsEditorProps) {
               onClick={() => removeTool(index)}
               className="btn btn-ghost h-9 w-9 shrink-0 self-start text-error sm:self-auto"
             >
-              <Trash2 className="h-4 w-4" />
+              <Trash className="h-4 w-4" />
             </button>
           </div>
         ))}

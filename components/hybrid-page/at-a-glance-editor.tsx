@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import { updateHybridPage } from "@/app/(dashboard)/dashboard/videos/actions";
 import { toast } from "sonner";
-import { Plus, Trash2 } from "lucide-react";
+import { Plus, Trash } from "@phosphor-icons/react";
 
 interface AtAGlanceEditorProps {
   videoId: string;
@@ -140,7 +140,7 @@ export function AtAGlanceEditor({
               onClick={() => removeOutcome(index)}
               className="btn btn-ghost btn-square btn-sm shrink-0 text-error sm:btn-md"
             >
-              <Trash2 className="h-4 w-4" />
+              <Trash className="h-4 w-4" />
             </button>
           </div>
         ))}

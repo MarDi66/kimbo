@@ -1,17 +1,35 @@
 "use client";
 
-import { useActionState } from "react";
-import { useEffect } from "react";
+import { useActionState, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { ArrowLeft, SpinnerGap } from "@phosphor-icons/react";
+import { REGEXP_ONLY_DIGITS } from "input-otp";
 import { loginWithOtp, type AuthState } from "@/app/(auth)/actions";
+import { createClient } from "@/lib/supabase/client";
 import { toast } from "sonner";
-import { Loader2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import {
+  InputOTP,
+  InputOTPGroup,
+  InputOTPSeparator,
+  InputOTPSlot,
+} from "@/components/ui/input-otp";
+import { Label } from "@/components/ui/label";
+
+type LoginStep = "email" | "otp";
 
 export function LoginForm() {
   const router = useRouter();
-  const [state, formAction, isPending] = useActionState<AuthState | null, FormData>(
+  const [step, setStep] = useState<LoginStep>("email");
+  const [email, setEmail] = useState("");
+  const [otp, setOtp] = useState("");
+  const [otpError, setOtpError] = useState<string | null>(null);
+  const [isVerifyingOtp, setIsVerifyingOtp] = useState(false);
+  const [state, formAction, isSendingOtp] = useActionState<AuthState | null, FormData>(
     loginWithOtp,
-    null
+    null,
   );
 
   useEffect(() => {
@@ -19,46 +37,187 @@ export function LoginForm() {
       toast.error(state.error);
     }
     if (state?.success) {
-      toast.success(state.message || "Check your email for the magic link!");
-      router.push("/verify");
+      toast.success(state.message || "We sent a 6-digit code to your email address.");
+      setOtp("");
+      setOtpError(null);
+      setStep("otp");
     }
-  }, [state, router]);
+  }, [state]);
+
+  async function handleOtpSubmit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+
+    const normalizedEmail = email.trim();
+    const normalizedOtp = otp.trim();
+
+    if (!normalizedEmail) {
+      setOtpError("Enter your email address first.");
+      setStep("email");
+      return;
+    }
+
+    if (normalizedOtp.length !== 6) {
+      setOtpError("Enter the 6-digit code from your email.");
+      return;
+    }
+
+    setIsVerifyingOtp(true);
+    setOtpError(null);
+
+    try {
+      const supabase = createClient();
+      const { error } = await supabase.auth.verifyOtp({
+        email: normalizedEmail,
+        token: normalizedOtp,
+        type: "email",
+      });
+
+      if (error) {
+        console.error("Failed to verify login OTP:", error);
+        setOtpError(error.message);
+        toast.error(error.message);
+        return;
+      }
+
+      toast.success("Signed in successfully.");
+      router.replace("/dashboard");
+      router.refresh();
+    } catch (error) {
+      console.error("Unexpected OTP verification error:", error);
+      const message = "We couldn't verify that code. Please try again.";
+      setOtpError(message);
+      toast.error(message);
+    } finally {
+      setIsVerifyingOtp(false);
+    }
+  }
+
+  function handleBackToEmail() {
+    if (isVerifyingOtp) {
+      return;
+    }
+
+    setOtp("");
+    setOtpError(null);
+    setStep("email");
+  }
 
   return (
-    <div className="w-full max-w-sm border-base-300/50 shadow-lg">
-      <h1 className="text-2xl font-bold text-center mb-6">Welcome back</h1>
-      <div>
-        <form action={formAction} className="space-y-4">
-          <label className="floating-label">
-            <span>Your Email</span>
-            <input id="email"
-              name="email"
-              type="email" 
-              placeholder="you@example.com"
-              required
-              disabled={isPending}
-              className="input input-md w-full"
-            />
-          </label>
-          <button
-            type="submit"
-            className="btn w-full h-11 font-semibold"
-            disabled={isPending}
-          >
-            {isPending ? (
-              <span className="badge flex items-center gap-2">
-                <Loader2 className="h-4 w-4 animate-spin" />
-                Sending magic link...
-              </span>
-            ) : (
-              "Send Magic Link"
-            )}
-          </button>
-        </form>
-        <p className="mt-4 text-center text-sm text-base-content/70">
-          We&apos;ll send you a one-time login link to your email.
+    <Card className="w-full border-border/70 bg-card/90 shadow-xl backdrop-blur">
+      <CardHeader className="space-y-2 text-center">
+        <p className="text-xs font-medium uppercase tracking-[0.24em] text-muted-foreground">
+          {step === "email" ? "Step 1 of 2" : "Step 2 of 2"}
         </p>
-      </div>
-    </div>
+        <CardTitle className="text-2xl">
+          {step === "email" ? "Welcome back" : "Enter your code"}
+        </CardTitle>
+        <p className="text-sm text-muted-foreground">
+          {step === "email"
+            ? "Enter your email and we’ll send a 6-digit code to sign in."
+            : `We sent a 6-digit code to ${email}.`}
+        </p>
+      </CardHeader>
+      <CardContent>
+        {step === "email" ? (
+          <form action={formAction} className="space-y-4">
+            <div className="space-y-2">
+              <Label htmlFor="email">Your email</Label>
+              <Input
+                id="email"
+                name="email"
+                type="email"
+                placeholder="you@example.com"
+                autoComplete="email"
+                required
+                disabled={isSendingOtp}
+                value={email}
+                onChange={(event) => setEmail(event.target.value)}
+                className="h-11"
+              />
+            </div>
+            <Button
+              type="submit"
+              className="h-11 w-full"
+              disabled={isSendingOtp}
+            >
+              {isSendingOtp ? (
+                <>
+                  <SpinnerGap className="h-4 w-4 animate-spin" />
+                  Sending code...
+                </>
+              ) : (
+                "Continue"
+              )}
+            </Button>
+          </form>
+        ) : (
+          <form onSubmit={handleOtpSubmit} className="space-y-4">
+            <div className="space-y-2">
+              <Label htmlFor="otp">Verification code</Label>
+              <InputOTP
+                id="otp"
+                maxLength={6}
+                value={otp}
+                onChange={(value) => {
+                  setOtp(value);
+                  if (otpError) {
+                    setOtpError(null);
+                  }
+                }}
+                pattern={REGEXP_ONLY_DIGITS}
+                autoComplete="one-time-code"
+                inputMode="numeric"
+                autoFocus
+                disabled={isVerifyingOtp}
+                aria-invalid={Boolean(otpError)}
+                containerClassName="justify-center"
+              >
+                <InputOTPGroup>
+                  <InputOTPSlot index={0} className={otpError ? "border-destructive" : ""} />
+                  <InputOTPSlot index={1} className={otpError ? "border-destructive" : ""} />
+                  <InputOTPSlot index={2} className={otpError ? "border-destructive" : ""} />
+                </InputOTPGroup>
+                <InputOTPSeparator />
+                <InputOTPGroup>
+                  <InputOTPSlot index={3} className={otpError ? "border-destructive" : ""} />
+                  <InputOTPSlot index={4} className={otpError ? "border-destructive" : ""} />
+                  <InputOTPSlot index={5} className={otpError ? "border-destructive" : ""} />
+                </InputOTPGroup>
+              </InputOTP>
+              <p className={`text-sm ${otpError ? "text-destructive" : "text-muted-foreground"}`}>
+                {otpError || "Paste the code from your email or type it manually."}
+              </p>
+            </div>
+
+            <div className="flex flex-col gap-2 sm:flex-row">
+              <Button
+                type="button"
+                variant="outline"
+                className="h-11 w-full sm:flex-1"
+                onClick={handleBackToEmail}
+                disabled={isVerifyingOtp}
+              >
+                <ArrowLeft className="size-4" />
+                Back
+              </Button>
+              <Button
+                type="submit"
+                className="h-11 w-full sm:flex-1"
+                disabled={isVerifyingOtp || otp.length !== 6}
+              >
+                {isVerifyingOtp ? (
+                  <>
+                    <SpinnerGap className="h-4 w-4 animate-spin" />
+                    Verifying...
+                  </>
+                ) : (
+                  "Verify code"
+                )}
+              </Button>
+            </div>
+          </form>
+        )}
+      </CardContent>
+    </Card>
   );
 }

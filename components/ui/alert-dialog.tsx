@@ -74,7 +74,7 @@ function AlertDialogTrigger({
 }: React.ComponentProps<"button"> & { asChild?: boolean }) {
   const { setOpen } = useAlertDialogContext();
 
-  if (asChild) {
+  if (asChild || React.isValidElement(children)) {
     const child = React.Children.only(children) as React.ReactElement<{
       onClick?: React.MouseEventHandler;
     }>;
@@ -110,7 +110,12 @@ function AlertDialogPortal({ children }: { children: React.ReactNode }) {
 }
 
 function AlertDialogOverlay({ className, ...props }: React.ComponentProps<"div">) {
-  return <div className={cn("modal-backdrop", className)} {...props} />;
+  return (
+    <div
+      className={cn("absolute inset-0 bg-black/60 backdrop-blur-sm", className)}
+      {...props}
+    />
+  );
 }
 
 function AlertDialogContent({
@@ -123,75 +128,65 @@ function AlertDialogContent({
 }) {
   const { open, setOpen } = useAlertDialogContext();
   const [mounted, setMounted] = React.useState(false);
-  const dialogRef = React.useRef<HTMLDialogElement>(null);
+  const contentRef = React.useRef<HTMLDivElement>(null);
 
   React.useEffect(() => {
     setMounted(true);
   }, []);
 
   React.useEffect(() => {
-    const dialog = dialogRef.current;
-    if (!dialog) {
+    if (!open) {
       return;
     }
 
-    if (open && !dialog.open) {
-      dialog.showModal();
-    }
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
 
-    if (!open && dialog.open) {
-      dialog.close();
-    }
-  }, [open]);
+    const handleEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setOpen(false);
+      }
+    };
 
-  React.useEffect(() => {
-    const dialog = dialogRef.current;
-    if (!dialog) {
-      return;
-    }
-
-    const handleClose = () => setOpen(false);
-    const handleCancel = () => setOpen(false);
-
-    dialog.addEventListener("close", handleClose);
-    dialog.addEventListener("cancel", handleCancel);
+    window.addEventListener("keydown", handleEscape);
 
     return () => {
-      dialog.removeEventListener("close", handleClose);
-      dialog.removeEventListener("cancel", handleCancel);
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", handleEscape);
     };
-  }, [setOpen]);
+  }, [open, setOpen]);
 
-  if (!mounted) {
+  if (!mounted || !open) {
     return null;
   }
 
   return createPortal(
     <AlertDialogPortal>
-      <dialog ref={dialogRef} className="modal" role="alertdialog">
+      <div className="fixed inset-0 z-50 grid place-items-center p-4">
+        <AlertDialogOverlay onClick={() => setOpen(false)} />
         <div
+          ref={contentRef}
+          role="alertdialog"
+          aria-modal="true"
           className={cn(
-            "modal-box w-full",
-            size === "sm" ? "max-w-xs" : "max-w-lg",
+            "relative z-10 w-full rounded-xl border border-border bg-popover p-6 text-popover-foreground shadow-xl",
+            size === "sm" ? "max-w-sm" : "max-w-lg",
             className,
           )}
           {...props}
         >
           {children}
         </div>
-        <form method="dialog" className="modal-backdrop">
-          <button type="submit" aria-label="close dialog">
-            close
-          </button>
-        </form>
-      </dialog>
+      </div>
     </AlertDialogPortal>,
     document.body,
   );
 }
 
 function AlertDialogHeader({ className, ...props }: React.ComponentProps<"div">) {
-  return <div className={cn("space-y-2 text-center sm:text-left", className)} {...props} />;
+  return (
+    <div className={cn("space-y-2 text-center sm:text-left", className)} {...props} />
+  );
 }
 
 function AlertDialogFooter({ className, ...props }: React.ComponentProps<"div">) {
@@ -208,14 +203,14 @@ function AlertDialogTitle({ className, ...props }: React.ComponentProps<"h3">) {
 }
 
 function AlertDialogDescription({ className, ...props }: React.ComponentProps<"div">) {
-  return <div className={cn("text-sm text-base-content/70", className)} {...props} />;
+  return <div className={cn("text-sm text-muted-foreground", className)} {...props} />;
 }
 
 function AlertDialogMedia({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       className={cn(
-        "mb-2 inline-flex h-16 w-16 items-center justify-center rounded-lg bg-base-200",
+        "mb-2 inline-flex h-16 w-16 items-center justify-center rounded-xl bg-muted",
         className,
       )}
       {...props}

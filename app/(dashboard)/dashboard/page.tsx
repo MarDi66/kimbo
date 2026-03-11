@@ -1,10 +1,25 @@
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
+import {
+  ArrowRight,
+  GearSix,
+  ListBullets,
+  Plus,
+  VideoCamera,
+} from "@phosphor-icons/react/ssr";
 import { createClient } from "@/lib/supabase/server";
 import type { Profile } from "@/types/database";
 import { CrawlerStats } from "@/components/dashboard/crawler-stats";
-import { ChevronRight, List, Plus, Settings, Video } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 
 export default async function DashboardPage() {
   const supabase = await createClient();
@@ -16,34 +31,29 @@ export default async function DashboardPage() {
     redirect("/login");
   }
 
-  // Fetch user profile
   const { data: profile } = await supabase
     .from("profiles")
     .select("*")
     .eq("id", user.id)
     .single<Profile>();
 
-  // Fetch user's videos count
   const { count: videosCount } = await supabase
     .from("videos")
     .select("*", { count: "exact", head: true })
     .eq("user_id", user.id);
 
-  // Fetch published videos count
   const { count: publishedCount } = await supabase
     .from("videos")
     .select("*", { count: "exact", head: true })
     .eq("user_id", user.id)
     .eq("status", "published");
 
-  // Fetch draft videos count
   const { count: draftCount } = await supabase
     .from("videos")
     .select("*", { count: "exact", head: true })
     .eq("user_id", user.id)
     .eq("status", "draft");
 
-  // Fetch crawler stats - aggregate by bot_name
   const { data: crawlerData } = await supabase
     .from("crawler_logs")
     .select(
@@ -56,7 +66,6 @@ export default async function DashboardPage() {
     .eq("videos.user_id", user.id)
     .order("timestamp", { ascending: false });
 
-  // Process crawler data into stats
   const crawlerStatsMap = new Map<
     string,
     { bot_name: string; visit_count: number; last_visit: string }
@@ -68,8 +77,9 @@ export default async function DashboardPage() {
     for (const log of crawlerData as CrawlerLogRow[]) {
       const botName = log.bot_name || "Unknown";
       const existing = crawlerStatsMap.get(botName);
+
       if (existing) {
-        existing.visit_count++;
+        existing.visit_count += 1;
       } else {
         crawlerStatsMap.set(botName, {
           bot_name: botName,
@@ -88,7 +98,6 @@ export default async function DashboardPage() {
     0,
   );
 
-  // Calculate AI bot visits specifically
   const AI_BOTS = [
     "ChatGPT",
     "GPTBot",
@@ -106,22 +115,22 @@ export default async function DashboardPage() {
 
   const stats = [
     {
-      label: "Total Videos",
+      label: "Total videos",
       value: videosCount || 0,
-      className: "text-base-content",
+      className: "text-foreground",
     },
     {
       label: "Published",
       value: publishedCount || 0,
-      className: "text-success",
+      className: "text-emerald-700 dark:text-emerald-300",
     },
     {
       label: "Drafts",
       value: draftCount || 0,
-      className: "text-warning",
+      className: "text-amber-700 dark:text-amber-300",
     },
     {
-      label: "AI Bot Visits",
+      label: "AI bot visits",
       value: aiBotVisits,
       className: "text-primary",
     },
@@ -132,134 +141,105 @@ export default async function DashboardPage() {
       href: "/dashboard/videos/new",
       title: "Import YouTube Video",
       description: "Create a hybrid page",
-      icon: (
-        <Plus className="h-5 w-5" />
-      ),
+      icon: <Plus className="h-5 w-5" />,
     },
     {
       href: "/dashboard/videos",
       title: "Manage Videos",
       description: "View all your pages",
-      icon: (
-        <List className="h-5 w-5" />
-      ),
+      icon: <ListBullets className="h-5 w-5" />,
     },
     {
       href: "/dashboard/settings",
       title: "Settings",
       description: "Configure your profile",
-      icon: (
-        <Settings className="h-5 w-5" />
-      ),
+      icon: <GearSix className="h-5 w-5" />,
     },
   ];
 
   return (
-    <div className="space-y-4 sm:space-y-6 md:space-y-8">
-      {/* Welcome Section */}
+    <div className="space-y-6 sm:space-y-8">
       <div>
-        <h1 className="text-xl font-bold text-base-content sm:text-2xl">
+        <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
           Welcome back, {profile?.display_name || profile?.username || "there"}!
         </h1>
-        <p className="mt-1 text-sm text-base-content/70 sm:text-base">
+        <p className="mt-1 text-sm text-muted-foreground sm:text-base">
           Here&apos;s an overview of your Kimbo dashboard.
         </p>
       </div>
 
-      {/* Stats Grid */}
       <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         {stats.map((stat) => (
-          <div
-            key={stat.label}
-            className="card card-border border-base-300/50 bg-base-100"
-          >
-            <div className="pb-2 p-3 sm:p-6 sm:pb-2">
-              <div className="text-xs sm:text-sm">
-                {stat.label}
-              </div>
-            </div>
-            <div className="p-3 pt-0 sm:p-6 sm:pt-0">
-              <p className={`text-2xl font-bold ${stat.className} sm:text-3xl`}>
+          <Card key={stat.label} className="border-border/70 bg-card/80 backdrop-blur">
+            <CardHeader className="p-4 pb-2 sm:p-6 sm:pb-2">
+              <CardDescription className="text-xs sm:text-sm">{stat.label}</CardDescription>
+            </CardHeader>
+            <CardContent className="p-4 pt-0 sm:p-6 sm:pt-0">
+              <p className={`text-2xl font-semibold tracking-tight sm:text-3xl ${stat.className}`}>
                 {stat.value}
               </p>
-            </div>
-          </div>
+            </CardContent>
+          </Card>
         ))}
       </div>
 
-      {/* Main Content Grid */}
       <div className="grid gap-4 sm:gap-6 lg:grid-cols-2">
-        {/* Quick Actions */}
-        <div className="card card-border border-base-300/50 bg-base-100">
-          <div className="p-4 sm:p-6">
-            <div className="text-lg sm:text-xl">Quick Actions</div>
-            <div className="text-sm">
-              Common tasks to get you started
-            </div>
-          </div>
-          <div className="p-4 pt-0 sm:p-6 sm:pt-0">
+        <Card className="border-border/70 bg-card/80 backdrop-blur">
+          <CardHeader>
+            <CardTitle>Quick Actions</CardTitle>
+            <CardDescription>Common tasks to get you started.</CardDescription>
+          </CardHeader>
+          <CardContent>
             <div className="space-y-2 sm:space-y-3">
               {quickActions.map((action) => (
                 <Link
                   key={action.href}
                   href={action.href}
-                  className="flex items-center gap-3 rounded-lg border border-base-300/50 p-3 transition-colors hover:bg-base-200 sm:p-4"
+                  className="flex items-center gap-3 rounded-xl border border-border bg-background/70 p-3 transition-colors hover:bg-accent hover:text-accent-foreground sm:p-4"
                 >
-                  <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/10 text-primary sm:h-10 sm:w-10">
+                  <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary/10 text-primary sm:h-10 sm:w-10">
                     {action.icon}
                   </div>
                   <div className="min-w-0 flex-1">
-                    <p className="text-sm font-medium text-base-content sm:text-base">
-                      {action.title}
-                    </p>
-                    <p className="text-xs text-base-content/70 sm:text-sm">
+                    <p className="text-sm font-medium sm:text-base">{action.title}</p>
+                    <p className="text-xs text-muted-foreground sm:text-sm">
                       {action.description}
                     </p>
                   </div>
+                  <ArrowRight className="size-4 text-muted-foreground" />
                 </Link>
               ))}
             </div>
-          </div>
-        </div>
+          </CardContent>
+        </Card>
 
-        {/* Crawler Stats */}
         <CrawlerStats stats={crawlerStats} totalVisits={totalCrawlerVisits} />
       </div>
 
-      {/* Recent Videos */}
-      {(videosCount || 0) > 0 && (
-        <div className="card card-border border-base-300/50 bg-base-100">
-          <div className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+      {(videosCount || 0) > 0 ? (
+        <Card className="border-border/70 bg-card/80 backdrop-blur">
+          <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:space-y-0">
             <div>
-              <div className="text-lg sm:text-xl">
-                Recent Videos
-              </div>
-              <div className="text-sm">
-                Your latest hybrid pages
-              </div>
+              <CardTitle>Recent Videos</CardTitle>
+              <CardDescription>Your latest hybrid pages.</CardDescription>
             </div>
-            <Link href="/dashboard/videos" className="btn w-full sm:w-auto">
-              View All
-            </Link>
-          </div>
-          <div className="p-4 pt-0 sm:p-6 sm:pt-0">
+            <Button asChild variant="outline" className="w-full sm:w-auto">
+              <Link href="/dashboard/videos">View all</Link>
+            </Button>
+          </CardHeader>
+          <CardContent>
             <RecentVideosList userId={user.id} />
-          </div>
-        </div>
-      )}
-
-      {/* Getting Started Guide */}
-      {(videosCount || 0) === 0 && (
-        <div className="border-primary/20 bg-primary/5">
-          <div className="p-4 sm:p-6">
-            <div className="text-lg text-primary sm:text-xl">
-              Getting Started with Kimbo
-            </div>
-            <div className="text-sm">
-              Follow these steps to make your first video discoverable by AI
-            </div>
-          </div>
-          <div className="p-4 pt-0 sm:p-6 sm:pt-0">
+          </CardContent>
+        </Card>
+      ) : (
+        <Card className="border-primary/20 bg-primary/5">
+          <CardHeader>
+            <CardTitle className="text-primary">Getting Started with Kimbo</CardTitle>
+            <CardDescription>
+              Follow these steps to make your first video discoverable by AI.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-6">
             <ol className="space-y-4">
               {[
                 {
@@ -270,46 +250,44 @@ export default async function DashboardPage() {
                 {
                   step: 2,
                   title: "Define the target question",
-                  description: "What specific question does your video answer?",
+                  description: "Decide what specific query the page should answer.",
                 },
                 {
                   step: 3,
-                  title: "Add your content",
-                  description:
-                    "Write an introduction, key takeaways, and steps.",
+                  title: "Refine the hybrid page",
+                  description: "Edit transcript-backed sections until the answer is clear.",
                 },
                 {
                   step: 4,
-                  title: "Publish your Hybrid Page",
-                  description: "Make it live and discoverable by AI bots.",
+                  title: "Publish and track visibility",
+                  description: "Make the page public and monitor crawler traffic over time.",
                 },
               ].map((item) => (
-                <li key={item.step} className="flex items-start gap-2 sm:gap-3">
-                  <span className="badge mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-content">
+                <li key={item.step} className="flex items-start gap-3">
+                  <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-semibold text-primary-foreground">
                     {item.step}
                   </span>
-                  <span className="text-xs sm:text-sm">
-                    <strong className="text-base-content">{item.title}</strong>
-                    <span className="text-base-content/70">
-                      {" "}
-                      — {item.description}
-                    </span>
-                  </span>
+                  <div className="text-sm">
+                    <p className="font-medium">{item.title}</p>
+                    <p className="text-muted-foreground">{item.description}</p>
+                  </div>
                 </li>
               ))}
             </ol>
-            <Link href="/dashboard/videos/new" className="btn mt-4 w-full sm:mt-6 sm:w-auto">
-              <Plus className="mr-2 h-4 w-4" />
-              Add Your First Video
-            </Link>
-          </div>
-        </div>
+
+            <Button asChild className="w-full sm:w-auto">
+              <Link href="/dashboard/videos/new">
+                <Plus className="size-4" />
+                Add your first video
+              </Link>
+            </Button>
+          </CardContent>
+        </Card>
       )}
     </div>
   );
 }
 
-// Server component for recent videos list
 async function RecentVideosList({ userId }: { userId: string }) {
   const supabase = await createClient();
 
@@ -331,11 +309,7 @@ async function RecentVideosList({ userId }: { userId: string }) {
     .overrideTypes<RecentVideo[]>();
 
   if (!videos || videos.length === 0) {
-    return (
-      <p className="text-sm text-base-content/70">
-        No videos yet. Add your first one!
-      </p>
-    );
+    return <p className="text-sm text-muted-foreground">No videos yet. Add your first one.</p>;
   }
 
   return (
@@ -344,38 +318,44 @@ async function RecentVideosList({ userId }: { userId: string }) {
         <Link
           key={video.id}
           href={`/dashboard/videos/${video.id}`}
-          className="flex items-center gap-3 rounded-lg border border-base-300/50 p-3 transition-colors hover:bg-base-200 sm:gap-4"
+          className="flex items-center gap-3 rounded-xl border border-border bg-background/70 p-3 transition-colors hover:bg-accent hover:text-accent-foreground sm:gap-4"
         >
           {video.thumbnail_url ? (
             <Image
               src={video.thumbnail_url}
               alt={video.title}
-              className="h-16 w-28 shrink-0 rounded-md object-cover"
+              className="h-16 w-28 shrink-0 rounded-xl object-cover"
               width={112}
               height={64}
             />
           ) : (
-            <div className="flex h-16 w-28 shrink-0 items-center justify-center rounded-md bg-base-200">
-              <Video className="h-6 w-6 text-base-content/70 sm:h-8 sm:w-8" />
+            <div className="flex h-16 w-28 shrink-0 items-center justify-center rounded-xl bg-muted">
+              <VideoCamera className="h-6 w-6 text-muted-foreground sm:h-8 sm:w-8" />
             </div>
           )}
+
           <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-medium text-base-content sm:text-base">
-              {video.title}
-            </p>
+            <p className="truncate text-sm font-medium sm:text-base">{video.title}</p>
             <div className="mt-1 flex flex-wrap items-center gap-1.5 sm:gap-2">
-              <span
-                className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ${
+              <Badge
+                variant={
                   video.status === "published"
-                    ? "bg-success/15 text-success"
+                    ? "default"
                     : video.status === "draft"
-                      ? "bg-warning/15 text-warning"
-                      : "bg-base-200 text-base-content/70"
-                }`}
+                      ? "secondary"
+                      : "outline"
+                }
+                className={
+                  video.status === "published"
+                    ? "border-emerald-500/20 bg-emerald-500/10 text-emerald-700 hover:bg-emerald-500/10 dark:text-emerald-300"
+                    : video.status === "draft"
+                      ? "border-amber-500/20 bg-amber-500/10 text-amber-700 hover:bg-amber-500/10 dark:text-amber-300"
+                      : ""
+                }
               >
                 {video.status}
-              </span>
-              <span className="badge text-xs text-base-content/70 whitespace-nowrap">
+              </Badge>
+              <span className="text-xs text-muted-foreground">
                 {new Date(video.created_at).toLocaleDateString(undefined, {
                   month: "short",
                   day: "numeric",
@@ -384,7 +364,8 @@ async function RecentVideosList({ userId }: { userId: string }) {
               </span>
             </div>
           </div>
-          <ChevronRight className="h-4 w-4 shrink-0 text-base-content/70 sm:h-5 sm:w-5" />
+
+          <ArrowRight className="h-4 w-4 shrink-0 text-muted-foreground sm:h-5 sm:w-5" />
         </Link>
       ))}
     </div>

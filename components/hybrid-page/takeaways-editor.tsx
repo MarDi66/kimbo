@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import { updateHybridPageTakeaways } from "@/app/(dashboard)/dashboard/videos/actions";
 import { toast } from "sonner";
-import { Plus, Trash2 } from "lucide-react";
+import { Plus, Trash } from "@phosphor-icons/react";
 
 interface TakeawaysEditorProps {
   videoId: string;
@@ -77,7 +77,7 @@ export function TakeawaysEditor({
               onClick={() => removeTakeaway(index)}
               className="btn btn-ghost h-8 w-8 shrink-0 text-error sm:h-9 sm:w-9"
             >
-              <Trash2 className="h-4 w-4" />
+              <Trash className="h-4 w-4" />
             </button>
           </div>
         ))}

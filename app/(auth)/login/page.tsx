@@ -1,8 +1,7 @@
 import Link from "next/link";
 import { LoginForm } from "@/components/auth/login-form";
 import { Metadata } from "next";
-import { Layers3 } from "lucide-react";
-import Image from "next/image";
+import { BrandLink } from "@/components/site/brand-link";
 
 export const metadata: Metadata = {
   title: "Log in",
@@ -17,43 +16,31 @@ export default async function LoginPage({
   const errorMessage = resolvedSearchParams.error
     ? decodeURIComponent(resolvedSearchParams.error)
     : null;
+
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-base-100 px-4">
-      {/* Background gradient */}
+    <div className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden px-4 py-12">
       <div className="pointer-events-none absolute inset-0 overflow-hidden">
-        <div className="absolute -top-1/2 left-1/2 h-200 w-200 -translate-x-1/2 rounded-full bg-primary/5 blur-3xl" />
+        <div className="absolute -top-24 left-1/2 h-[30rem] w-[30rem] -translate-x-1/2 rounded-full bg-primary/10 blur-3xl" />
+        <div className="absolute bottom-0 right-0 h-80 w-80 translate-x-1/4 rounded-full bg-muted blur-3xl" />
       </div>
 
-      <div className="relative z-10 w-full max-w-sm space-y-8">
-        {/* Logo */}
-        <div className="text-center">
-          <Link
-            href="/"
-            className="inline-flex items-center gap-2 text-2xl font-bold text-base-content"
-          >
-            <Image src="/kimbo_logo.webp" alt="Kimbo Logo" width={100} height={100} className="h-16 w-16" />
-            Kimbo
-          </Link>
+      <div className="relative z-10 w-full max-w-md space-y-8">
+        <div className="flex justify-center">
+          <BrandLink className="text-center" imageClassName="h-14 w-14 rounded-2xl" />
         </div>
 
-        {/* Error message */}
         {errorMessage && (
-          <div className="rounded-lg border border-error/50 bg-error/10 p-4">
-            <p className="text-sm text-error">{errorMessage}</p>
+          <div className="rounded-xl border border-destructive/20 bg-destructive/10 px-4 py-3">
+            <p className="text-sm text-destructive">{errorMessage}</p>
           </div>
         )}
 
-        {/* Login Form */}
         <LoginForm />
 
-        {/* Footer links */}
-        <p className="text-center text-sm text-base-content/70">
-          Don&apos;t have an account?{" "}
-          <Link
-            href="/login"
-            className="link link-hover link-primary font-medium no-underline"
-          >
-            Sign up for free
+        <p className="text-center text-sm text-muted-foreground">
+          We&apos;ll email you a one-time code so you can sign in without a password.{" "}
+          <Link href="/" className="font-medium text-foreground underline-offset-4 hover:underline">
+            Back to homepage
           </Link>
         </p>
       </div>

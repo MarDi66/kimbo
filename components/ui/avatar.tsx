@@ -3,15 +3,13 @@ import { cn } from "@/lib/utils";
 
 function Avatar({ className, ...props }: React.ComponentProps<"span">) {
   return (
-    <span className="avatar">
-      <span
-        className={cn(
-          "relative inline-flex size-10 overflow-hidden rounded-full bg-base-200",
-          className,
-        )}
-        {...props}
-      />
-    </span>
+    <span
+      className={cn(
+        "relative inline-flex size-10 shrink-0 overflow-hidden rounded-full border border-border/60 bg-muted",
+        className,
+      )}
+      {...props}
+    />
   );
 }
 
@@ -40,7 +38,7 @@ function AvatarFallback({ className, ...props }: React.ComponentProps<"span">) {
   return (
     <span
       className={cn(
-        "flex h-full w-full items-center justify-center text-sm font-medium text-base-content/70",
+        "flex h-full w-full items-center justify-center text-sm font-medium text-muted-foreground",
         className,
       )}
       {...props}

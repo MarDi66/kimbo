@@ -1,62 +1,59 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { Moon, Sun } from "lucide-react";
+import { useEffect, useState, useSyncExternalStore } from "react";
+import { Moon, Sun } from "@phosphor-icons/react";
+import { Button } from "@/components/ui/button";
 
-const STORAGE_KEY = "kimbo-theme";
-type KimboTheme = "emerald" | "kimbo";
+const STORAGE_KEY = "theme";
+type ThemeMode = "light" | "dark";
 
-function resolveTheme(): KimboTheme {
+function resolveTheme(): ThemeMode {
   if (typeof window === "undefined") {
-    return "emerald";
+    return "light";
   }
 
   const storedTheme = window.localStorage.getItem(STORAGE_KEY);
-  if (storedTheme === "emerald" || storedTheme === "kimbo") {
+  if (storedTheme === "light" || storedTheme === "dark") {
     return storedTheme;
   }
 
-  const htmlTheme = document.documentElement.getAttribute("data-theme");
-  if (htmlTheme === "emerald" || htmlTheme === "kimbo") {
-    return htmlTheme;
-  }
-
-  return window.matchMedia("(prefers-color-scheme: dark)").matches
-    ? "kimbo"
-    : "emerald";
+  return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
 }
 
-function applyTheme(theme: KimboTheme) {
-  document.documentElement.setAttribute("data-theme", theme);
+function applyTheme(theme: ThemeMode) {
+  document.documentElement.classList.toggle("dark", theme === "dark");
   window.localStorage.setItem(STORAGE_KEY, theme);
 }
 
+function subscribe() {
+  return () => {};
+}
+
 export function ThemeToggle() {
-  const [theme, setTheme] = useState<KimboTheme>(() => resolveTheme());
+  const [theme, setTheme] = useState<ThemeMode>(() => resolveTheme());
+  const mounted = useSyncExternalStore(subscribe, () => true, () => false);
 
   useEffect(() => {
-    applyTheme(theme);
-  }, [theme]);
+    if (!mounted) {
+      return;
+    }
 
-  const isDark = theme === "kimbo";
+    applyTheme(theme);
+  }, [mounted, theme]);
+
+  const isDark = theme === "dark";
+  const label = isDark ? "Switch to light mode" : "Switch to dark mode";
 
   return (
-    <label
-      className="btn btn-ghost btn-circle swap swap-rotate"
-      aria-label="Toggle theme"
-      title="Toggle theme"
+    <Button
+      type="button"
+      variant="ghost"
+      size="icon"
+      aria-label={label}
+      title={label}
+      onClick={() => setTheme((currentTheme) => (currentTheme === "dark" ? "light" : "dark"))}
     >
-      <input
-        type="checkbox"
-        checked={isDark}
-        onChange={(event) => {
-          const nextTheme = event.target.checked ? "kimbo" : "emerald";
-          setTheme(nextTheme);
-          applyTheme(nextTheme);
-        }}
-      />
-      <Sun className="swap-off h-5 w-5" />
-      <Moon className="swap-on h-5 w-5" />
-    </label>
+      {mounted && isDark ? <Sun weight="duotone" className="size-5" /> : <Moon className="size-5" />}
+    </Button>
   );
 }

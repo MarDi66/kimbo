@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import { updateHybridPageConstraints } from "@/app/(dashboard)/dashboard/videos/actions";
 import { toast } from "sonner";
-import { AlertTriangle, Plus, Trash2 } from "lucide-react";
+import { Plus, Trash, Warning } from "@phosphor-icons/react";
 
 interface ConstraintsEditorProps {
   videoId: string;
@@ -64,7 +64,7 @@ export function ConstraintsEditor({
         {constraints.map((constraint, index) => (
           <div key={index} className="flex items-start gap-2 sm:items-center">
             <div className="mt-2 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-warning/15 text-warning sm:mt-0">
-              <AlertTriangle className="h-3.5 w-3.5" />
+              <Warning className="h-3.5 w-3.5" />
             </div>
             <input
               placeholder={`Note ${index + 1}: e.g., "Requires Node.js 18 or higher"`}
@@ -77,7 +77,7 @@ export function ConstraintsEditor({
               onClick={() => removeConstraint(index)}
               className="btn btn-ghost h-8 w-8 shrink-0 text-error sm:h-9 sm:w-9"
             >
-              <Trash2 className="h-4 w-4" />
+              <Trash className="h-4 w-4" />
             </button>
           </div>
         ))}

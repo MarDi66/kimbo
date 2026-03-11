@@ -12,13 +12,13 @@ import type { Profile, Video, HybridPage } from "@/types/database";
 import Image from "next/image";
 import { PublicPageAnalytics } from "@/components/analytics/public-page-analytics";
 import {
-  AlertTriangle,
+  ArrowSquareOut,
   Check,
-  CircleHelp,
-  ExternalLink,
   Play,
-  Youtube,
-} from "lucide-react";
+  Question,
+  Warning,
+  YoutubeLogo,
+} from "@phosphor-icons/react/ssr";
 
 type Params = Promise<{ username: string; slug: string }>;
 
@@ -662,7 +662,7 @@ export default async function HybridPageView({ params }: { params: Params }) {
 
             <div className="mt-4 flex flex-wrap items-center gap-2">
               <span className="badge inline-flex items-center rounded-full bg-primary/10 px-3 py-1 text-xs font-medium text-primary sm:px-4 sm:py-1.5 sm:text-sm">
-                <CircleHelp className="mr-1.5 h-3.5 w-3.5 sm:mr-2 sm:h-4 sm:w-4" />
+                <Question className="mr-1.5 h-3.5 w-3.5 sm:mr-2 sm:h-4 sm:w-4" />
                 {video.target_question}
               </span>
               {transcriptWordCount > 0 && (
@@ -707,7 +707,7 @@ export default async function HybridPageView({ params }: { params: Params }) {
                 className="btn btn-outline btn-sm inline-flex items-center gap-1.5 rounded-full px-3 text-xs sm:px-4 sm:text-sm"
               >
                 Open markdown
-                <ExternalLink className="h-3.5 w-3.5" />
+                <ArrowSquareOut className="h-3.5 w-3.5" />
               </Link>
             </div>
 
@@ -1066,7 +1066,7 @@ export default async function HybridPageView({ params }: { params: Params }) {
                             className="link link-hover link-primary flex items-center justify-between text-sm font-medium no-underline sm:text-base"
                           >
                             <span className="truncate">{tool.name}</span>
-                            <ExternalLink className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" />
+                            <ArrowSquareOut className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" />
                           </a>
                         ) : (
                           <span className="text-sm font-medium text-base-content sm:text-base">
@@ -1093,7 +1093,7 @@ export default async function HybridPageView({ params }: { params: Params }) {
                         key={index}
                         className="flex items-start gap-2 text-sm text-warning sm:text-base"
                       >
-                        <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" />
+                        <Warning className="mt-0.5 h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" />
                         <span>{constraint}</span>
                       </li>
                     ))}
@@ -1227,7 +1227,7 @@ export default async function HybridPageView({ params }: { params: Params }) {
                     }`}
                   >
                     {provider === "youtube" ? (
-                      <Youtube className="h-4 w-4 sm:h-5 sm:w-5" />
+                      <YoutubeLogo className="h-4 w-4 sm:h-5 sm:w-5" />
                     ) : (
                       <Play className="h-4 w-4 sm:h-5 sm:w-5" />
                     )}

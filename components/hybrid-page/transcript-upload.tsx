@@ -8,13 +8,13 @@ import {
   type ActionState,
 } from "@/app/(dashboard)/dashboard/videos/actions";
 import {
-  ChevronDown,
+  CaretDown,
   FileText,
-  FileUp,
-  Loader2,
-  RefreshCw,
-  Trash2,
-} from "lucide-react";
+  SpinnerGap,
+  ArrowClockwise,
+  Trash,
+  UploadSimple,
+} from "@phosphor-icons/react";
 
 interface TranscriptUploadProps {
   videoId: string;
@@ -141,7 +141,7 @@ export function TranscriptUpload({
                   <FileText className="h-4 w-4" />
                   {showTranscript ? "Hide Transcript" : "View Transcript"}
                 </span>
-                <ChevronDown
+                <CaretDown
                   className={`h-4 w-4 transition-transform ${showTranscript ? "rotate-180" : ""}`}
                 />
               </button>
@@ -175,12 +175,12 @@ export function TranscriptUpload({
                   >
                     {isPending ? (
                       <>
-                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                        <SpinnerGap className="mr-2 h-4 w-4 animate-spin" />
                         Uploading...
                       </>
                     ) : (
                       <>
-                        <RefreshCw className="mr-2 h-4 w-4" />
+                        <ArrowClockwise className="mr-2 h-4 w-4" />
                         Replace Transcript
                       </>
                     )}
@@ -195,12 +195,12 @@ export function TranscriptUpload({
               >
                 {isClearing ? (
                   <>
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    <SpinnerGap className="mr-2 h-4 w-4 animate-spin" />
                     Clearing...
                   </>
                 ) : (
                   <>
-                    <Trash2 className="mr-2 h-4 w-4" />
+                    <Trash className="mr-2 h-4 w-4" />
                     Clear
                   </>
                 )}
@@ -233,9 +233,9 @@ export function TranscriptUpload({
               <div className="space-y-3">
                 <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-base-200">
                   {isPending ? (
-                    <Loader2 className="h-6 w-6 animate-spin text-primary" />
+                    <SpinnerGap className="h-6 w-6 animate-spin text-primary" />
                   ) : (
-                    <FileUp className="h-6 w-6 text-base-content/70" />
+                    <UploadSimple className="h-6 w-6 text-base-content/70" />
                   )}
                 </div>
                 <div>

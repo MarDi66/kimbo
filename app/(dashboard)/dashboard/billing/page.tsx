@@ -8,6 +8,8 @@ import {
   createBillingPortalSession,
   createProCheckoutSession,
 } from "@/app/(dashboard)/dashboard/billing/actions";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 export const metadata: Metadata = {
   title: "Billing | Kimbo",
@@ -61,104 +63,112 @@ export default async function BillingPage({
   return (
     <div className="space-y-4 sm:space-y-6">
       <div>
-        <h1 className="text-xl font-bold text-base-content sm:text-2xl">Billing</h1>
-        <p className="mt-1 text-sm text-base-content/70 sm:text-base">
+        <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Billing</h1>
+        <p className="mt-1 text-sm text-muted-foreground sm:text-base">
           Manage your subscription and AI usage limits.
         </p>
       </div>
 
-      {params?.checkout === "success" && (
-        <div role="alert" className="rounded-lg border border-success/30 bg-success/10 p-3 text-sm text-success">
+      {params?.checkout === "success" ? (
+        <div
+          role="alert"
+          className="rounded-xl border border-emerald-500/20 bg-emerald-500/10 p-3 text-sm text-emerald-700 dark:text-emerald-300"
+        >
           Your upgrade is being processed. Subscription status updates in a few seconds.
         </div>
-      )}
-      {params?.checkout === "cancel" && (
-        <div role="alert" className="rounded-lg border border-warning/30 bg-warning/10 p-3 text-sm text-warning">
+      ) : null}
+
+      {params?.checkout === "cancel" ? (
+        <div
+          role="alert"
+          className="rounded-xl border border-amber-500/20 bg-amber-500/10 p-3 text-sm text-amber-700 dark:text-amber-300"
+        >
           Checkout canceled. Your plan has not changed.
         </div>
-      )}
-      {params?.billing_error === "missing_customer" && (
-        <div role="alert" className="rounded-lg border border-error/30 bg-error/10 p-3 text-sm text-error">
+      ) : null}
+
+      {params?.billing_error === "missing_customer" ? (
+        <div
+          role="alert"
+          className="rounded-xl border border-destructive/20 bg-destructive/10 p-3 text-sm text-destructive"
+        >
           No Stripe customer record found for your account. Start checkout first to create one.
         </div>
-      )}
+      ) : null}
 
       <section className="grid gap-4 lg:grid-cols-2">
-        <article className="card card-border border-base-300/60 bg-base-100">
-          <div className="card-body gap-3">
-            <p className="text-sm text-base-content/70">Current plan</p>
-            <p className="text-2xl font-bold text-base-content">{currentPlan.name}</p>
-            <p className="text-sm text-base-content/70">
-              ${currentPlan.priceMonthlyUsd}/month
-            </p>
-            {subscription?.status && (
-              <p className="text-sm text-base-content/80">
-                Subscription status:{" "}
-                <span className="font-medium">{subscription.status}</span>
+        <Card className="border-border/70 bg-card/80 backdrop-blur">
+          <CardHeader className="pb-3">
+            <p className="text-sm text-muted-foreground">Current plan</p>
+            <CardTitle className="text-2xl">{currentPlan.name}</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            <p className="text-sm text-muted-foreground">${currentPlan.priceMonthlyUsd}/month</p>
+            {subscription?.status ? (
+              <p className="text-sm text-foreground/80">
+                Subscription status: <span className="font-medium">{subscription.status}</span>
               </p>
-            )}
-            {periodEndLabel && (
-              <p className="text-sm text-base-content/70">
+            ) : null}
+            {periodEndLabel ? (
+              <p className="text-sm text-muted-foreground">
                 {isPro ? "Current period ends" : "Free period resets"} on {periodEndLabel}.
               </p>
-            )}
-          </div>
-        </article>
+            ) : null}
+          </CardContent>
+        </Card>
 
-        <article className="card card-border border-base-300/60 bg-base-100">
-          <div className="card-body gap-4">
-            <p className="text-sm text-base-content/70">AI credits</p>
+        <Card className="border-border/70 bg-card/80 backdrop-blur">
+          <CardHeader className="pb-3">
+            <p className="text-sm text-muted-foreground">AI credits</p>
+            <CardTitle className="text-2xl">
+              {quota ? `${quota.creditsUsed}/${quota.creditsLimit}` : "Unavailable"}
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
             {quota ? (
               <>
-                <p className="text-2xl font-bold text-base-content">
-                  {quota.creditsUsed}/{quota.creditsLimit}
-                </p>
-                <progress
-                  className="progress progress-primary w-full"
-                  value={usagePercent}
-                  max={100}
-                />
-                <p className="text-sm text-base-content/70">
+                <progress className="progress w-full" value={usagePercent} max={100} />
+                <p className="text-sm text-muted-foreground">
                   {quota.creditsRemaining} credits left. Rate limit: {quota.rpmLimit} requests/min.
                 </p>
               </>
             ) : (
-              <p className="text-sm text-base-content/70">
+              <p className="text-sm text-muted-foreground">
                 Usage data is temporarily unavailable.
               </p>
             )}
-          </div>
-        </article>
+          </CardContent>
+        </Card>
       </section>
 
-      <section className="card card-border border-base-300/60 bg-base-100">
-        <div className="card-body gap-4">
+      <Card className="border-border/70 bg-card/80 backdrop-blur">
+        <CardContent className="space-y-4 p-6">
           {!isPro ? (
             <>
-              <p className="text-sm text-base-content/80">
+              <p className="text-sm text-foreground/80">
                 Upgrade to Pro for {BILLING_PLANS.pro.creditsPerPeriod} monthly AI credits and{" "}
                 {BILLING_PLANS.pro.requestsPerMinute} requests/min rate limit.
               </p>
               <form action={createProCheckoutSession}>
-                <button type="submit" className="btn btn-primary w-full sm:w-auto">
+                <Button type="submit" className="w-full sm:w-auto">
                   Upgrade to Pro (${BILLING_PLANS.pro.priceMonthlyUsd}/mo)
-                </button>
+                </Button>
               </form>
             </>
           ) : (
             <>
-              <p className="text-sm text-base-content/80">
+              <p className="text-sm text-foreground/80">
                 Manage payment methods, invoices, and cancellation from Stripe.
               </p>
               <form action={createBillingPortalSession}>
-                <button type="submit" className="btn w-full sm:w-auto">
+                <Button type="submit" variant="outline" className="w-full sm:w-auto">
                   Manage Subscription
-                </button>
+                </Button>
               </form>
             </>
           )}
-        </div>
-      </section>
+        </CardContent>
+      </Card>
     </div>
   );
 }

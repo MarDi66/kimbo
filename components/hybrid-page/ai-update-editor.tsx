@@ -2,7 +2,7 @@
 
 import { FormEvent, useMemo, useState } from "react";
 import Link from "next/link";
-import { Loader2, Sparkles } from "lucide-react";
+import { SpinnerGap, Sparkle } from "@phosphor-icons/react";
 import {
   aiHybridUpdateResponseSchema,
   type HybridSection,
@@ -155,12 +155,12 @@ export function AIUpdateEditor({
             >
               {isLoading ? (
                 <>
-                  <Loader2 className="h-4 w-4 animate-spin" />
+                  <SpinnerGap className="h-4 w-4 animate-spin" />
                   Updating...
                 </>
               ) : (
                 <>
-                  <Sparkles className="h-4 w-4" />
+                  <Sparkle className="h-4 w-4" />
                   Send to AI
                 </>
               )}

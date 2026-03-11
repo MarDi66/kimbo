@@ -1,13 +1,15 @@
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import type { Metadata } from "next";
+import { ArrowLeft, EnvelopeSimple } from "@phosphor-icons/react/ssr";
 import { createClient } from "@/lib/supabase/server";
 import type { Profile } from "@/types/database";
 import { ProfileForm } from "@/components/settings/profile-form";
 import { AvatarUpload } from "@/components/settings/avatar-upload";
 import { DangerZone } from "@/components/settings/danger-zone";
 import { YoutubeConnectionCard } from "@/components/settings/youtube-connection-card";
-import { ArrowLeft, Mail } from "lucide-react";
+import { buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
   title: "Settings | Kimbo",
@@ -30,7 +32,6 @@ export default async function SettingsPage({
     redirect("/login");
   }
 
-  // Fetch user profile
   const { data: profile } = await supabase
     .from("profiles")
     .select("*")
@@ -53,40 +54,36 @@ export default async function SettingsPage({
 
   return (
     <div className="space-y-4 sm:space-y-6 md:space-y-8">
-      {/* Header */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-xl font-bold text-base-content sm:text-2xl">
-            Settings
-          </h1>
-          <p className="mt-1 text-sm text-base-content/70 sm:text-base">
-            Manage your profile and account preferences
+          <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Settings</h1>
+          <p className="mt-1 text-sm text-muted-foreground sm:text-base">
+            Manage your profile and account preferences.
           </p>
         </div>
         <Link
           href="/dashboard"
-          className="link link-hover inline-flex items-center text-sm text-base-content/70 no-underline"
+          className={cn(buttonVariants({ variant: "ghost" }), "w-full sm:w-auto")}
         >
           <ArrowLeft className="mr-1.5 h-4 w-4" />
           Back to Dashboard
         </Link>
       </div>
 
-      {/* Account Info Card */}
-      <div className="rounded-lg border border-base-300/50 bg-base-200/30 p-4">
+      <div className="rounded-2xl border border-border bg-card/70 p-4">
         <div className="flex items-center gap-3">
           <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/10 text-primary">
-            <Mail className="h-5 w-5" />
+            <EnvelopeSimple className="h-5 w-5" weight="duotone" />
           </div>
           <div>
-            <p className="text-sm font-medium text-base-content">Signed in as</p>
-            <p className="text-sm text-base-content/70">{user.email}</p>
+            <p className="text-sm font-medium">Signed in as</p>
+            <p className="text-sm text-muted-foreground">{user.email}</p>
           </div>
         </div>
       </div>
 
       {youtubeError ? (
-        <div className="rounded-lg border border-error/40 bg-error/10 p-4 text-sm text-error">
+        <div className="rounded-xl border border-destructive/20 bg-destructive/10 p-4 text-sm text-destructive">
           {youtubeError === "missing_scopes"
             ? "YouTube connection failed: required permissions were not granted. Please reconnect and allow all requested scopes."
             : youtubeError === "invalid_state"
@@ -99,16 +96,9 @@ export default async function SettingsPage({
         </div>
       ) : null}
 
-      {/* Profile Picture */}
       <AvatarUpload profile={profile} />
-
-      {/* YouTube Connection */}
       <YoutubeConnectionCard connection={youtubeConnection || null} />
-
-      {/* Profile Information */}
       <ProfileForm profile={profile} />
-
-      {/* Danger Zone */}
       <DangerZone username={profile.username} />
     </div>
   );

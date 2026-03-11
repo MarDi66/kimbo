@@ -1,7 +1,6 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { headers } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
 import type { Profile } from "@/types/database";
 
@@ -16,7 +15,7 @@ export async function loginWithOtp(
   formData: FormData,
 ): Promise<AuthState> {
   const supabase = await createClient();
-  const email = formData.get("email") as string;
+  const email = ((formData.get("email") as string) || "").trim();
 
   if (!email) {
     return { error: "Email is required" };
@@ -28,26 +27,18 @@ export async function loginWithOtp(
     return { error: "Please enter a valid email address" };
   }
 
-  // Get the actual host from headers to handle any port
-  const headersList = await headers();
-  const host = headersList.get("host");
-  const protocol = process.env.NODE_ENV === "development" ? "http" : "https";
-  const redirectUrl = `${protocol}://${host}/api/auth/callback`;
-
   const { error } = await supabase.auth.signInWithOtp({
     email,
-    options: {
-      emailRedirectTo: redirectUrl,
-    },
   });
 
   if (error) {
+    console.error("Failed to send login OTP:", error);
     return { error: error.message };
   }
 
   return {
     success: true,
-    message: "Check your email for the magic link!",
+    message: "We sent a 6-digit code to your email address.",
   };
 }
 

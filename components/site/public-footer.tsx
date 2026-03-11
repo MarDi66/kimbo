@@ -1,17 +1,34 @@
 import Link from "next/link";
+import { BrandLink } from "@/components/site/brand-link";
 
 export function PublicFooter() {
   return (
-    <footer className="border-t border-base-300 bg-base-200">
-      <div className="footer footer-center mx-auto max-w-6xl px-4 py-6 text-base-content/70 sm:footer-horizontal sm:justify-between">
-        <p className="text-sm">© {new Date().getFullYear()} Kimbo. All rights reserved.</p>
-        <nav className="grid grid-flow-col gap-4 text-sm">
-          <Link className="link link-hover" href="/videos">
+    <footer className="border-t border-border bg-background/80 backdrop-blur">
+      <div className="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-8 sm:px-6 md:flex-row md:items-center md:justify-between">
+        <div className="space-y-3">
+          <BrandLink
+            className="gap-2"
+            imageClassName="h-9 w-9 rounded-xl"
+            labelClassName="text-base"
+          />
+          <p className="max-w-sm text-sm text-muted-foreground">
+            AI-readable mirror pages for video creators who want visibility in search and LLMs.
+          </p>
+        </div>
+
+        <nav className="flex flex-wrap items-center gap-4 text-sm text-muted-foreground">
+          <Link className="transition-colors hover:text-foreground" href="/videos">
             Videos
           </Link>
-          <Link className="link link-hover" href="/login">
+          <Link className="transition-colors hover:text-foreground" href="/pricing">
+            Pricing
+          </Link>
+          <Link className="transition-colors hover:text-foreground" href="/login">
             Log in
           </Link>
+          <span className="text-xs text-muted-foreground md:pl-4">
+            © {new Date().getFullYear()} Kimbo
+          </span>
         </nav>
       </div>
     </footer>

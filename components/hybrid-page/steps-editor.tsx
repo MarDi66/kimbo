@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import { updateHybridPageSteps } from "@/app/(dashboard)/dashboard/videos/actions";
 import { toast } from "sonner";
-import { ChevronDown, ChevronUp, Plus, Trash2 } from "lucide-react";
+import { CaretDown, CaretUp, Plus, Trash } from "@phosphor-icons/react";
 
 interface Step {
   title: string;
@@ -96,7 +96,7 @@ export function StepsEditor({ videoId, initialSteps }: StepsEditorProps) {
                   disabled={index === 0}
                   className="btn btn-ghost h-7 w-7 text-base-content/70 sm:h-8 sm:w-8"
                 >
-                  <ChevronUp className="h-4 w-4" />
+                  <CaretUp className="h-4 w-4" />
                 </button>
                 <button
                   type="button"
@@ -104,14 +104,14 @@ export function StepsEditor({ videoId, initialSteps }: StepsEditorProps) {
                   disabled={index === steps.length - 1}
                   className="btn btn-ghost h-7 w-7 text-base-content/70 sm:h-8 sm:w-8"
                 >
-                  <ChevronDown className="h-4 w-4" />
+                  <CaretDown className="h-4 w-4" />
                 </button>
                 <button
                   type="button"
                   onClick={() => removeStep(index)}
                   className="btn btn-ghost h-7 w-7 text-error sm:h-8 sm:w-8"
                 >
-                  <Trash2 className="h-4 w-4" />
+                  <Trash className="h-4 w-4" />
                 </button>
               </div>
             </div>

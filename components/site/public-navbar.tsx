@@ -1,7 +1,12 @@
-import Image from "next/image";
+"use client";
+
 import Link from "next/link";
-import { Menu } from "lucide-react";
+import { useState } from "react";
+import { List, X } from "@phosphor-icons/react";
+import { BrandLink } from "@/components/site/brand-link";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
+import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
 const navItems = [
   { href: "/videos", label: "Videos" },
@@ -10,49 +15,71 @@ const navItems = [
 ];
 
 export function PublicNavbar() {
+  const [isOpen, setIsOpen] = useState(false);
+
   return (
-    <header className="border-b border-base-300 bg-base-100/95 backdrop-blur">
-      <div className="navbar mx-auto max-w-6xl px-4">
-        <div className="navbar-start">
-          <Link href="/" className="flex items-center gap-2 text-xl font-bold">
-            <Image
-              src="/kimbo_logo.webp"
-              alt="Kimbo Logo"
-              width={100}
-              height={100}
-              className="h-16 w-16"
-            />
-            <span>Kimbo</span>
-          </Link>
-        </div>
+    <header className="sticky top-0 z-40 border-b border-border bg-background/80 backdrop-blur">
+      <div className="mx-auto max-w-6xl px-4 sm:px-6">
+        <div className="flex h-16 items-center justify-between gap-4">
+          <BrandLink />
 
-        <div className="navbar-center hidden md:flex">
-          <ul className="menu menu-horizontal px-1">
+          <nav className="hidden items-center gap-1 md:flex">
             {navItems.map((item) => (
-              <li key={item.href}>
+              <Button key={item.href} variant="ghost" asChild className="px-3">
                 <Link href={item.href}>{item.label}</Link>
-              </li>
+              </Button>
             ))}
-          </ul>
+          </nav>
+
+          <div className="flex items-center gap-2">
+            <div className="hidden md:block">
+              <Button asChild>
+                <Link href="/login">Start free</Link>
+              </Button>
+            </div>
+
+            <ThemeToggle />
+
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              className="md:hidden"
+              aria-label={isOpen ? "Close menu" : "Open menu"}
+              onClick={() => setIsOpen((open) => !open)}
+            >
+              {isOpen ? <X className="size-5" /> : <List className="size-5" />}
+            </Button>
+          </div>
         </div>
 
-        <div className="navbar-end gap-2">
-          <ThemeToggle />
-
-          <div className="dropdown dropdown-end md:hidden">
-            <button tabIndex={0} className="btn btn-ghost btn-square" aria-label="Open menu">
-              <Menu className="h-5 w-5" />
-            </button>
-            <ul
-              tabIndex={0}
-              className="menu dropdown-content z-1 mt-3 w-40 rounded-box border border-base-300 bg-base-100 p-2 shadow"
-            >
+        <div
+          className={cn(
+            "grid overflow-hidden transition-[grid-template-rows,opacity] duration-200 md:hidden",
+            isOpen ? "grid-rows-[1fr] pb-4 opacity-100" : "grid-rows-[0fr] opacity-0",
+          )}
+        >
+          <div className="overflow-hidden">
+            <div className="rounded-2xl border border-border bg-card/80 p-2 shadow-sm backdrop-blur">
               {navItems.map((item) => (
-                <li key={item.href}>
-                  <Link href={item.href}>{item.label}</Link>
-                </li>
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  onClick={() => setIsOpen(false)}
+                  className="flex rounded-xl px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
+                >
+                  {item.label}
+                </Link>
               ))}
-            </ul>
+
+              <div className="mt-2 border-t border-border pt-2">
+                <Button className="w-full" asChild>
+                  <Link href="/login" onClick={() => setIsOpen(false)}>
+                    Start free
+                  </Link>
+                </Button>
+              </div>
+            </div>
           </div>
         </div>
       </div>

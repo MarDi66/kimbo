@@ -8,7 +8,17 @@ import {
   useState,
 } from "react";
 import { toast } from "sonner";
-import { Check, Loader2, X } from "lucide-react";
+import { CheckIcon, SpinnerGapIcon, XIcon } from "@phosphor-icons/react";
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import {
   updateProfile,
   checkUsernameAvailability,
@@ -155,24 +165,19 @@ export function ProfileForm({ profile }: ProfileFormProps) {
     usernameValidation.available === false && username !== profile.username;
 
   return (
-    <div className="border-base-300/50">
-      <div>
-        <div className="text-lg sm:text-xl">
-          Profile Information
-        </div>
-        <div className="text-sm">
-          Update your public profile information
-        </div>
-      </div>
-      <div>
+    <Card className="border-border/70 bg-card/80 backdrop-blur">
+      <CardHeader>
+        <CardTitle>Profile Information</CardTitle>
+        <CardDescription>Update your public profile information.</CardDescription>
+      </CardHeader>
+      <CardContent>
         <form action={formAction} className="space-y-4 sm:space-y-6">
-          {/* Username */}
           <div className="space-y-2">
             <label htmlFor="username" className="text-sm font-medium">
               Username
             </label>
             <div className="relative">
-              <input
+              <Input
                 id="username"
                 name="username"
                 value={username}
@@ -191,11 +196,11 @@ export function ProfileForm({ profile }: ProfileFormProps) {
               />
               <div className="absolute right-3 top-1/2 -translate-y-1/2">
                 {usernameValidation.checking ? (
-                  <Loader2 className="h-4 w-4 animate-spin text-base-content/70" />
+                  <SpinnerGapIcon className="h-4 w-4 animate-spin text-base-content/70" />
                 ) : usernameValidation.available === true ? (
-                  <Check className="h-4 w-4 text-green-500" />
+                  <CheckIcon className="h-4 w-4 text-green-500" />
                 ) : showUsernameError ? (
-                  <X className="h-4 w-4 text-error" />
+                  <XIcon className="h-4 w-4 text-error" />
                 ) : null}
               </div>
             </div>
@@ -220,7 +225,7 @@ export function ProfileForm({ profile }: ProfileFormProps) {
             <label htmlFor="display_name" className="text-sm font-medium">
               Display Name
             </label>
-            <input
+            <Input
               id="display_name"
               name="display_name"
               defaultValue={profile.display_name || ""}
@@ -239,7 +244,7 @@ export function ProfileForm({ profile }: ProfileFormProps) {
             <label htmlFor="bio" className="text-sm font-medium">
               Bio
             </label>
-            <textarea
+            <Textarea
               id="bio"
               name="bio"
               defaultValue={profile.bio || ""}
@@ -265,32 +270,30 @@ export function ProfileForm({ profile }: ProfileFormProps) {
             </div>
           </div>
 
-          {/* Error Display */}
           {state?.error && (
             <div className="rounded-lg bg-error/10 p-3 text-sm text-error">
               {state.error}
             </div>
           )}
 
-          {/* Submit Button */}
           <div className="flex justify-end">
-            <button
+            <Button
               type="submit"
               disabled={isPending || !isUsernameValid}
-              className="btn w-full sm:w-auto"
+              className="w-full sm:w-auto"
             >
               {isPending ? (
                 <>
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  <SpinnerGapIcon className="mr-2 h-4 w-4 animate-spin" />
                   Saving...
                 </>
               ) : (
                 "Save Changes"
               )}
-            </button>
+            </Button>
           </div>
         </form>
-      </div>
-    </div>
+      </CardContent>
+    </Card>
   );
 }

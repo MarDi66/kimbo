@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { Metadata } from "next";
-import { ArrowLeft, Layers3, Mail } from "lucide-react";
-import Image from "next/image";
+import { ArrowLeft, EnvelopeSimple } from "@phosphor-icons/react/ssr";
+import { BrandLink } from "@/components/site/brand-link";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 export const metadata: Metadata = {
   title: "Check your email",
@@ -9,55 +11,51 @@ export const metadata: Metadata = {
 
 export default function VerifyPage() {
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-base-100 px-4">
-      {/* Background gradient */}
+    <div className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden px-4 py-12">
       <div className="pointer-events-none absolute inset-0 overflow-hidden">
-        <div className="absolute -top-1/2 left-1/2 h-200 w-200 -translate-x-1/2 rounded-full bg-primary/5 blur-3xl" />
+        <div className="absolute -top-24 left-1/2 h-[30rem] w-[30rem] -translate-x-1/2 rounded-full bg-primary/10 blur-3xl" />
+        <div className="absolute bottom-0 right-0 h-80 w-80 translate-x-1/4 rounded-full bg-muted blur-3xl" />
       </div>
 
-      <div className="relative z-10 w-full max-w-sm space-y-8">
-        {/* Logo */}
-        <div className="text-center">
-          <Link
-            href="/"
-            className="inline-flex items-center gap-2 text-2xl font-bold text-base-content"
-          >
-            <Image src="/kimbo_logo.webp" alt="Kimbo Logo" width={100} height={100} className="h-16 w-16" />
-            Kimbo
-          </Link>
+      <div className="relative z-10 w-full max-w-md space-y-8">
+        <div className="flex justify-center">
+          <BrandLink imageClassName="h-14 w-14 rounded-2xl" />
         </div>
 
-        {/* Verify Card */}
-        <div className="w-full border-base-300/50 shadow-lg">
-          <div className="space-y-1 text-center mb-6">
-            <div className="text-2xl font-bold">
-              Check your email
+        <Card className="border-border/70 bg-card/90 shadow-xl backdrop-blur">
+          <CardHeader className="space-y-4 text-center">
+            <div className="mx-auto rounded-2xl bg-primary/10 p-4 text-primary">
+              <EnvelopeSimple className="size-8" weight="duotone" />
             </div>
-            <div>
-              We&apos;ve sent you a magic link to sign in
+            <div className="space-y-2">
+              <CardTitle className="text-2xl">Check your email</CardTitle>
+              <p className="text-sm text-muted-foreground">
+                We&apos;ve sent you a magic link to sign in.
+              </p>
             </div>
-          </div>
-          <div className="space-y-4">
-            <div className="rounded-lg bg-base-200/50 p-4 text-center">
-              <p className="text-sm text-base-content/70">
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="rounded-xl border border-border bg-background/70 p-4 text-center">
+              <p className="text-sm text-muted-foreground">
                 Click the link in your email to sign in to your account. If you
                 don&apos;t see it, check your spam folder.
               </p>
             </div>
 
-            <Link href="/login" className="btn h-11 w-full">
-              <ArrowLeft className="mr-2 h-4 w-4" />
-              Back to login
-            </Link>
-          </div>
-        </div>
+            <Button asChild className="h-11 w-full">
+              <Link href="/login">
+                <ArrowLeft className="size-4" />
+                Back to login
+              </Link>
+            </Button>
+          </CardContent>
+        </Card>
 
-        {/* Help text */}
-        <p className="text-center text-sm text-base-content/70">
+        <p className="text-center text-sm text-muted-foreground">
           Having trouble?{" "}
           <a
             href="mailto:support@kimbo.ai"
-            className="link link-hover link-primary font-medium no-underline"
+            className="font-medium text-foreground underline-offset-4 hover:underline"
           >
             Contact support
           </a>
