@@ -52,7 +52,7 @@ export default function RootLayout({
           } catch (_) {}`}
         </Script>
         {children}
-        <Toaster position="top-center" />
+        <Toaster position="top-center" richColors />
       </body>
     </html>
   );

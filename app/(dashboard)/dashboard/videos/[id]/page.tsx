@@ -5,7 +5,7 @@ import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
 import { getAiQuotaSnapshot } from "@/lib/billing/ai-usage";
 import type { HybridPage, Profile, Video } from "@/types/database";
-import { PublishToggle, TranscriptUpload, AIUpdateEditor } from "@/components/hybrid-page";
+import { PublishToggle, TranscriptUpload, SectionsEditor } from "@/components/hybrid-page";
 import { getHybridSections } from "@/lib/hybrid-sections";
 import { Badge } from "@/components/ui/badge";
 
@@ -123,7 +123,7 @@ export default async function VideoEditPage({ params }: VideoEditPageProps) {
         publicUrl={publicUrl}
       />
 
-      <AIUpdateEditor
+      <SectionsEditor
         videoId={video.id}
         initialSections={initialSections}
         isAiAvailable={isAiAvailable}

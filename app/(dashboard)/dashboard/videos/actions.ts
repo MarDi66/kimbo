@@ -20,6 +20,10 @@ import {
 } from "@/lib/ai/generate-hybrid-draft";
 import { addAiTokenUsage, consumeAiQuota } from "@/lib/billing/ai-usage";
 import type { Video } from "@/types/database";
+import {
+  storedHybridSectionsSchema,
+  type HybridSection,
+} from "@/types/hybrid-sections";
 
 export type ActionState = {
   error?: string;
@@ -1028,4 +1032,59 @@ export async function updateHybridPage(
   revalidatePath(`/dashboard/videos/${videoId}`);
 
   return { success: true, message: "Hybrid page saved" };
+}
+
+// ============================================================================
+// Save hybrid-page sections (unified JSON)
+// ============================================================================
+
+export async function updateHybridPageSections(
+  videoId: string,
+  sections: HybridSection[],
+): Promise<ActionState> {
+  const supabase = await createClient();
+
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    return { error: "Not authenticated" };
+  }
+
+  const parsed = storedHybridSectionsSchema.safeParse(sections);
+
+  if (!parsed.success) {
+    return { error: "Invalid sections data" };
+  }
+
+  const { data: video } = await supabase
+    .from("videos")
+    .select("id")
+    .eq("id", videoId)
+    .eq("user_id", user.id)
+    .single();
+
+  if (!video) {
+    return { error: "Video not found" };
+  }
+
+  const { error } = await supabase
+    .from("hybrid_pages")
+    .upsert(
+      {
+        video_id: videoId,
+        sections: parsed.data,
+        updated_at: new Date().toISOString(),
+      } as never,
+      { onConflict: "video_id" },
+    );
+
+  if (error) {
+    return { error: error.message };
+  }
+
+  revalidatePath(`/dashboard/videos/${videoId}`);
+
+  return { success: true, message: "Sections saved" };
 }
