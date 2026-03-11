@@ -7,6 +7,7 @@ import { getAiQuotaSnapshot } from "@/lib/billing/ai-usage";
 import type { HybridPage, Profile, Video } from "@/types/database";
 import { PublishToggle, TranscriptUpload, AIUpdateEditor } from "@/components/hybrid-page";
 import { getHybridSections } from "@/lib/hybrid-sections";
+import { Badge } from "@/components/ui/badge";
 
 export const metadata: Metadata = {
   title: "Edit Video",
@@ -136,12 +137,12 @@ export default async function VideoEditPage({ params }: VideoEditPageProps) {
             Source Transcript
           </h2>
           <div className="flex flex-wrap items-center gap-2">
-            <span className={captionsStatus.className}>{captionsStatus.label}</span>
-            <span>
+            <Badge className={captionsStatus.className}>{captionsStatus.label}</Badge>
+            <Badge>
               {video.transcript
                 ? `${transcriptWordCount.toLocaleString()} transcript words`
                 : "No transcript"}
-            </span>
+            </Badge>
           </div>
         </div>
         <TranscriptUpload videoId={video.id} transcript={video.transcript} />

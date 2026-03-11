@@ -112,21 +112,19 @@ export function TranscriptUpload({
     : 0;
 
   return (
-    <div className="border-base-300/50">
-      <div>
-        <div className="flex items-start justify-between">
-          <div>
-            <div className="sr-only">Transcript</div>
-            <div className="text-sm">
-              Upload an SRT file to add captions/transcript to your video
-            </div>
+    <div>
+      <div className="flex items-start justify-between mb-4">
+        <div>
+          <div className="sr-only">Transcript</div>
+          <div className="text-sm">
+            Upload an SRT file to add captions/transcript to your video
           </div>
-          {transcript && (
-            <span className="badge rounded-full bg-success/15 px-2 py-1 text-xs font-medium text-success">
-              {wordCount.toLocaleString()} words
-            </span>
-          )}
         </div>
+        {transcript && (
+          <span className="badge rounded-full bg-success/15 px-2 py-1 text-xs font-medium text-success">
+            {wordCount.toLocaleString()} words
+          </span>
+        )}
       </div>
       <div>
         {transcript ? (

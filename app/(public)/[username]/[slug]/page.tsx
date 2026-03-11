@@ -19,6 +19,7 @@ import {
   WarningIcon,
   YoutubeLogoIcon,
 } from "@phosphor-icons/react/ssr";
+import { Button } from "@/components/ui/button";
 
 type Params = Promise<{ username: string; slug: string }>;
 
@@ -809,16 +810,20 @@ export default async function HybridPageView({ params }: { params: Params }) {
                     Video
                   </h2>
                   {ctaUrl && (
-                    <a
-                      href={ctaUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className={`btn btn-xs rounded-full sm:btn-sm ${
-                        provider === "youtube" ? "btn-error" : "btn-primary"
-                      }`}
-                    >
-                      {ctaLabel}
-                    </a>
+                    <Button asChild variant={provider === "youtube" ? "destructive" : "default"} size="xs">
+                      <a
+                        href={ctaUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        {provider === "youtube" ? (
+                          <YoutubeLogoIcon className="h-4 w-4 sm:h-5 sm:w-5" />
+                        ) : (
+                          <PlayIcon className="h-4 w-4 sm:h-5 sm:w-5" />
+                        )}
+                        {ctaLabel}
+                      </a>
+                    </Button>
                   )}
                 </div>
 
@@ -1218,21 +1223,20 @@ export default async function HybridPageView({ params }: { params: Params }) {
                   Watch the full video for more details and visual demonstrations.
                 </p>
                 {ctaUrl && (
-                  <a
-                    href={ctaUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className={`btn mt-4 inline-flex items-center gap-2 rounded-full px-5 text-sm sm:px-6 ${
-                      provider === "youtube" ? "btn-error" : "btn-primary"
-                    }`}
-                  >
-                    {provider === "youtube" ? (
-                      <YoutubeLogoIcon className="h-4 w-4 sm:h-5 sm:w-5" />
-                    ) : (
-                      <PlayIcon className="h-4 w-4 sm:h-5 sm:w-5" />
-                    )}
-                    {ctaLabel}
-                  </a>
+                  <Button asChild variant={provider === "youtube" ? "destructive" : "default"} className="mt-4">
+                    <a
+                      href={ctaUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      {provider === "youtube" ? (
+                        <YoutubeLogoIcon className="h-4 w-4 sm:h-5 sm:w-5" />
+                      ) : (
+                        <PlayIcon className="h-4 w-4 sm:h-5 sm:w-5" />
+                      )}
+                      {ctaLabel}
+                    </a>
+                  </Button>
                 )}
               </section>
             </div>
