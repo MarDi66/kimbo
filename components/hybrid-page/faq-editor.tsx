@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import { updateHybridPage } from "@/app/(dashboard)/dashboard/videos/actions";
 import { toast } from "sonner";
-import { Plus, Question, Trash } from "@phosphor-icons/react";
+import { PlusIcon, QuestionIcon, TrashIcon } from "@phosphor-icons/react";
 
 interface FaqItem {
   question: string;
@@ -69,7 +69,7 @@ export function FaqEditor({ videoId, initialFaq }: FaqEditorProps) {
           >
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2 text-xs font-medium text-base-content/70">
-                <Question className="h-4 w-4" />
+                <QuestionIcon className="h-4 w-4" />
                 Question {index + 1}
               </div>
               <button
@@ -77,7 +77,7 @@ export function FaqEditor({ videoId, initialFaq }: FaqEditorProps) {
                 onClick={() => removeItem(index)}
                 className="btn btn-ghost h-8 w-8 text-error"
               >
-                <Trash className="h-4 w-4" />
+                <TrashIcon className="h-4 w-4" />
               </button>
             </div>
             <div className="mt-3 space-y-3">
@@ -116,7 +116,7 @@ export function FaqEditor({ videoId, initialFaq }: FaqEditorProps) {
         onClick={addItem}
         className="btn w-full text-sm sm:text-base"
       >
-        <Plus className="mr-2 h-4 w-4" />
+        <PlusIcon className="mr-2 h-4 w-4" />
         Add Question
       </button>
 

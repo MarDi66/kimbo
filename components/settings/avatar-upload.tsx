@@ -17,7 +17,7 @@ import {
   type SettingsState,
 } from "@/app/(dashboard)/dashboard/settings/actions";
 import type { Profile } from "@/types/database";
-import { Check, Plus, SpinnerGap, Trash, UploadSimple } from "@phosphor-icons/react";
+import { CheckIcon, PlusIcon, SpinnerGapIcon, TrashIcon, UploadSimpleIcon } from "@phosphor-icons/react";
 
 interface AvatarUploadProps {
   profile: Profile;
@@ -159,7 +159,7 @@ export function AvatarUpload({ profile }: AvatarUploadProps) {
             </Avatar>
             {previewUrl && (
               <div className="absolute -bottom-1 -right-1 rounded-full bg-yellow-500 p-1">
-                <Plus className="h-3 w-3 text-white" />
+                <PlusIcon className="h-3 w-3 text-white" />
               </div>
             )}
           </div>
@@ -187,7 +187,7 @@ export function AvatarUpload({ profile }: AvatarUploadProps) {
                 />
                 <div className="space-y-2">
                   <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-full bg-base-200">
-                    <UploadSimple className="h-5 w-5 text-base-content/70" />
+                    <UploadSimpleIcon className="h-5 w-5 text-base-content/70" />
                   </div>
                   <div>
                     <p className="text-sm font-medium text-base-content">
@@ -210,12 +210,12 @@ export function AvatarUpload({ profile }: AvatarUploadProps) {
                     >
                       {isPending ? (
                         <>
-                          <SpinnerGap className="mr-2 h-4 w-4 animate-spin" />
+                          <SpinnerGapIcon className="mr-2 h-4 w-4 animate-spin" />
                           Uploading...
                         </>
                       ) : (
                         <>
-                          <Check className="mr-2 h-4 w-4" />
+                          <CheckIcon className="mr-2 h-4 w-4" />
                           Save Photo
                         </>
                       )}
@@ -240,12 +240,12 @@ export function AvatarUpload({ profile }: AvatarUploadProps) {
                   >
                     {isRemoving ? (
                       <>
-                        <SpinnerGap className="mr-2 h-4 w-4 animate-spin" />
+                        <SpinnerGapIcon className="mr-2 h-4 w-4 animate-spin" />
                         Removing...
                       </>
                     ) : (
                       <>
-                        <Trash className="mr-2 h-4 w-4" />
+                        <TrashIcon className="mr-2 h-4 w-4" />
                         Remove Photo
                       </>
                     )}

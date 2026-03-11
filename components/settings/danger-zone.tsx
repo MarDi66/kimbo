@@ -16,7 +16,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { deleteAccount } from "@/app/(dashboard)/dashboard/settings/actions";
 import { signOut } from "@/app/(auth)/actions";
-import { SpinnerGap, Trash } from "@phosphor-icons/react";
+import { SpinnerGapIcon, TrashIcon } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -78,7 +78,7 @@ export function DangerZone({ username }: DangerZoneProps) {
               <AlertDialog open={dialogOpen} onOpenChange={setDialogOpen}>
               <AlertDialogTrigger>
                 <Button className="w-full shrink-0 sm:w-auto">
-                  <Trash className="mr-2 h-4 w-4" />
+                  <TrashIcon className="mr-2 h-4 w-4" />
                   Delete Account
                 </Button>
               </AlertDialogTrigger>
@@ -136,7 +136,7 @@ export function DangerZone({ username }: DangerZoneProps) {
                   >
                     {isDeleting ? (
                       <>
-                        <SpinnerGap className="mr-2 h-4 w-4 animate-spin" />
+                        <SpinnerGapIcon className="mr-2 h-4 w-4 animate-spin" />
                         Deleting...
                       </>
                     ) : (

@@ -2,11 +2,11 @@ import { redirect } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
 import {
-  ArrowRight,
-  GearSix,
-  ListBullets,
-  Plus,
-  VideoCamera,
+  ArrowRightIcon,
+  GearSixIcon,
+  ListBulletsIcon,
+  PlusIcon,
+  VideoCameraIcon,
 } from "@phosphor-icons/react/ssr";
 import { createClient } from "@/lib/supabase/server";
 import type { Profile } from "@/types/database";
@@ -141,19 +141,19 @@ export default async function DashboardPage() {
       href: "/dashboard/videos/new",
       title: "Import YouTube Video",
       description: "Create a hybrid page",
-      icon: <Plus className="h-5 w-5" />,
+      icon: <PlusIcon className="h-5 w-5" />,
     },
     {
       href: "/dashboard/videos",
       title: "Manage Videos",
       description: "View all your pages",
-      icon: <ListBullets className="h-5 w-5" />,
+      icon: <ListBulletsIcon className="h-5 w-5" />,
     },
     {
       href: "/dashboard/settings",
       title: "Settings",
       description: "Configure your profile",
-      icon: <GearSix className="h-5 w-5" />,
+      icon: <GearSixIcon className="h-5 w-5" />,
     },
   ];
 
@@ -206,7 +206,7 @@ export default async function DashboardPage() {
                       {action.description}
                     </p>
                   </div>
-                  <ArrowRight className="size-4 text-muted-foreground" />
+                  <ArrowRightIcon className="size-4 text-muted-foreground" />
                 </Link>
               ))}
             </div>
@@ -277,7 +277,7 @@ export default async function DashboardPage() {
 
             <Button asChild className="w-full sm:w-auto">
               <Link href="/dashboard/videos/new">
-                <Plus className="size-4" />
+                <PlusIcon className="size-4" />
                 Add your first video
               </Link>
             </Button>
@@ -330,7 +330,7 @@ async function RecentVideosList({ userId }: { userId: string }) {
             />
           ) : (
             <div className="flex h-16 w-28 shrink-0 items-center justify-center rounded-xl bg-muted">
-              <VideoCamera className="h-6 w-6 text-muted-foreground sm:h-8 sm:w-8" />
+              <VideoCameraIcon className="h-6 w-6 text-muted-foreground sm:h-8 sm:w-8" />
             </div>
           )}
 
@@ -365,7 +365,7 @@ async function RecentVideosList({ userId }: { userId: string }) {
             </div>
           </div>
 
-          <ArrowRight className="h-4 w-4 shrink-0 text-muted-foreground sm:h-5 sm:w-5" />
+          <ArrowRightIcon className="h-4 w-4 shrink-0 text-muted-foreground sm:h-5 sm:w-5" />
         </Link>
       ))}
     </div>

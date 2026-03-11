@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { List, X } from "@phosphor-icons/react";
+import { ListIcon, XIcon } from "@phosphor-icons/react";
 import { BrandLink } from "@/components/site/brand-link";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { Button } from "@/components/ui/button";
@@ -48,7 +48,7 @@ export function PublicNavbar() {
               aria-label={isOpen ? "Close menu" : "Open menu"}
               onClick={() => setIsOpen((open) => !open)}
             >
-              {isOpen ? <X className="size-5" /> : <List className="size-5" />}
+              {isOpen ? <XIcon className="size-5" /> : <ListIcon className="size-5" />}
             </Button>
           </div>
         </div>

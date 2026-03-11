@@ -1,11 +1,11 @@
 "use client";
 
 import {
-  CheckCircle,
-  Info,
-  SpinnerGap,
-  WarningCircle,
-  XCircle,
+  CheckCircleIcon,
+  InfoIcon,
+  SpinnerGapIcon,
+  WarningCircleIcon,
+  XCircleIcon,
 } from "@phosphor-icons/react";
 import { Toaster as Sonner, type ToasterProps } from "sonner";
 
@@ -14,11 +14,11 @@ const Toaster = (props: ToasterProps) => {
     <Sonner
       theme="system"
       icons={{
-        success: <CheckCircle weight="fill" className="size-4" />,
-        info: <Info weight="fill" className="size-4" />,
-        warning: <WarningCircle weight="fill" className="size-4" />,
-        error: <XCircle weight="fill" className="size-4" />,
-        loading: <SpinnerGap className="size-4 animate-spin" />,
+        success: <CheckCircleIcon weight="fill" className="size-4" />,
+        info: <InfoIcon weight="fill" className="size-4" />,
+        warning: <WarningCircleIcon weight="fill" className="size-4" />,
+        error: <XCircleIcon weight="fill" className="size-4" />,
+        loading: <SpinnerGapIcon className="size-4 animate-spin" />,
       }}
       toastOptions={{
         classNames: {

@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import type { Metadata } from "next";
-import { ArrowLeft, EnvelopeSimple } from "@phosphor-icons/react/ssr";
+import { ArrowLeftIcon, EnvelopeSimpleIcon } from "@phosphor-icons/react/ssr";
 import { createClient } from "@/lib/supabase/server";
 import type { Profile } from "@/types/database";
 import { ProfileForm } from "@/components/settings/profile-form";
@@ -65,7 +65,7 @@ export default async function SettingsPage({
           href="/dashboard"
           className={cn(buttonVariants({ variant: "ghost" }), "w-full sm:w-auto")}
         >
-          <ArrowLeft className="mr-1.5 h-4 w-4" />
+          <ArrowLeftIcon className="mr-1.5 h-4 w-4" />
           Back to Dashboard
         </Link>
       </div>
@@ -73,7 +73,7 @@ export default async function SettingsPage({
       <div className="rounded-2xl border border-border bg-card/70 p-4">
         <div className="flex items-center gap-3">
           <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/10 text-primary">
-            <EnvelopeSimple className="h-5 w-5" weight="duotone" />
+            <EnvelopeSimpleIcon className="h-5 w-5" weight="duotone" />
           </div>
           <div>
             <p className="text-sm font-medium">Signed in as</p>

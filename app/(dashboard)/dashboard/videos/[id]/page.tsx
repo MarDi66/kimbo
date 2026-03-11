@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { ArrowLeft } from "@phosphor-icons/react/ssr";
+import { ArrowLeftIcon } from "@phosphor-icons/react/ssr";
 import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
 import { getAiQuotaSnapshot } from "@/lib/billing/ai-usage";
@@ -108,7 +108,7 @@ export default async function VideoEditPage({ params }: VideoEditPageProps) {
           href="/dashboard/videos"
           className="link link-hover inline-flex items-center text-sm text-base-content/70 no-underline"
         >
-          <ArrowLeft className="mr-1 h-4 w-4" />
+          <ArrowLeftIcon className="mr-1 h-4 w-4" />
           Back to Videos
         </Link>
         <h1 className="text-xl font-bold text-base-content sm:text-2xl wrap-break-word">

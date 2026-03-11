@@ -12,12 +12,12 @@ import type { Profile, Video, HybridPage } from "@/types/database";
 import Image from "next/image";
 import { PublicPageAnalytics } from "@/components/analytics/public-page-analytics";
 import {
-  ArrowSquareOut,
-  Check,
-  Play,
-  Question,
-  Warning,
-  YoutubeLogo,
+  ArrowSquareOutIcon,
+  CheckIcon,
+  PlayIcon,
+  QuestionIcon,
+  WarningIcon,
+  YoutubeLogoIcon,
 } from "@phosphor-icons/react/ssr";
 
 type Params = Promise<{ username: string; slug: string }>;
@@ -662,7 +662,7 @@ export default async function HybridPageView({ params }: { params: Params }) {
 
             <div className="mt-4 flex flex-wrap items-center gap-2">
               <span className="badge inline-flex items-center rounded-full bg-primary/10 px-3 py-1 text-xs font-medium text-primary sm:px-4 sm:py-1.5 sm:text-sm">
-                <Question className="mr-1.5 h-3.5 w-3.5 sm:mr-2 sm:h-4 sm:w-4" />
+                <QuestionIcon className="mr-1.5 h-3.5 w-3.5 sm:mr-2 sm:h-4 sm:w-4" />
                 {video.target_question}
               </span>
               {transcriptWordCount > 0 && (
@@ -707,7 +707,7 @@ export default async function HybridPageView({ params }: { params: Params }) {
                 className="btn btn-outline btn-sm inline-flex items-center gap-1.5 rounded-full px-3 text-xs sm:px-4 sm:text-sm"
               >
                 Open markdown
-                <ArrowSquareOut className="h-3.5 w-3.5" />
+                <ArrowSquareOutIcon className="h-3.5 w-3.5" />
               </Link>
             </div>
 
@@ -908,7 +908,7 @@ export default async function HybridPageView({ params }: { params: Params }) {
                     {keyTakeaways.map((takeaway, index) => (
                       <li key={index} className="flex items-start gap-2 sm:gap-3">
                         <span className="badge mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-success/15 text-xs font-medium text-success sm:mt-0 sm:h-6 sm:w-6 sm:text-sm">
-                          <Check className="h-3.5 w-3.5" />
+                          <CheckIcon className="h-3.5 w-3.5" />
                         </span>
                         <span className="text-sm leading-relaxed text-base-content/80 sm:text-base">
                           {takeaway}
@@ -1066,7 +1066,7 @@ export default async function HybridPageView({ params }: { params: Params }) {
                             className="link link-hover link-primary flex items-center justify-between text-sm font-medium no-underline sm:text-base"
                           >
                             <span className="truncate">{tool.name}</span>
-                            <ArrowSquareOut className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" />
+                            <ArrowSquareOutIcon className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" />
                           </a>
                         ) : (
                           <span className="text-sm font-medium text-base-content sm:text-base">
@@ -1093,7 +1093,7 @@ export default async function HybridPageView({ params }: { params: Params }) {
                         key={index}
                         className="flex items-start gap-2 text-sm text-warning sm:text-base"
                       >
-                        <Warning className="mt-0.5 h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" />
+                        <WarningIcon className="mt-0.5 h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" />
                         <span>{constraint}</span>
                       </li>
                     ))}
@@ -1182,7 +1182,7 @@ export default async function HybridPageView({ params }: { params: Params }) {
                               />
                             ) : (
                               <div className="flex h-full w-full items-center justify-center text-base-content/70">
-                                <Play className="h-4 w-4" />
+                                <PlayIcon className="h-4 w-4" />
                               </div>
                             )}
                           </div>
@@ -1227,9 +1227,9 @@ export default async function HybridPageView({ params }: { params: Params }) {
                     }`}
                   >
                     {provider === "youtube" ? (
-                      <YoutubeLogo className="h-4 w-4 sm:h-5 sm:w-5" />
+                      <YoutubeLogoIcon className="h-4 w-4 sm:h-5 sm:w-5" />
                     ) : (
-                      <Play className="h-4 w-4 sm:h-5 sm:w-5" />
+                      <PlayIcon className="h-4 w-4 sm:h-5 sm:w-5" />
                     )}
                     {ctaLabel}
                   </a>

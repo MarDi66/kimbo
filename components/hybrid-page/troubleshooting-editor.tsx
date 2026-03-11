@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import { updateHybridPage } from "@/app/(dashboard)/dashboard/videos/actions";
 import { toast } from "sonner";
-import { Plus, Trash } from "@phosphor-icons/react";
+import { PlusIcon, TrashIcon } from "@phosphor-icons/react";
 
 interface TroubleshootItem {
   problem: string;
@@ -86,7 +86,7 @@ export function TroubleshootingEditor({
                 onClick={() => removeItem(index)}
                 className="btn btn-ghost h-8 w-8 text-error"
               >
-                <Trash className="h-4 w-4" />
+                <TrashIcon className="h-4 w-4" />
               </button>
             </div>
             <div className="mt-3 space-y-3">
@@ -125,7 +125,7 @@ export function TroubleshootingEditor({
         onClick={addItem}
         className="btn w-full text-sm sm:text-base"
       >
-        <Plus className="mr-2 h-4 w-4" />
+        <PlusIcon className="mr-2 h-4 w-4" />
         Add Issue
       </button>
 

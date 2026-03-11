@@ -8,12 +8,12 @@ import {
   type ActionState,
 } from "@/app/(dashboard)/dashboard/videos/actions";
 import {
-  CaretDown,
-  FileText,
-  SpinnerGap,
-  ArrowClockwise,
-  Trash,
-  UploadSimple,
+  CaretDownIcon,
+  FileTextIcon,
+  SpinnerGapIcon,
+  ArrowClockwiseIcon,
+  TrashIcon,
+  UploadSimpleIcon,
 } from "@phosphor-icons/react";
 
 interface TranscriptUploadProps {
@@ -138,10 +138,10 @@ export function TranscriptUpload({
                 className="btn mb-2 w-full justify-between"
               >
                 <span className="badge flex items-center gap-2">
-                  <FileText className="h-4 w-4" />
+                  <FileTextIcon className="h-4 w-4" />
                   {showTranscript ? "Hide Transcript" : "View Transcript"}
                 </span>
-                <CaretDown
+                <CaretDownIcon
                   className={`h-4 w-4 transition-transform ${showTranscript ? "rotate-180" : ""}`}
                 />
               </button>
@@ -175,12 +175,12 @@ export function TranscriptUpload({
                   >
                     {isPending ? (
                       <>
-                        <SpinnerGap className="mr-2 h-4 w-4 animate-spin" />
+                        <SpinnerGapIcon className="mr-2 h-4 w-4 animate-spin" />
                         Uploading...
                       </>
                     ) : (
                       <>
-                        <ArrowClockwise className="mr-2 h-4 w-4" />
+                        <ArrowClockwiseIcon className="mr-2 h-4 w-4" />
                         Replace Transcript
                       </>
                     )}
@@ -195,12 +195,12 @@ export function TranscriptUpload({
               >
                 {isClearing ? (
                   <>
-                    <SpinnerGap className="mr-2 h-4 w-4 animate-spin" />
+                    <SpinnerGapIcon className="mr-2 h-4 w-4 animate-spin" />
                     Clearing...
                   </>
                 ) : (
                   <>
-                    <Trash className="mr-2 h-4 w-4" />
+                    <TrashIcon className="mr-2 h-4 w-4" />
                     Clear
                   </>
                 )}
@@ -233,9 +233,9 @@ export function TranscriptUpload({
               <div className="space-y-3">
                 <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-base-200">
                   {isPending ? (
-                    <SpinnerGap className="h-6 w-6 animate-spin text-primary" />
+                    <SpinnerGapIcon className="h-6 w-6 animate-spin text-primary" />
                   ) : (
-                    <UploadSimple className="h-6 w-6 text-base-content/70" />
+                    <UploadSimpleIcon className="h-6 w-6 text-base-content/70" />
                   )}
                 </div>
                 <div>

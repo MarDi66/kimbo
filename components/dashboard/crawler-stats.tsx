@@ -9,7 +9,6 @@ import {
   GlobeHemisphereWestIcon,
   MagnifyingGlassIcon,
   RobotIcon,
-  SmileyIcon,
   UserIcon,
 } from "@phosphor-icons/react/ssr";
 import { Badge } from "@/components/ui/badge";

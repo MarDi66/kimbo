@@ -20,7 +20,7 @@ import {
   deleteVideo,
 } from "@/app/(dashboard)/dashboard/videos/actions";
 import { toast } from "sonner";
-import { ArrowSquareOut, Check, LinkSimple, PencilLine } from "@phosphor-icons/react";
+import { ArrowSquareOutIcon, CheckIcon, LinkSimpleIcon, PencilLineIcon } from "@phosphor-icons/react";
 
 interface PublishToggleProps {
   videoId: string;
@@ -156,9 +156,9 @@ export function PublishToggle({
             }`}
           >
             {isPublished ? (
-              <Check className="h-5 w-5" />
+              <CheckIcon className="h-5 w-5" />
             ) : (
-              <PencilLine className="h-5 w-5" />
+              <PencilLineIcon className="h-5 w-5" />
             )}
           </div>
           <div className="min-w-0 flex-1">
@@ -191,7 +191,7 @@ export function PublishToggle({
       {isPublished && publicUrl && (
         <div className="mt-4 flex flex-col gap-3 rounded-md border border-base-300 bg-base-200/50 p-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-2 overflow-hidden min-w-0">
-            <LinkSimple className="h-4 w-4 shrink-0 text-base-content/70" />
+            <LinkSimpleIcon className="h-4 w-4 shrink-0 text-base-content/70" />
             <code className="truncate text-xs text-base-content/70 sm:text-sm">
               {publicUrl}
             </code>
@@ -200,7 +200,7 @@ export function PublishToggle({
             className="btn shrink-0 w-full sm:w-auto"
           >
             <a href={publicUrl} target="_blank" rel="noopener noreferrer">
-              <ArrowSquareOut className="mr-1 h-4 w-4" />
+              <ArrowSquareOutIcon className="mr-1 h-4 w-4" />
               View
             </a>
           </button>

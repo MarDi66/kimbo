@@ -1,7 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import type { Metadata } from "next";
-import { VideoCamera } from "@phosphor-icons/react/ssr";
+import { VideoCameraIcon } from "@phosphor-icons/react/ssr";
 import { createClient } from "@/lib/supabase/server";
 import type { Profile, Video } from "@/types/database";
 import { Card, CardContent } from "@/components/ui/card";
@@ -88,7 +88,7 @@ export default async function PublicVideosPage() {
 
       {videoItems.length === 0 ? (
         <section className="mt-10 rounded-2xl border border-dashed border-border bg-card/60 p-10 text-center">
-          <VideoCamera className="mx-auto h-8 w-8 text-muted-foreground" />
+          <VideoCameraIcon className="mx-auto h-8 w-8 text-muted-foreground" />
           <h2 className="mt-4 text-lg font-semibold">No videos yet</h2>
           <p className="mt-2 text-sm text-muted-foreground">
             Once creators publish videos, they&apos;ll show up here.
@@ -115,7 +115,7 @@ export default async function PublicVideosPage() {
                       />
                     ) : (
                       <div className="flex h-full w-full items-center justify-center text-muted-foreground">
-                        <VideoCamera className="h-6 w-6" />
+                        <VideoCameraIcon className="h-6 w-6" />
                       </div>
                     )}
                   </div>

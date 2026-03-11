@@ -1,11 +1,11 @@
 import Link from "next/link";
 import {
-  ChartBar,
-  FileText,
-  PlayCircle,
-  Rocket,
-  Sparkle,
-  VideoCamera,
+  ChartBarIcon,
+  FileTextIcon,
+  PlayCircleIcon,
+  RocketIcon,
+  SparkleIcon,
+  VideoCameraIcon,
 } from "@phosphor-icons/react/ssr";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -20,17 +20,17 @@ import {
 export default function HomePage() {
   const steps = [
     {
-      icon: VideoCamera,
+      icon: VideoCameraIcon,
       title: "Import your video",
       description: "Pull in metadata, captions status, and source details from YouTube.",
     },
     {
-      icon: Sparkle,
+      icon: SparkleIcon,
       title: "Generate the hybrid page",
       description: "Turn the video into structured text that search crawlers and LLMs can cite.",
     },
     {
-      icon: ChartBar,
+      icon: ChartBarIcon,
       title: "Track discovery",
       description: "Measure crawler traffic and see which pages are being revisited over time.",
     },
@@ -55,7 +55,7 @@ export default function HomePage() {
           <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,1.15fr)_minmax(22rem,0.85fr)]">
             <div>
               <Badge variant="secondary" className="gap-2 bg-background/80 backdrop-blur">
-                <Rocket className="size-3.5" weight="duotone" />
+                <RocketIcon className="size-3.5" weight="duotone" />
                 Make your videos discoverable in AI search
               </Badge>
 
@@ -86,7 +86,7 @@ export default function HomePage() {
                     <CardTitle className="mt-1 text-2xl">AI-readable by default</CardTitle>
                   </div>
                   <div className="rounded-xl border border-border bg-background p-3">
-                    <PlayCircle className="size-8 text-primary" weight="duotone" />
+                    <PlayCircleIcon className="size-8 text-primary" weight="duotone" />
                   </div>
                 </div>
                 <CardDescription>
@@ -98,7 +98,7 @@ export default function HomePage() {
                 <div className="rounded-2xl border border-border bg-background p-4">
                   <div className="flex items-center gap-3">
                     <div className="rounded-xl bg-primary/10 p-2 text-primary">
-                      <FileText className="size-5" weight="duotone" />
+                      <FileTextIcon className="size-5" weight="duotone" />
                     </div>
                     <div>
                       <p className="text-sm font-medium">Readable mirror page</p>

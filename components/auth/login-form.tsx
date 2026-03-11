@@ -2,7 +2,7 @@
 
 import { useActionState, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, SpinnerGap } from "@phosphor-icons/react";
+import { ArrowLeftIcon, SpinnerGapIcon } from "@phosphor-icons/react";
 import { REGEXP_ONLY_DIGITS } from "input-otp";
 import { loginWithOtp, type AuthState } from "@/app/(auth)/actions";
 import { createClient } from "@/lib/supabase/client";
@@ -142,7 +142,7 @@ export function LoginForm() {
             >
               {isSendingOtp ? (
                 <>
-                  <SpinnerGap className="h-4 w-4 animate-spin" />
+                  <SpinnerGapIcon className="h-4 w-4 animate-spin" />
                   Sending code...
                 </>
               ) : (
@@ -197,7 +197,7 @@ export function LoginForm() {
                 onClick={handleBackToEmail}
                 disabled={isVerifyingOtp}
               >
-                <ArrowLeft className="size-4" />
+                <ArrowLeftIcon className="size-4" />
                 Back
               </Button>
               <Button
@@ -207,7 +207,7 @@ export function LoginForm() {
               >
                 {isVerifyingOtp ? (
                   <>
-                    <SpinnerGap className="h-4 w-4 animate-spin" />
+                    <SpinnerGapIcon className="h-4 w-4 animate-spin" />
                     Verifying...
                   </>
                 ) : (

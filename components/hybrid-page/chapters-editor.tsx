@@ -3,7 +3,7 @@
 import { useMemo, useState, useTransition } from "react";
 import { updateVideoChapters } from "@/app/(dashboard)/dashboard/videos/actions";
 import { toast } from "sonner";
-import { Clock, Plus, Trash } from "@phosphor-icons/react";
+import { ClockIcon, PlusIcon, TrashIcon } from "@phosphor-icons/react";
 
 type Chapter = {
   start_seconds: number;
@@ -139,7 +139,7 @@ export function ChaptersEditor({
             className="flex flex-col gap-3 rounded-lg border border-base-300 bg-base-100 p-3 sm:flex-row sm:items-start sm:gap-2 sm:p-4"
           >
             <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-primary/10 text-primary">
-              <Clock className="h-4 w-4" />
+              <ClockIcon className="h-4 w-4" />
             </div>
             <div className="flex-1 space-y-2">
               <div className="grid gap-2 sm:grid-cols-3">
@@ -174,7 +174,7 @@ export function ChaptersEditor({
               onClick={() => removeChapter(index)}
               className="btn btn-ghost h-9 w-9 shrink-0 self-start text-error sm:self-auto"
             >
-              <Trash className="h-4 w-4" />
+              <TrashIcon className="h-4 w-4" />
             </button>
           </div>
         ))}
@@ -185,7 +185,7 @@ export function ChaptersEditor({
         onClick={addChapter}
         className="btn w-full text-sm sm:text-base"
       >
-        <Plus className="mr-2 h-4 w-4" />
+        <PlusIcon className="mr-2 h-4 w-4" />
         Add Chapter
       </button>
 

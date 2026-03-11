@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import { updateHybridPage } from "@/app/(dashboard)/dashboard/videos/actions";
 import { toast } from "sonner";
-import { CheckSquare, Plus, Trash } from "@phosphor-icons/react";
+import { CheckSquareIcon, PlusIcon, TrashIcon } from "@phosphor-icons/react";
 
 interface ChecklistEditorProps {
   videoId: string;
@@ -65,7 +65,7 @@ export function ChecklistEditor({
         {checklist.map((item, index) => (
           <div key={index} className="flex items-start gap-2 sm:items-center">
             <div className="mt-2 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-emerald-500/10 text-emerald-500 sm:mt-0">
-              <CheckSquare className="h-3.5 w-3.5" />
+              <CheckSquareIcon className="h-3.5 w-3.5" />
             </div>
             <input
               placeholder={`Checklist item ${index + 1}...`}
@@ -78,7 +78,7 @@ export function ChecklistEditor({
               onClick={() => removeItem(index)}
               className="btn btn-ghost h-8 w-8 shrink-0 text-error sm:h-9 sm:w-9"
             >
-              <Trash className="h-4 w-4" />
+              <TrashIcon className="h-4 w-4" />
             </button>
           </div>
         ))}
@@ -89,7 +89,7 @@ export function ChecklistEditor({
         onClick={addItem}
         className="btn w-full text-sm sm:text-base"
       >
-        <Plus className="mr-2 h-4 w-4" />
+        <PlusIcon className="mr-2 h-4 w-4" />
         Add Checklist Item
       </button>
 

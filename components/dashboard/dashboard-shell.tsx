@@ -3,7 +3,7 @@
 import { useState } from "react";
 import type { User } from "@supabase/supabase-js";
 import type { Profile } from "@/types/database";
-import { SidebarSimple, X } from "@phosphor-icons/react";
+import { SidebarSimpleIcon, XIcon } from "@phosphor-icons/react";
 import { AppSidebar } from "@/components/app-sidebar";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { Button } from "@/components/ui/button";
@@ -41,7 +41,7 @@ export function DashboardShell({
                   onClick={() => setIsMobileSidebarOpen(true)}
                   aria-label="Open navigation"
                 >
-                  <SidebarSimple className="size-5" />
+                  <SidebarSimpleIcon className="size-5" />
                 </Button>
                 <div>
                   <p className="text-[0.65rem] font-medium uppercase tracking-[0.24em] text-muted-foreground">
@@ -85,7 +85,7 @@ export function DashboardShell({
             onClick={() => setIsMobileSidebarOpen(false)}
             aria-label="Close navigation"
           >
-            <X className="size-5" />
+            <XIcon className="size-5" />
           </Button>
         </div>
         <AppSidebar

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, useSyncExternalStore } from "react";
-import { Moon, Sun } from "@phosphor-icons/react";
+import { MoonIcon, SunIcon } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
 
 const STORAGE_KEY = "theme";
@@ -53,7 +53,7 @@ export function ThemeToggle() {
       title={label}
       onClick={() => setTheme((currentTheme) => (currentTheme === "dark" ? "light" : "dark"))}
     >
-      {mounted && isDark ? <Sun weight="duotone" className="size-5" /> : <Moon className="size-5" />}
+      {mounted && isDark ? <SunIcon weight="duotone" className="size-5" /> : <MoonIcon className="size-5" />}
     </Button>
   );
 }

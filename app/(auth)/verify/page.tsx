@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Metadata } from "next";
-import { ArrowLeft, EnvelopeSimple } from "@phosphor-icons/react/ssr";
+import { ArrowLeftIcon, EnvelopeSimpleIcon } from "@phosphor-icons/react/ssr";
 import { BrandLink } from "@/components/site/brand-link";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -25,7 +25,7 @@ export default function VerifyPage() {
         <Card className="border-border/70 bg-card/90 shadow-xl backdrop-blur">
           <CardHeader className="space-y-4 text-center">
             <div className="mx-auto rounded-2xl bg-primary/10 p-4 text-primary">
-              <EnvelopeSimple className="size-8" weight="duotone" />
+              <EnvelopeSimpleIcon className="size-8" weight="duotone" />
             </div>
             <div className="space-y-2">
               <CardTitle className="text-2xl">Check your email</CardTitle>
@@ -44,7 +44,7 @@ export default function VerifyPage() {
 
             <Button asChild className="h-11 w-full">
               <Link href="/login">
-                <ArrowLeft className="size-4" />
+                <ArrowLeftIcon className="size-4" />
                 Back to login
               </Link>
             </Button>
