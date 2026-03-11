@@ -77,7 +77,47 @@ export default async function PublicVideosPage() {
     profileById = new Map((profiles || []).map((profile) => [profile.id, profile]));
   }
 
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    "@id": `${process.env.NEXT_PUBLIC_APP_URL}/videos`,
+    url: `${process.env.NEXT_PUBLIC_APP_URL}/videos`,
+    name: "Videos",
+    description: "Browse AI-optimized video pages from Kimbo creators.",
+    isPartOf: {
+      "@type": "WebSite",
+      "@id": `${process.env.NEXT_PUBLIC_APP_URL}/#website`,
+      url: process.env.NEXT_PUBLIC_APP_URL,
+      name: "Kimbo",
+    },
+    ...(videoItems.length > 0
+      ? {
+          mainEntity: {
+            "@type": "ItemList",
+            numberOfItems: videoItems.length,
+            itemListElement: videoItems.map((video, index) => {
+              const profile = profileById.get(video.user_id);
+              const videoUrl = profile?.username
+                ? `${process.env.NEXT_PUBLIC_APP_URL}/${profile.username}/${video.slug}`
+                : `${process.env.NEXT_PUBLIC_APP_URL}/videos`;
+              return {
+                "@type": "ListItem",
+                position: index + 1,
+                url: videoUrl,
+                name: video.title,
+              };
+            }),
+          },
+        }
+      : {}),
+  };
+
   return (
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-12">
       <header className="space-y-2">
         <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">Videos</h1>
@@ -151,5 +191,6 @@ export default async function PublicVideosPage() {
         </section>
       )}
     </div>
+    </>
   );
 }

@@ -95,76 +95,122 @@ export default async function PublicCreatorPage({ params }: { params: Params }) 
 
   const authorName = profile.display_name || profile.username;
   const videoItems = videos || [];
+  const canonicalUrl = `${process.env.NEXT_PUBLIC_APP_URL}/${username}`;
+
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "ProfilePage",
+        "@id": canonicalUrl,
+        url: canonicalUrl,
+        name: authorName,
+        description: profile.bio || `Videos published by ${authorName}.`,
+        mainEntity: {
+          "@type": "Person",
+          "@id": `${canonicalUrl}#person`,
+          name: authorName,
+          url: canonicalUrl,
+          ...(profile.avatar_url
+            ? { image: { "@type": "ImageObject", url: profile.avatar_url } }
+            : {}),
+          ...(profile.bio ? { description: profile.bio } : {}),
+        },
+      },
+      ...(videoItems.length > 0
+        ? [
+            {
+              "@type": "ItemList",
+              "@id": `${canonicalUrl}#videos`,
+              name: `Videos by ${authorName}`,
+              numberOfItems: videoItems.length,
+              itemListElement: videoItems.map((video, index) => ({
+                "@type": "ListItem",
+                position: index + 1,
+                url: `${process.env.NEXT_PUBLIC_APP_URL}/${username}/${video.slug}`,
+                name: video.title,
+              })),
+            },
+          ]
+        : []),
+    ],
+  };
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-12">
-      <section className="flex flex-col gap-4 rounded-3xl border border-border bg-card/70 p-6 shadow-sm backdrop-blur sm:flex-row sm:items-center sm:p-8">
-        {profile.avatar_url ? (
-          <Image
-            src={profile.avatar_url}
-            alt={authorName}
-            width={80}
-            height={80}
-            className="h-16 w-16 rounded-full object-cover sm:h-20 sm:w-20"
-          />
-        ) : (
-          <div className="flex h-16 w-16 items-center justify-center rounded-full bg-primary/10 text-lg font-semibold text-primary sm:h-20 sm:w-20">
-            {authorName.charAt(0).toUpperCase()}
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
+      <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-12">
+        <section className="flex flex-col gap-4 rounded-3xl border border-border bg-card/70 p-6 shadow-sm backdrop-blur sm:flex-row sm:items-center sm:p-8">
+          {profile.avatar_url ? (
+            <Image
+              src={profile.avatar_url}
+              alt={authorName}
+              width={80}
+              height={80}
+              className="h-16 w-16 rounded-full object-cover sm:h-20 sm:w-20"
+            />
+          ) : (
+            <div className="flex h-16 w-16 items-center justify-center rounded-full bg-primary/10 text-lg font-semibold text-primary sm:h-20 sm:w-20">
+              {authorName.charAt(0).toUpperCase()}
+            </div>
+          )}
+          <div className="space-y-1">
+            <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">{authorName}</h1>
+            <p className="text-sm text-muted-foreground sm:text-base">
+              {profile.bio || `Videos published by ${authorName}.`}
+            </p>
           </div>
-        )}
-        <div className="space-y-1">
-          <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">{authorName}</h1>
-          <p className="text-sm text-muted-foreground sm:text-base">
-            {profile.bio || `Videos published by ${authorName}.`}
-          </p>
-        </div>
-      </section>
+        </section>
 
-      {videoItems.length === 0 ? (
-        <section className="mt-10 rounded-2xl border border-dashed border-border bg-card/60 p-10 text-center">
-          <VideoCameraIcon className="mx-auto h-8 w-8 text-muted-foreground" />
-          <h2 className="mt-4 text-lg font-semibold">No published videos yet</h2>
-          <p className="mt-2 text-sm text-muted-foreground">Check back soon for new uploads.</p>
-        </section>
-      ) : (
-        <section className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {videoItems.map((video) => (
-            <Card key={video.id} className="overflow-hidden border-border/70 bg-card/80 backdrop-blur">
-              <Link href={`/${username}/${video.slug}`} className="block">
-                <div className="relative aspect-video bg-muted">
-                  {video.thumbnail_url ? (
-                    <Image
-                      src={video.thumbnail_url}
-                      alt={video.title}
-                      fill
-                      className="object-cover"
-                    />
-                  ) : (
-                    <div className="flex h-full w-full items-center justify-center text-muted-foreground">
-                      <VideoCameraIcon className="h-6 w-6" />
-                    </div>
-                  )}
+        {videoItems.length === 0 ? (
+          <section className="mt-10 rounded-2xl border border-dashed border-border bg-card/60 p-10 text-center">
+            <VideoCameraIcon className="mx-auto h-8 w-8 text-muted-foreground" />
+            <h2 className="mt-4 text-lg font-semibold">No published videos yet</h2>
+            <p className="mt-2 text-sm text-muted-foreground">Check back soon for new uploads.</p>
+          </section>
+        ) : (
+          <section className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {videoItems.map((video) => (
+              <Card key={video.id} className="overflow-hidden border-border/70 bg-card/80 backdrop-blur">
+                <Link href={`/${username}/${video.slug}`} className="block">
+                  <div className="relative aspect-video bg-muted">
+                    {video.thumbnail_url ? (
+                      <Image
+                        src={video.thumbnail_url}
+                        alt={video.title}
+                        fill
+                        className="object-cover"
+                      />
+                    ) : (
+                      <div className="flex h-full w-full items-center justify-center text-muted-foreground">
+                        <VideoCameraIcon className="h-6 w-6" />
+                      </div>
+                    )}
+                  </div>
+                  <CardContent className="gap-2 p-4">
+                    <h2 className="line-clamp-2 text-base font-semibold sm:text-lg">{video.title}</h2>
+                    <p className="line-clamp-2 text-sm text-muted-foreground">
+                      {video.description || video.target_question}
+                    </p>
+                  </CardContent>
+                </Link>
+                <div className="px-4 pb-4 text-xs text-muted-foreground sm:text-sm">
+                  <time dateTime={video.published_at || video.created_at}>
+                    {new Date(video.published_at || video.created_at).toLocaleDateString("en-US", {
+                      month: "short",
+                      day: "numeric",
+                      year: "numeric",
+                    })}
+                  </time>
                 </div>
-                <CardContent className="gap-2 p-4">
-                  <h2 className="line-clamp-2 text-base font-semibold sm:text-lg">{video.title}</h2>
-                  <p className="line-clamp-2 text-sm text-muted-foreground">
-                    {video.description || video.target_question}
-                  </p>
-                </CardContent>
-              </Link>
-              <div className="px-4 pb-4 text-xs text-muted-foreground sm:text-sm">
-                <time dateTime={video.published_at || video.created_at}>
-                  {new Date(video.published_at || video.created_at).toLocaleDateString("en-US", {
-                    month: "short",
-                    day: "numeric",
-                    year: "numeric",
-                  })}
-                </time>
-              </div>
-            </Card>
-          ))}
-        </section>
-      )}
-    </div>
+              </Card>
+            ))}
+          </section>
+        )}
+      </div>
+    </>
   );
 }

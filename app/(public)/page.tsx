@@ -17,6 +17,35 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": `${process.env.NEXT_PUBLIC_APP_URL}/#organization`,
+      name: "Kimbo",
+      url: process.env.NEXT_PUBLIC_APP_URL,
+      logo: {
+        "@type": "ImageObject",
+        url: `${process.env.NEXT_PUBLIC_APP_URL}/kimbo_logo.webp`,
+      },
+      description:
+        "Make your videos discoverable by AI search engines. Kimbo turns each video into a structured hybrid page with metadata, transcript context, and crawlable sections built for discovery.",
+    },
+    {
+      "@type": "WebSite",
+      "@id": `${process.env.NEXT_PUBLIC_APP_URL}/#website`,
+      url: process.env.NEXT_PUBLIC_APP_URL,
+      name: "Kimbo",
+      description:
+        "Create AI-optimized mirror pages for your YouTube videos. Get discovered and cited by ChatGPT, Claude, Perplexity, and other AI search engines.",
+      publisher: {
+        "@id": `${process.env.NEXT_PUBLIC_APP_URL}/#organization`,
+      },
+    },
+  ],
+};
+
 export default function HomePage() {
   const steps = [
     {
@@ -44,10 +73,15 @@ export default function HomePage() {
   ];
 
   return (
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
     <div className="relative overflow-hidden">
       <div className="pointer-events-none absolute inset-0 overflow-hidden">
-        <div className="absolute -top-40 left-1/2 h-[32rem] w-[32rem] -translate-x-1/2 rounded-full bg-primary/10 blur-3xl" />
-        <div className="absolute right-0 top-1/3 h-[22rem] w-[22rem] translate-x-1/2 rounded-full bg-muted blur-3xl" />
+        <div className="absolute -top-40 left-1/2 h-128 w-lg -translate-x-1/2 rounded-full bg-primary/10 blur-3xl" />
+        <div className="absolute right-0 top-1/3 h-88 w-88 translate-x-1/2 rounded-full bg-muted blur-3xl" />
       </div>
 
       <div className="relative z-10">
@@ -205,5 +239,6 @@ export default function HomePage() {
         </section>
       </div>
     </div>
+    </>
   );
 }

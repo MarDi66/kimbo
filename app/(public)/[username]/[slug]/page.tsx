@@ -179,6 +179,14 @@ export async function generateMetadata({
   const canonicalUrl = `${process.env.NEXT_PUBLIC_APP_URL}/${username}/${slug}`;
   const markdownUrl = `${canonicalUrl}.md`;
 
+  const metaProvider = video.video_provider || "youtube";
+  const metaEmbedUrl =
+    metaProvider === "api_video"
+      ? video.api_video_player_url || undefined
+      : video.youtube_id
+        ? `https://www.youtube.com/embed/${video.youtube_id}`
+        : undefined;
+
   return {
     title,
     description,
@@ -214,6 +222,12 @@ export async function generateMetadata({
       description,
       images: video.thumbnail_url ? [video.thumbnail_url] : [],
       creator: `@${profile.username}`,
+    },
+    other: {
+      ...(metaEmbedUrl ? { "og:video": metaEmbedUrl } : {}),
+      ...(metaEmbedUrl ? { "og:video:type": "text/html" } : {}),
+      "og:video:width": "1280",
+      "og:video:height": "720",
     },
     robots: {
       index: true,
@@ -353,6 +367,14 @@ export default async function HybridPageView({ params }: { params: Params }) {
     month: "long",
     day: "numeric",
   });
+  const updatedDate = video.updated_at
+    ? new Date(video.updated_at).toLocaleDateString("en-US", {
+        year: "numeric",
+        month: "long",
+        day: "numeric",
+      })
+    : null;
+  const showUpdatedDate = updatedDate && updatedDate !== publishedDate;
   const transcriptWordCount = video.transcript
     ? video.transcript.split(/\s+/).filter(Boolean).length
     : 0;
@@ -699,6 +721,14 @@ export default async function HybridPageView({ params }: { params: Params }) {
                 <time dateTime={video.published_at || video.created_at}>
                   {publishedDate}
                 </time>
+                {showUpdatedDate && (
+                  <>
+                    <span>•</span>
+                    <time dateTime={video.updated_at!}>
+                      Updated {updatedDate}
+                    </time>
+                  </>
+                )}
               </div>
 
               <Link
@@ -733,7 +763,13 @@ export default async function HybridPageView({ params }: { params: Params }) {
           </section>
 
           <div className="mt-6 grid gap-6 xl:grid-cols-[minmax(0,1fr)_17rem]">
-            <div className="space-y-6 sm:space-y-8">
+            <article className="space-y-6 sm:space-y-8">
+              {hasHybridSections && sectionSummary && (
+                <p className="text-sm leading-relaxed text-base-content/70 sm:text-base">
+                  {sectionSummary}
+                </p>
+              )}
+
               {(summary ||
                 whoItsFor ||
                 timeRequiredMinutes ||
@@ -835,7 +871,16 @@ export default async function HybridPageView({ params }: { params: Params }) {
                         controls
                         className="h-full w-full"
                         poster={video.thumbnail_url || undefined}
-                      />
+                      >
+                        {video.transcript && (
+                          <track
+                            kind="captions"
+                            label="English"
+                            srcLang="en"
+                            default
+                          />
+                        )}
+                      </video>
                     ) : (
                       <iframe
                         src={embedUrl}
@@ -1116,17 +1161,17 @@ export default async function HybridPageView({ params }: { params: Params }) {
                   </h2>
                   <div className="mt-4 space-y-3">
                     {faq.map((item, index) => (
-                      <details
+                      <div
                         key={`${item.question}-${index}`}
                         className="rounded-xl border border-base-300 bg-base-100 p-3 sm:p-4"
                       >
-                        <summary className="cursor-pointer text-sm font-semibold text-base-content sm:text-base">
+                        <h3 className="text-sm font-semibold text-base-content sm:text-base">
                           {item.question}
-                        </summary>
+                        </h3>
                         <p className="mt-2 text-sm text-base-content/70 sm:text-base">
                           {item.answer}
                         </p>
-                      </details>
+                      </div>
                     ))}
                   </div>
                 </section>
@@ -1140,16 +1185,11 @@ export default async function HybridPageView({ params }: { params: Params }) {
                   <h2 className="text-xl font-bold text-base-content sm:text-2xl">
                     Full Transcript
                   </h2>
-                  <details className="mt-3 rounded-xl border border-base-300 sm:mt-4">
-                    <summary className="cursor-pointer rounded-xl p-3 text-sm font-medium text-base-content transition-colors hover:bg-base-200 sm:p-4 sm:text-base">
-                      Show transcript
-                    </summary>
-                    <div className="border-t border-base-300 p-3 sm:p-4">
-                      <p className="whitespace-pre-wrap text-xs leading-relaxed text-base-content/70 sm:text-sm">
-                        {video.transcript}
-                      </p>
-                    </div>
-                  </details>
+                  <div className="mt-3 rounded-xl border border-base-300 p-3 sm:mt-4 sm:p-4">
+                    <p className="whitespace-pre-wrap text-xs leading-relaxed text-base-content/70 sm:text-sm">
+                      {video.transcript}
+                    </p>
+                  </div>
                 </section>
               )}
 
@@ -1239,11 +1279,11 @@ export default async function HybridPageView({ params }: { params: Params }) {
                   </Button>
                 )}
               </section>
-            </div>
+            </article>
 
             {hasTableOfContents && (
               <aside className="hidden xl:block">
-                <div className="sticky top-6 space-y-4">
+                <div className="sticky top-18 space-y-4">
                   <nav className="rounded-2xl border border-base-300/70 bg-base-100/95 p-4 shadow-sm backdrop-blur">
                     <h3 className="mb-3 text-xs font-semibold uppercase tracking-wide text-base-content/60">
                       On this page
