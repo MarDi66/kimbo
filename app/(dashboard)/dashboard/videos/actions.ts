@@ -19,13 +19,7 @@ import {
   type HybridDraft,
 } from "@/lib/ai/generate-hybrid-draft";
 import { addAiTokenUsage, consumeAiQuota } from "@/lib/billing/ai-usage";
-import {
-  buildHybridPagePatchFromDraftMetadata,
-  deriveSectionsFromLegacyHybridPage,
-  validateVideoEditorDraft,
-} from "@/lib/hybrid-sections";
-import type { HybridPage, Profile, Video } from "@/types/database";
-import type { VideoEditorDraft } from "@/types/hybrid-sections";
+import type { Video } from "@/types/database";
 
 export type ActionState = {
   error?: string;
@@ -48,23 +42,17 @@ async function ensureUniqueSlug(
   supabase: Awaited<ReturnType<typeof createClient>>,
   userId: string,
   title: string,
-  excludeVideoId?: string,
 ) {
   const base = slugify(title) || "video";
   let candidate = base;
 
   for (let attempt = 0; attempt < 25; attempt += 1) {
-    let query = supabase
+    const { data } = await supabase
       .from("videos")
       .select("id")
       .eq("user_id", userId)
-      .eq("slug", candidate);
-
-    if (excludeVideoId) {
-      query = query.neq("id", excludeVideoId);
-    }
-
-    const { data } = await query.maybeSingle<{ id: string }>();
+      .eq("slug", candidate)
+      .maybeSingle<{ id: string }>();
 
     if (!data) {
       return candidate;
@@ -86,7 +74,6 @@ function fallbackTargetQuestion(title: string) {
 function buildHybridInsertPayload(draft: HybridDraft | null) {
   if (!draft) {
     return {
-      sections: [],
       introduction: null,
       summary: null,
       who_its_for: null,
@@ -104,7 +91,7 @@ function buildHybridInsertPayload(draft: HybridDraft | null) {
     };
   }
 
-  const legacyPayload = {
+  return {
     introduction: draft.introduction,
     summary: draft.summary,
     who_its_for: draft.who_its_for,
@@ -120,46 +107,6 @@ function buildHybridInsertPayload(draft: HybridDraft | null) {
     meta_title: draft.meta_title,
     meta_description: draft.meta_description,
   };
-
-  return {
-    sections: deriveSectionsFromLegacyHybridPage(
-      legacyPayload as unknown as HybridPage,
-    ),
-    ...legacyPayload,
-  };
-}
-
-async function revalidateVideoPaths(params: {
-  supabase: Awaited<ReturnType<typeof createClient>>;
-  userId: string;
-  videoId: string;
-  oldSlug?: string | null;
-  newSlug?: string | null;
-}) {
-  revalidatePath(`/dashboard/videos/${params.videoId}`);
-  revalidatePath("/dashboard/videos");
-  revalidatePath("/dashboard");
-
-  const { data: profile } = await params.supabase
-    .from("profiles")
-    .select("username")
-    .eq("id", params.userId)
-    .maybeSingle<Pick<Profile, "username">>();
-
-  if (!profile?.username) {
-    return;
-  }
-
-  const slugs = new Set(
-    [params.oldSlug, params.newSlug].filter(
-      (slug): slug is string => typeof slug === "string" && slug.length > 0,
-    ),
-  );
-
-  for (const slug of slugs) {
-    revalidatePath(`/${profile.username}/${slug}`);
-    revalidatePath(`/${profile.username}/${slug}.md`);
-  }
 }
 
 export async function createVideoFromYoutube(
@@ -475,94 +422,6 @@ export async function clearTranscript(videoId: string): Promise<ActionState> {
   revalidatePath(`/dashboard/videos/${videoId}`);
 
   return { success: true, message: "Transcript cleared" };
-}
-
-export async function saveVideoEditorDraft(
-  videoId: string,
-  draft: VideoEditorDraft,
-): Promise<ActionState> {
-  const supabase = await createClient();
-
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  if (!user) {
-    return { error: "Not authenticated" };
-  }
-
-  const { draft: normalizedDraft, errors } = validateVideoEditorDraft(draft);
-
-  if (errors.length > 0) {
-    return { error: errors[0] };
-  }
-
-  const { data: video, error: videoLoadError } = await supabase
-    .from("videos")
-    .select("id, slug")
-    .eq("id", videoId)
-    .eq("user_id", user.id)
-    .maybeSingle<Pick<Video, "id" | "slug">>();
-
-  if (videoLoadError) {
-    return { error: videoLoadError.message };
-  }
-
-  if (!video) {
-    return { error: "Video not found" };
-  }
-
-  const nextSlug = await ensureUniqueSlug(
-    supabase,
-    user.id,
-    normalizedDraft.metadata.title,
-    video.id,
-  );
-  const timestamp = new Date().toISOString();
-
-  const { error: updateVideoError } = await supabase
-    .from("videos")
-    .update({
-      title: normalizedDraft.metadata.title,
-      slug: nextSlug,
-      description: normalizedDraft.metadata.description || null,
-      target_question: normalizedDraft.metadata.targetQuestion,
-      updated_at: timestamp,
-    } as never)
-    .eq("id", video.id)
-    .eq("user_id", user.id);
-
-  if (updateVideoError) {
-    return { error: updateVideoError.message };
-  }
-
-  const { error: hybridError } = await supabase
-    .from("hybrid_pages")
-    .upsert(
-      {
-        video_id: video.id,
-        sections: normalizedDraft.sections,
-        ...buildHybridPagePatchFromDraftMetadata(normalizedDraft.metadata),
-        updated_at: timestamp,
-      } as never,
-      {
-        onConflict: "video_id",
-      },
-    );
-
-  if (hybridError) {
-    return { error: hybridError.message };
-  }
-
-  await revalidateVideoPaths({
-    supabase,
-    userId: user.id,
-    videoId: video.id,
-    oldSlug: video.slug,
-    newSlug: nextSlug,
-  });
-
-  return { success: true, message: "Editor changes saved" };
 }
 
 export async function updateVideo(

@@ -4,25 +4,20 @@ import { openai } from "@ai-sdk/openai";
 import { createClient } from "@/lib/supabase/server";
 import { addAiTokenUsage, consumeAiQuota } from "@/lib/billing/ai-usage";
 import {
-  CORE_METADATA_TARGET_ID,
+  deriveSectionsFromLegacyHybridPage,
+  parseSectionsFromDb,
+} from "@/lib/hybrid-sections";
+import type { HybridPage, Video } from "@/types/database";
+import {
   aiHybridUpdateRequestSchema,
   aiHybridUpdateResponseSchema,
+  type HybridSection,
 } from "@/types/hybrid-sections";
-import {
-  getChangedTargetIds,
-  getSectionExcerpt,
-  normalizeVideoEditorDraft,
-  reconcileAiDraft,
-} from "@/lib/hybrid-sections";
-import type { Video } from "@/types/database";
 
 export const runtime = "nodejs";
 
 const model = openai("gpt-4o");
 const MAX_TRANSCRIPT_CONTEXT_CHARS = 12000;
-const aiModelUpdateResponseSchema = aiHybridUpdateResponseSchema.omit({
-  changedTargetIds: true,
-});
 
 function truncateTranscript(transcript: string | null) {
   if (!transcript) {
@@ -36,51 +31,31 @@ function truncateTranscript(transcript: string | null) {
   return `${transcript.slice(0, MAX_TRANSCRIPT_CONTEXT_CHARS)}\n\n[Transcript truncated for context length]`;
 }
 
-function describeSelectedTargets(
-  targetIds: string[],
-  draft: ReturnType<typeof normalizeVideoEditorDraft>,
-) {
-  return targetIds.map((targetId) => {
-    if (targetId === CORE_METADATA_TARGET_ID) {
-      return `${CORE_METADATA_TARGET_ID}: title, description, targetQuestion, metaTitle, metaDescription`;
-    }
-
-    const section = draft.sections.find((item) => item.id === targetId);
-
-    if (!section) {
-      return `${targetId}: unknown target`;
-    }
-
-    return `${section.id}: ${section.title} [${section.type}] - ${getSectionExcerpt(section)}`;
-  });
-}
-
 function buildPrompt(params: {
-  currentDraft: ReturnType<typeof normalizeVideoEditorDraft>;
-  intent: string;
-  instruction: string;
-  selectedTargetIds: string[];
+  userPrompt: string;
+  videoTitle: string;
+  currentSections: HybridSection[];
   transcript: string;
 }) {
   return [
-    "You are editing a hybrid video page for AI-discoverability.",
-    "Return ONLY JSON matching the required schema.",
-    "Be factual, specific, and compact.",
-    "Do not invent transcript details that are not present in the supplied context.",
-    "Do not add transcript or captions sections.",
-    "Preserve ids for existing sections whenever they remain in the draft.",
-    "Metadata may only change if core-metadata is selected.",
-    "Non-selected targets will be reset by the server, so focus only on the selected targets.",
+    "You are an editor for a hybrid video page.",
+    "This hybrid page exists to make the video discoverable, understandable, and citable by LLMs and AI search engines.",
+    "Optimize edits for machine-readability and retrieval (clear structure, explicit terminology, and concrete details).",
+    "Keep the writing factual, scannable, and keyword-specific (tools, APIs, concepts, commands) so LLMs can accurately answer questions about the video.",
+    "Apply the user request to the provided sections.",
+    "Return ONLY JSON that matches the required schema.",
+    "Rules:",
+    "- Keep section ids stable when editing existing sections.",
+    "- You may add, remove, or reorder sections if needed.",
+    '- Use concise "Simple Markdown" in content (plain text, bullets, numbered lists).',
+    '- Do not add transcript or captions sections. Transcript is provided only as context.',
+    "- Prefer short, descriptive section titles and avoid filler.",
     "",
-    `Intent: ${params.intent}`,
-    `Instruction: ${params.instruction || "No extra instruction provided."}`,
+    `Video title:\n${params.videoTitle}`,
     "",
-    "Selected targets:",
-    ...describeSelectedTargets(params.selectedTargetIds, params.currentDraft).map(
-      (target) => `- ${target}`,
-    ),
+    `User request:\n${params.userPrompt}`,
     "",
-    `Current draft JSON:\n${JSON.stringify(params.currentDraft, null, 2)}`,
+    `Current sections JSON:\n${JSON.stringify(params.currentSections, null, 2)}`,
     "",
     `Transcript context:\n${params.transcript}`,
   ].join("\n");
@@ -97,7 +72,10 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Not authenticated" }, { status: 401 });
   }
 
-  const body = await request.json().catch(() => null);
+  const body = await request
+    .json()
+    .catch(() => null);
+
   const parsedInput = aiHybridUpdateRequestSchema.safeParse(body);
 
   if (!parsedInput.success) {
@@ -110,21 +88,14 @@ export async function POST(request: Request) {
     );
   }
 
-  const {
-    videoId,
-    currentDraft,
-    selectedTargetIds,
-    intent,
-    instruction,
-    allowStructuralChanges,
-  } = parsedInput.data;
+  const { videoId, userPrompt, currentSections: requestSections } = parsedInput.data;
 
   const { data: video, error: videoError } = await supabase
     .from("videos")
-    .select("id, user_id, transcript")
+    .select("id, user_id, title, transcript")
     .eq("id", videoId)
     .eq("user_id", user.id)
-    .maybeSingle<Pick<Video, "id" | "user_id" | "transcript">>();
+    .maybeSingle<Pick<Video, "id" | "user_id" | "title" | "transcript">>();
 
   if (videoError) {
     console.error("Failed to load video for AI update:", videoError);
@@ -134,6 +105,28 @@ export async function POST(request: Request) {
   if (!video) {
     return NextResponse.json({ error: "Video not found" }, { status: 404 });
   }
+
+  const { data: hybridPage, error: hybridPageError } = await supabase
+    .from("hybrid_pages")
+    .select("*")
+    .eq("video_id", video.id)
+    .maybeSingle<HybridPage>();
+
+  if (hybridPageError) {
+    console.error("Failed to load hybrid page for AI update:", hybridPageError);
+    return NextResponse.json(
+      { error: "Failed to load hybrid page" },
+      { status: 500 },
+    );
+  }
+
+  const dbSections = parseSectionsFromDb(hybridPage?.sections);
+  const currentSections =
+    dbSections && dbSections.length > 0
+      ? dbSections
+      : deriveSectionsFromLegacyHybridPage(hybridPage);
+  const fallbackSections =
+    currentSections.length > 0 ? currentSections : requestSections || [];
 
   let quotaResult: Awaited<ReturnType<typeof consumeAiQuota>>;
   try {
@@ -169,12 +162,10 @@ export async function POST(request: Request) {
     );
   }
 
-  const normalizedDraft = normalizeVideoEditorDraft(currentDraft);
   const prompt = buildPrompt({
-    currentDraft: normalizedDraft,
-    intent,
-    instruction,
-    selectedTargetIds,
+    userPrompt,
+    videoTitle: video.title,
+    currentSections: fallbackSections,
     transcript: truncateTranscript(video.transcript),
   });
 
@@ -184,7 +175,7 @@ export async function POST(request: Request) {
   try {
     const result = await generateText({
       model,
-      output: Output.object({ schema: aiModelUpdateResponseSchema }),
+      output: Output.object({ schema: aiHybridUpdateResponseSchema }),
       prompt,
     });
 
@@ -198,7 +189,7 @@ export async function POST(request: Request) {
     );
   }
 
-  const parsedOutput = aiModelUpdateResponseSchema.safeParse(aiOutput);
+  const parsedOutput = aiHybridUpdateResponseSchema.safeParse(aiOutput);
 
   if (!parsedOutput.success) {
     console.error("AI response failed validation:", parsedOutput.error);
@@ -208,18 +199,7 @@ export async function POST(request: Request) {
     );
   }
 
-  const reconciledDraft = reconcileAiDraft({
-    currentDraft: normalizedDraft,
-    proposedDraft: parsedOutput.data.proposedDraft,
-    selectedTargetIds,
-    allowStructuralChanges,
-  });
-  const changedTargetIds = getChangedTargetIds(normalizedDraft, reconciledDraft);
-  const warnings = [...parsedOutput.data.warnings];
-
-  if (changedTargetIds.length === 0) {
-    warnings.push("AI did not propose any changes.");
-  }
+  const { updatedSections, summary } = parsedOutput.data;
 
   try {
     await addAiTokenUsage({
@@ -231,10 +211,27 @@ export async function POST(request: Request) {
     console.error("Failed to persist token usage for AI update:", error);
   }
 
+  const { error: saveError } = await supabase
+    .from("hybrid_pages")
+    .upsert(
+      {
+        video_id: video.id,
+        sections: updatedSections,
+        updated_at: new Date().toISOString(),
+      } as never,
+      { onConflict: "video_id" },
+    );
+
+  if (saveError) {
+    console.error("Failed to persist updated hybrid sections:", saveError);
+    return NextResponse.json(
+      { error: "Failed to persist AI update" },
+      { status: 500 },
+    );
+  }
+
   return NextResponse.json({
-    proposedDraft: reconciledDraft,
-    changedTargetIds,
-    summary: parsedOutput.data.summary,
-    warnings,
+    updatedSections,
+    summary,
   });
 }

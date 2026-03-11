@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { LoginForm } from "@/components/auth/login-form";
 import { Metadata } from "next";
+import { Layers3 } from "lucide-react";
 import Image from "next/image";
 
 export const metadata: Metadata = {
@@ -10,16 +11,12 @@ export const metadata: Metadata = {
 export default async function LoginPage({
   searchParams,
 }: {
-  searchParams: Promise<{ error?: string; email?: string }>;
+  searchParams: Promise<{ error?: string }>;
 }) {
   const resolvedSearchParams = await searchParams;
   const errorMessage = resolvedSearchParams.error
     ? decodeURIComponent(resolvedSearchParams.error)
     : null;
-  const initialEmail = resolvedSearchParams.email
-    ? decodeURIComponent(resolvedSearchParams.email)
-    : "";
-
   return (
     <div className="flex min-h-screen flex-col items-center justify-center bg-base-100 px-4">
       {/* Background gradient */}
@@ -28,6 +25,7 @@ export default async function LoginPage({
       </div>
 
       <div className="relative z-10 w-full max-w-sm space-y-8">
+        {/* Logo */}
         <div className="text-center">
           <Link
             href="/"
@@ -38,16 +36,25 @@ export default async function LoginPage({
           </Link>
         </div>
 
+        {/* Error message */}
         {errorMessage && (
           <div className="rounded-lg border border-error/50 bg-error/10 p-4">
             <p className="text-sm text-error">{errorMessage}</p>
           </div>
         )}
 
-        <LoginForm initialEmail={initialEmail} />
+        {/* Login Form */}
+        <LoginForm />
 
+        {/* Footer links */}
         <p className="text-center text-sm text-base-content/70">
-          New here? Use the same email OTP flow to create your account.
+          Don&apos;t have an account?{" "}
+          <Link
+            href="/login"
+            className="link link-hover link-primary font-medium no-underline"
+          >
+            Sign up for free
+          </Link>
         </p>
       </div>
     </div>

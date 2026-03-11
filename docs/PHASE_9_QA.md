@@ -82,13 +82,13 @@ Expected:
 
 ## Dashboards
 
-### 7) Video editor workspace
+### 7) Video editor tabs
 Open `/dashboard/videos/{id}`:
-- Core metadata card (title, description, target question, SEO metadata)
-- Ordered section workspace with add, duplicate, move, delete, and manual editing
-- AI assistant panel with target selection and preview-before-save behavior
-- Sticky save bar with dirty-state messaging
-- Transcript panel still available below the editor
+- Overview tab (summary, who it’s for, time required, outcomes)
+- Troubleshooting tab
+- Checklist tab
+- FAQ tab
+- Chapters tab
 
 ---
 

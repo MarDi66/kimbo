@@ -5,12 +5,8 @@ import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
 import { getAiQuotaSnapshot } from "@/lib/billing/ai-usage";
 import type { HybridPage, Profile, Video } from "@/types/database";
-import {
-  PublishToggle,
-  TranscriptUpload,
-  HybridPageEditor,
-} from "@/components/hybrid-page";
-import { createVideoEditorDraft } from "@/lib/hybrid-sections";
+import { PublishToggle, TranscriptUpload, AIUpdateEditor } from "@/components/hybrid-page";
+import { getHybridSections } from "@/lib/hybrid-sections";
 
 export const metadata: Metadata = {
   title: "Edit Video",
@@ -79,10 +75,7 @@ export default async function VideoEditPage({ params }: VideoEditPageProps) {
     console.error("Failed to load hybrid page sections:", hybridPageError);
   }
 
-  const initialDraft = createVideoEditorDraft({
-    video,
-    hybridPage,
-  });
+  const initialSections = getHybridSections(hybridPage);
 
   const publicUrl = profile?.username
     ? `/${profile.username}/${video.slug}`
@@ -129,9 +122,9 @@ export default async function VideoEditPage({ params }: VideoEditPageProps) {
         publicUrl={publicUrl}
       />
 
-      <HybridPageEditor
+      <AIUpdateEditor
         videoId={video.id}
-        initialDraft={initialDraft}
+        initialSections={initialSections}
         isAiAvailable={isAiAvailable}
         quotaMessage={quotaMessage}
         upgradeUrl="/dashboard/billing"
