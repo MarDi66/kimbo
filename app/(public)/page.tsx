@@ -27,7 +27,7 @@ const jsonLd = {
       url: process.env.NEXT_PUBLIC_APP_URL,
       logo: {
         "@type": "ImageObject",
-        url: `${process.env.NEXT_PUBLIC_APP_URL}/kimbo_logo.webp`,
+        url: `${process.env.NEXT_PUBLIC_APP_URL}/kimbo-logo.webp`,
       },
       description:
         "Make your videos discoverable by AI search engines. Kimbo turns each video into a structured hybrid page with metadata, transcript context, and crawlable sections built for discovery.",

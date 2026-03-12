@@ -515,7 +515,7 @@ export default async function HybridPageView({ params }: { params: Params }) {
           url: process.env.NEXT_PUBLIC_APP_URL,
           logo: {
             "@type": "ImageObject",
-            url: `${process.env.NEXT_PUBLIC_APP_URL}/kimbo_logo.webp`,
+            url: `${process.env.NEXT_PUBLIC_APP_URL}/kimbo-logo.webp`,
           },
         },
         potentialAction: buildSeekToAction(contentUrl),

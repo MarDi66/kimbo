@@ -21,14 +21,14 @@ export function BrandLink({
       className={cn("inline-flex items-center gap-3 text-foreground", className)}
     >
       <Image
-        src="/kimbo_logo.webp"
+        src="/kimbo-logo.webp"
         alt="Kimbo"
         width={96}
         height={96}
         className={cn("h-10 w-10 rounded-xl object-cover", imageClassName)}
       />
       <span className={cn("text-lg font-semibold tracking-tight", labelClassName)}>
-        Kimbo
+        kimbo
       </span>
     </Link>
   );
