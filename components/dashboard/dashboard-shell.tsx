@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { usePathname } from "next/navigation";
 import type { User } from "@supabase/supabase-js";
 import type { Profile } from "@/types/database";
 import { SidebarSimpleIcon, XIcon } from "@phosphor-icons/react";
@@ -8,6 +9,19 @@ import { AppSidebar } from "@/components/app-sidebar";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+
+const sectionLabels: Record<string, string> = {
+  videos: "Videos",
+  analytics: "Analytics",
+  billing: "Billing",
+  settings: "Settings",
+};
+
+function useSectionTitle() {
+  const pathname = usePathname();
+  const segment = pathname.split("/")[2];
+  return segment ? (sectionLabels[segment] ?? "Dashboard") : "Dashboard";
+}
 
 type DashboardShellProps = {
   user: User;
@@ -21,6 +35,7 @@ export function DashboardShell({
   children,
 }: DashboardShellProps) {
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
+  const sectionTitle = useSectionTitle();
 
   return (
     <div className="fixed inset-0 bg-background">
@@ -43,12 +58,7 @@ export function DashboardShell({
                 >
                   <SidebarSimpleIcon className="size-5" />
                 </Button>
-                <div>
-                  <p className="text-[0.65rem] font-medium uppercase tracking-[0.24em] text-muted-foreground">
-                    Workspace
-                  </p>
-                  <p className="text-sm font-semibold tracking-tight">Dashboard</p>
-                </div>
+                <p className="text-lg font-semibold tracking-tight">{sectionTitle}</p>
               </div>
 
               <ThemeToggle />
