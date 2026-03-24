@@ -1,17 +1,12 @@
 import Link from "next/link";
 import {
   ArrowRightIcon,
-  ArticleIcon,
   ChartBarIcon,
-  CheckCircleIcon,
   CodeIcon,
   CursorClickIcon,
   EyeIcon,
   GlobeIcon,
-  LightningIcon,
-  ListChecksIcon,
   PencilSimpleLineIcon,
-  QuestionIcon,
   RobotIcon,
   SparkleIcon,
   StackIcon,
@@ -19,6 +14,7 @@ import {
   VideoCameraIcon,
 } from "@phosphor-icons/react/ssr";
 import { LlmRotator } from "@/components/site/llm-rotator";
+import { PageBlocksGrid } from "@/components/site/page-blocks-grid";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -125,15 +121,6 @@ export default function HomePage() {
       description:
         "Track visits from AI bots over time. See which pages get crawled most and how often they're re-indexed.",
     },
-  ];
-
-  const pageBlocks = [
-    { icon: ArticleIcon, label: "Introduction" },
-    { icon: LightningIcon, label: "Key Takeaways" },
-    { icon: ListChecksIcon, label: "Steps" },
-    { icon: QuestionIcon, label: "FAQ" },
-    { icon: CheckCircleIcon, label: "Checklist" },
-    { icon: TextAlignLeftIcon, label: "Transcript" },
   ];
 
   return (
@@ -256,19 +243,7 @@ export default function HomePage() {
               </p>
             </div>
 
-            <div className="mt-12 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {pageBlocks.map((block) => (
-                <div
-                  key={block.label}
-                  className="flex items-center gap-3 rounded-xl border border-border bg-card/80 px-4 py-3.5 backdrop-blur"
-                >
-                  <div className="rounded-lg bg-primary/10 p-2 text-primary">
-                    <block.icon className="size-4" weight="duotone" />
-                  </div>
-                  <span className="text-sm font-medium">{block.label}</span>
-                </div>
-              ))}
-            </div>
+            <PageBlocksGrid />
 
             <p className="mt-6 text-center text-sm text-muted-foreground">
               Plus tools, constraints, troubleshooting, chapters, and custom sections.
