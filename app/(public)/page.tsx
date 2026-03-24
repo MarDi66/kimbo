@@ -36,7 +36,7 @@ const jsonLd = {
         url: `${process.env.NEXT_PUBLIC_APP_URL}/kimbo_logo.webp`,
       },
       description:
-        "Turn YouTube videos into AI-readable pages. Kimbo creates structured hybrid pages so your content gets cited by ChatGPT, Perplexity, Claude, and other AI search engines.",
+        "Turn videos into AI-readable pages. Kimbo creates structured hybrid pages so your content gets cited by ChatGPT, Perplexity, Claude, and other AI search engines.",
     },
     {
       "@type": "WebSite",
@@ -44,7 +44,7 @@ const jsonLd = {
       url: process.env.NEXT_PUBLIC_APP_URL,
       name: "Kimbo",
       description:
-        "Turn YouTube videos into AI-readable pages. Get discovered and cited by ChatGPT, Perplexity, Claude, and other AI search engines.",
+        "Turn videos into AI-readable pages. Get discovered and cited by ChatGPT, Perplexity, Claude, and other AI search engines.",
       publisher: {
         "@id": `${process.env.NEXT_PUBLIC_APP_URL}/#organization`,
       },
@@ -57,9 +57,9 @@ export default function HomePage() {
     {
       icon: VideoCameraIcon,
       step: "01",
-      title: "Paste a YouTube URL",
+      title: "Import your video",
       description:
-        "Import any video. Kimbo pulls the title, description, thumbnail, and captions automatically.",
+        "Paste a link or upload a file. Kimbo pulls the title, description, thumbnail, and captions automatically.",
     },
     {
       icon: SparkleIcon,
@@ -143,7 +143,7 @@ export default function HomePage() {
 
               <p className="mt-6 max-w-2xl text-base leading-relaxed text-muted-foreground sm:text-lg">
                 AI search engines like ChatGPT, Perplexity, and Claude don&apos;t watch videos —
-                they read pages. Kimbo turns your YouTube content into structured, crawlable pages
+                they read pages. Kimbo turns your video content into structured, crawlable pages
                 that AI systems can actually cite.
               </p>
 
@@ -194,7 +194,7 @@ export default function HomePage() {
                       <VideoCameraIcon className="size-5" weight="duotone" />
                     </div>
                     <div>
-                      <p className="font-medium">Raw YouTube video</p>
+                      <p className="font-medium">Raw video</p>
                       <p className="mt-0.5 text-sm text-muted-foreground">
                         Locked inside a player. No text, no structure, invisible to LLMs.
                       </p>
@@ -260,7 +260,7 @@ export default function HomePage() {
                 How it works
               </p>
               <h2 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">
-                From YouTube link to AI-cited page in minutes
+                From video to AI-cited page in minutes
               </h2>
             </div>
 
@@ -333,7 +333,7 @@ export default function HomePage() {
                   icon: GlobeIcon,
                   title: "Educators & coaches",
                   description:
-                    "Make course content searchable and citable beyond the YouTube ecosystem.",
+                    "Make course content searchable and citable across every AI search engine.",
                 },
                 {
                   icon: ChartBarIcon,
