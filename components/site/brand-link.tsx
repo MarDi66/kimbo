@@ -23,7 +23,7 @@ export function BrandLink({
         alt="Kimbo"
         width={96}
         height={96}
-        className={cn("h-10 w-10 rounded-xl object-cover dark:invert", imageClassName)}
+        className={cn("h-10 w-10 rounded-xl object-cover", imageClassName)}
       />
     </Link>
   );
