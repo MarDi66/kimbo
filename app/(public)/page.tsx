@@ -19,16 +19,15 @@ import {
   TextAlignLeftIcon,
   VideoCameraIcon,
 } from "@phosphor-icons/react/ssr";
+import { LlmRotator } from "@/components/site/llm-rotator";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   Card,
-  CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Separator } from "@/components/ui/separator";
 
 const jsonLd = {
   "@context": "https://schema.org",
@@ -148,22 +147,18 @@ export default function HomePage() {
 
       <div className="relative overflow-hidden">
         {/* Background effects */}
-        <div className="pointer-events-none absolute inset-0 overflow-hidden">
+        {/* <div className="pointer-events-none absolute inset-0 overflow-hidden">
           <div className="absolute -top-40 left-1/2 h-128 w-lg -translate-x-1/2 rounded-full bg-primary/10 blur-3xl" />
           <div className="absolute right-0 top-1/3 h-88 w-88 translate-x-1/2 rounded-full bg-muted blur-3xl" />
-        </div>
+        </div> */}
 
-        <div className="relative z-10">
+        <div className="relative z-10 space-y-44 sm:space-y-62">
           {/* Hero */}
-          <section className="mx-auto max-w-5xl px-4 pb-20 pt-20 sm:px-6 sm:pb-28 sm:pt-28">
-            <div className="flex flex-col items-center text-center">
-              <Badge variant="secondary" className="gap-2 bg-background/80 backdrop-blur">
-                <MagnifyingGlassIcon className="size-3.5" weight="duotone" />
-                AI search optimization for video creators
-              </Badge>
-
-              <h1 className="mt-8 max-w-4xl text-4xl font-semibold tracking-tight sm:text-5xl lg:text-6xl">
-                Your videos deserve to be found by AI.
+          <section className="mx-auto max-w-5xl px-4 sm:px-6">
+            <div className="flex flex-col items-center justify-center text-center h-dvh">
+              <h1 className="max-w-4xl text-4xl font-semibold tracking-tight sm:text-5xl lg:text-6xl">
+                Your videos deserve to be found by{" "}
+                <LlmRotator />
               </h1>
 
               <p className="mt-6 max-w-2xl text-base leading-relaxed text-muted-foreground sm:text-lg">
@@ -183,15 +178,11 @@ export default function HomePage() {
                   <Link href="#how-it-works">How it works</Link>
                 </Button>
               </div>
-
-              <p className="mt-4 text-sm text-muted-foreground">
-                Free plan includes 5 AI credits/month. No credit card required.
-              </p>
             </div>
           </section>
 
           {/* The problem */}
-          <section className="mx-auto max-w-5xl px-4 py-16 sm:px-6 sm:py-20">
+          <section className="mx-auto max-w-5xl px-4 sm:px-6 -mt-44 sm:-mt-62">
             <div className="grid items-center gap-10 lg:grid-cols-2">
               <div>
                 <p className="text-sm font-medium uppercase tracking-widest text-muted-foreground">
@@ -207,44 +198,58 @@ export default function HomePage() {
                 </p>
               </div>
 
-              <Card className="border-border/70 bg-card/80 backdrop-blur">
-                <CardContent className="space-y-4 p-6">
-                  <div className="flex items-start gap-4 rounded-xl border border-border bg-background p-4">
-                    <div className="rounded-lg bg-destructive/10 p-2 text-destructive">
+              <div className="relative overflow-hidden rounded-2xl border border-border/50">
+                {/* Background gradient that merges destructive → primary */}
+                <div className="absolute inset-0 bg-linear-to-b from-destructive/5 via-transparent to-primary/5" />
+
+                {/* Vertical connector line */}
+                <div className="absolute left-10 top-19 bottom-19 w-px bg-linear-to-b from-destructive/20 via-border to-primary/20" />
+
+                <div className="relative p-5">
+                  <span className="absolute right-3 top-3 rounded-full bg-destructive/10 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-destructive">
+                    Before
+                  </span>
+                  <div className="flex items-center gap-3">
+                    <div className="relative z-10 rounded-xl bg-destructive/10 p-2.5 text-destructive">
                       <VideoCameraIcon className="size-5" weight="duotone" />
                     </div>
                     <div>
-                      <p className="text-sm font-medium">Raw YouTube video</p>
-                      <p className="text-sm text-muted-foreground">
+                      <p className="font-medium">Raw YouTube video</p>
+                      <p className="mt-0.5 text-sm text-muted-foreground">
                         Locked inside a player. No text, no structure, invisible to LLMs.
                       </p>
                     </div>
                   </div>
+                </div>
 
-                  <div className="flex items-center justify-center">
-                    <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/10 text-primary">
-                      <ArrowRightIcon className="size-4 rotate-90" weight="bold" />
-                    </div>
+                <div className="relative flex items-center justify-center py-2">
+                  <div className="relative z-10 flex h-8 w-8 items-center justify-center rounded-full border border-border bg-background">
+                    <ArrowRightIcon className="size-3.5 rotate-90 text-muted-foreground" weight="bold" />
                   </div>
+                </div>
 
-                  <div className="flex items-start gap-4 rounded-xl border border-primary/30 bg-primary/5 p-4">
-                    <div className="rounded-lg bg-primary/10 p-2 text-primary">
+                <div className="relative p-5">
+                  <span className="absolute right-3 top-3 rounded-full bg-primary/10 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-primary">
+                    After
+                  </span>
+                  <div className="flex items-center gap-3">
+                    <div className="relative z-10 rounded-xl bg-primary/10 p-2.5 text-primary">
                       <GlobeIcon className="size-5" weight="duotone" />
                     </div>
                     <div>
-                      <p className="text-sm font-medium">Kimbo hybrid page</p>
-                      <p className="text-sm text-muted-foreground">
+                      <p className="font-medium">Kimbo hybrid page</p>
+                      <p className="mt-0.5 text-sm text-muted-foreground">
                         Structured, crawlable, and citable by every AI search engine.
                       </p>
                     </div>
                   </div>
-                </CardContent>
-              </Card>
+                </div>
+              </div>
             </div>
           </section>
 
           {/* What a hybrid page contains */}
-          <section className="mx-auto max-w-5xl px-4 py-16 sm:px-6 sm:py-20">
+          <section className="mx-auto max-w-5xl px-4 sm:px-6">
             <div className="text-center">
               <p className="text-sm font-medium uppercase tracking-widest text-muted-foreground">
                 What you get
@@ -280,7 +285,7 @@ export default function HomePage() {
           {/* How it works */}
           <section
             id="how-it-works"
-            className="mx-auto max-w-5xl px-4 py-16 sm:px-6 sm:py-20"
+            className="mx-auto max-w-5xl px-4 sm:px-6"
           >
             <div className="text-center">
               <p className="text-sm font-medium uppercase tracking-widest text-muted-foreground">
@@ -312,7 +317,7 @@ export default function HomePage() {
           </section>
 
           {/* Features grid */}
-          <section className="mx-auto max-w-5xl px-4 py-16 sm:px-6 sm:py-20">
+          <section className="mx-auto max-w-5xl px-4 sm:px-6">
             <div className="text-center">
               <p className="text-sm font-medium uppercase tracking-widest text-muted-foreground">
                 Features
@@ -337,66 +342,8 @@ export default function HomePage() {
             </div>
           </section>
 
-          {/* Pricing teaser */}
-          <section className="mx-auto max-w-5xl px-4 py-16 sm:px-6 sm:py-20">
-            <Card className="overflow-hidden border-border/70 bg-card/80 backdrop-blur">
-              <CardContent className="p-6 sm:p-10">
-                <div className="grid items-center gap-8 lg:grid-cols-[1fr_auto]">
-                  <div>
-                    <p className="text-sm font-medium uppercase tracking-widest text-muted-foreground">
-                      Simple pricing
-                    </p>
-                    <h2 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">
-                      Start free. Upgrade when you&apos;re ready.
-                    </h2>
-                    <p className="mt-4 max-w-xl text-base leading-relaxed text-muted-foreground">
-                      Every account includes 5 free AI credits per month. Need more? Unlock 60
-                      credits and faster generation for $9/month.
-                    </p>
-                  </div>
-
-                  <div className="flex flex-col gap-4 sm:flex-row lg:flex-col">
-                    <div className="min-w-48 rounded-xl border border-border bg-background px-5 py-4">
-                      <p className="text-xs font-medium uppercase tracking-widest text-muted-foreground">
-                        Free
-                      </p>
-                      <p className="mt-1 text-3xl font-semibold tracking-tight">$0</p>
-                      <p className="mt-1 text-sm text-muted-foreground">5 credits/month</p>
-                    </div>
-                    <div className="min-w-48 rounded-xl border border-primary/30 bg-primary/5 px-5 py-4">
-                      <div className="flex items-center gap-2">
-                        <p className="text-xs font-medium uppercase tracking-widest text-muted-foreground">
-                          Pro
-                        </p>
-                        <Badge variant="secondary" className="text-[10px]">
-                          Popular
-                        </Badge>
-                      </div>
-                      <p className="mt-1 text-3xl font-semibold tracking-tight">$9</p>
-                      <p className="mt-1 text-sm text-muted-foreground">60 credits/month</p>
-                    </div>
-                  </div>
-                </div>
-
-                <Separator className="my-8" />
-
-                <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:justify-between">
-                  <p className="text-sm text-muted-foreground">
-                    Manual editing is always unlimited on every plan.
-                  </p>
-                  <Button asChild variant="outline">
-                    <Link href="/pricing">
-                      Compare plans
-                      <ArrowRightIcon className="size-3.5" />
-                    </Link>
-                  </Button>
-                </div>
-              </CardContent>
-            </Card>
-          </section>
-
           {/* Who it's for */}
-          <section className="mx-auto max-w-5xl px-4 py-16 sm:px-6 sm:py-20">
+          <section className="mx-auto max-w-5xl px-4 sm:px-6">
             <div className="text-center">
               <p className="text-sm font-medium uppercase tracking-widest text-muted-foreground">
                 Built for
@@ -444,7 +391,7 @@ export default function HomePage() {
           </section>
 
           {/* Final CTA */}
-          <section className="mx-auto max-w-5xl px-4 pb-24 pt-8 text-center sm:px-6 sm:pb-32">
+          <section className="mx-auto max-w-5xl px-4 text-center sm:px-6 mb-44 sm:mb-62">
             <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">
               Stop being invisible to AI search.
             </h2>

@@ -16,12 +16,6 @@ export function PublicFooter() {
         </div>
 
         <nav className="flex flex-wrap items-center gap-4 text-sm text-muted-foreground">
-          <Link className="transition-colors hover:text-foreground" href="/videos">
-            Videos
-          </Link>
-          <Link className="transition-colors hover:text-foreground" href="/pricing">
-            Pricing
-          </Link>
           <Link className="transition-colors hover:text-foreground" href="/login">
             Log in
           </Link>
