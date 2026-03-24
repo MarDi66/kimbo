@@ -6,7 +6,6 @@ import type { User } from "@supabase/supabase-js";
 import type { Profile } from "@/types/database";
 import { signOut } from "@/app/(auth)/actions";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { BrandLink } from "@/components/site/brand-link";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import {

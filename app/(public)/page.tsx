@@ -40,7 +40,7 @@ const jsonLd = {
       url: process.env.NEXT_PUBLIC_APP_URL,
       logo: {
         "@type": "ImageObject",
-        url: `${process.env.NEXT_PUBLIC_APP_URL}/kimbo-logo.webp`,
+        url: `${process.env.NEXT_PUBLIC_APP_URL}/kimbo_logo.webp`,
       },
       description:
         "Turn YouTube videos into AI-readable pages. Kimbo creates structured hybrid pages so your content gets cited by ChatGPT, Perplexity, Claude, and other AI search engines.",

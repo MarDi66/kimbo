@@ -9,7 +9,6 @@ export function PublicFooter() {
           <BrandLink
             className="gap-2"
             imageClassName="h-9 w-9 rounded-xl"
-            labelClassName="text-base"
           />
           <p className="max-w-sm text-sm text-muted-foreground">
             AI-readable mirror pages for video creators who want visibility in search and LLMs.
