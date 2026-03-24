@@ -10,7 +10,6 @@ import {
   GlobeIcon,
   LightningIcon,
   ListChecksIcon,
-  MagnifyingGlassIcon,
   PencilSimpleLineIcon,
   QuestionIcon,
   RobotIcon,
@@ -20,7 +19,6 @@ import {
   VideoCameraIcon,
 } from "@phosphor-icons/react/ssr";
 import { LlmRotator } from "@/components/site/llm-rotator";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -146,11 +144,6 @@ export default function HomePage() {
       />
 
       <div className="relative overflow-hidden">
-        {/* Background effects */}
-        {/* <div className="pointer-events-none absolute inset-0 overflow-hidden">
-          <div className="absolute -top-40 left-1/2 h-128 w-lg -translate-x-1/2 rounded-full bg-primary/10 blur-3xl" />
-          <div className="absolute right-0 top-1/3 h-88 w-88 translate-x-1/2 rounded-full bg-muted blur-3xl" />
-        </div> */}
 
         <div className="relative z-10 space-y-44 sm:space-y-62">
           {/* Hero */}
@@ -203,7 +196,7 @@ export default function HomePage() {
                 <div className="absolute inset-0 bg-linear-to-b from-destructive/5 via-transparent to-primary/5" />
 
                 {/* Vertical connector line */}
-                <div className="absolute left-10 top-19 bottom-19 w-px bg-linear-to-b from-destructive/20 via-border to-primary/20" />
+                <div className="animate-gradient-flow absolute left-10 top-19 bottom-19 w-px" />
 
                 <div className="relative p-5">
                   <span className="absolute right-3 top-3 rounded-full bg-destructive/10 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-destructive">
