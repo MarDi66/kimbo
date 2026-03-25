@@ -14,6 +14,8 @@ import {
   VideoCameraIcon,
 } from "@phosphor-icons/react/ssr";
 import { LlmRotator } from "@/components/site/llm-rotator";
+import { ScrollToCenterLink } from "@/components/site/scroll-to-center-link";
+import { AnimatedStepCard } from "@/components/site/animated-step-card";
 import { PageBlocksGrid } from "@/components/site/page-blocks-grid";
 import { Button } from "@/components/ui/button";
 import {
@@ -155,7 +157,9 @@ export default function HomePage() {
                   </Link>
                 </Button>
                 <Button asChild variant="outline" size="lg">
-                  <Link href="#how-it-works">How it works</Link>
+                  <ScrollToCenterLink targetId="how-it-works">
+                    How it works
+                  </ScrollToCenterLink>
                 </Button>
               </div>
             </div>
@@ -265,21 +269,23 @@ export default function HomePage() {
             </div>
 
             <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              {steps.map((step) => (
-                <Card key={step.title} className="border-border/70 bg-card/80 backdrop-blur">
-                  <CardHeader>
-                    <div className="flex items-center justify-between gap-4">
-                      <div className="rounded-xl bg-primary/10 p-3 text-primary">
-                        <step.icon className="size-5" weight="duotone" />
+              {steps.map((step, i) => (
+                <AnimatedStepCard key={step.title} index={i}>
+                  <Card className="h-full border-border/70 bg-card/80 backdrop-blur">
+                    <CardHeader>
+                      <div className="flex items-center justify-between gap-4">
+                        <div className="rounded-xl bg-primary/10 p-3 text-primary">
+                          <step.icon className="size-5" weight="duotone" />
+                        </div>
+                        <span className="text-xs font-semibold tracking-widest text-muted-foreground">
+                          {step.step}
+                        </span>
                       </div>
-                      <span className="text-xs font-semibold tracking-widest text-muted-foreground">
-                        {step.step}
-                      </span>
-                    </div>
-                    <CardTitle className="text-base">{step.title}</CardTitle>
-                    <CardDescription>{step.description}</CardDescription>
-                  </CardHeader>
-                </Card>
+                      <CardTitle className="text-base">{step.title}</CardTitle>
+                      <CardDescription>{step.description}</CardDescription>
+                    </CardHeader>
+                  </Card>
+                </AnimatedStepCard>
               ))}
             </div>
           </section>
