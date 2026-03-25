@@ -131,7 +131,7 @@ export function PublicNavbar() {
           >
             <Link href="/login">Start free</Link>
           </Button>
-          <div className="flex items-center px-3 pt-1">
+          <div className="flex items-center sm:px-3 pt-1">
             <ThemeToggle />
           </div>
         </div>

@@ -48,7 +48,7 @@ function PopIcon({ icon: Icon }: { icon: typeof ArticleIcon }) {
         visible ? "animate-pop-icon" : "scale-50 opacity-0"
       }`}
     >
-      <Icon className="size-4" weight="duotone" />
+      <Icon className="size-4" />
     </div>
   );
 }

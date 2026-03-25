@@ -53,7 +53,7 @@ export function ThemeToggle() {
       title={label}
       onClick={() => setTheme((currentTheme) => (currentTheme === "dark" ? "light" : "dark"))}
     >
-      {mounted && isDark ? <SunIcon weight="duotone" className="size-5" /> : <MoonIcon className="size-5" />}
+      {mounted && isDark ? <SunIcon className="size-5" /> : <MoonIcon className="size-5" />}
     </Button>
   );
 }

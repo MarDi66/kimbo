@@ -195,7 +195,7 @@ export default function HomePage() {
                   </span>
                   <div className="flex items-center gap-3">
                     <div className="relative z-10 rounded-xl bg-destructive/10 p-2.5 text-destructive">
-                      <VideoCameraIcon className="size-5" weight="duotone" />
+                      <VideoCameraIcon className="size-5" />
                     </div>
                     <div>
                       <p className="font-medium">Raw video</p>
@@ -218,7 +218,7 @@ export default function HomePage() {
                   </span>
                   <div className="flex items-center gap-3">
                     <div className="relative z-10 rounded-xl bg-primary/10 p-2.5 text-primary">
-                      <GlobeIcon className="size-5" weight="duotone" />
+                      <GlobeIcon className="size-5" />
                     </div>
                     <div>
                       <p className="font-medium">Kimbo hybrid page</p>
@@ -275,7 +275,7 @@ export default function HomePage() {
                     <CardHeader>
                       <div className="flex items-center justify-between gap-4">
                         <div className="rounded-xl bg-primary/10 p-3 text-primary">
-                          <step.icon className="size-5" weight="duotone" />
+                          <step.icon className="size-5" />
                         </div>
                         <span className="text-xs font-semibold tracking-widest text-muted-foreground">
                           {step.step}
@@ -305,7 +305,7 @@ export default function HomePage() {
               {features.map((feature) => (
                 <div key={feature.title} className="space-y-3">
                   <div className="inline-flex rounded-xl bg-primary/10 p-3 text-primary">
-                    <feature.icon className="size-5" weight="duotone" />
+                    <feature.icon className="size-5" />
                   </div>
                   <h3 className="text-base font-semibold">{feature.title}</h3>
                   <p className="text-sm leading-relaxed text-muted-foreground">
@@ -354,7 +354,7 @@ export default function HomePage() {
                 >
                   <CardHeader>
                     <div className="rounded-xl bg-primary/10 p-3 text-primary w-fit">
-                      <persona.icon className="size-5" weight="duotone" />
+                      <persona.icon className="size-5" />
                     </div>
                     <CardTitle className="text-base">{persona.title}</CardTitle>
                     <CardDescription>{persona.description}</CardDescription>
