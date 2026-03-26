@@ -87,6 +87,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     const urls: MetadataRoute.Sitemap = [
       { url: baseUrl, lastModified: new Date() },
       { url: `${baseUrl}/videos`, lastModified: new Date() },
+      { url: `${baseUrl}/privacy`, lastModified: new Date() },
+      { url: `${baseUrl}/terms`, lastModified: new Date() },
     ];
 
     const creatorUrls = new Set<string>();
