@@ -1,4 +1,6 @@
 const YOUTUBE_API_BASE = "https://www.googleapis.com/youtube/v3";
+const YOUTUBE_TRANSCRIPT_API_BASE =
+  "https://www.youtube-transcript.io/api/transcripts";
 
 export type YoutubeVideoListItem = {
   id: string;
@@ -12,6 +14,20 @@ export type YoutubeVideoListItem = {
 
 export type YoutubeVideoDetails = YoutubeVideoListItem & {
   channel_id: string | null;
+};
+
+type YoutubeTranscriptIoTrackLine = {
+  text?: string;
+};
+
+type YoutubeTranscriptIoTrack = {
+  language?: string;
+  transcript?: YoutubeTranscriptIoTrackLine[];
+};
+
+type YoutubeTranscriptIoItem = {
+  text?: string;
+  tracks?: YoutubeTranscriptIoTrack[];
 };
 
 async function fetchJson<T>(url: string, options?: RequestInit): Promise<T> {
@@ -63,6 +79,14 @@ function getYoutubeApiKey() {
   return apiKey;
 }
 
+function getYoutubeTranscriptIoApiToken() {
+  const apiToken = process.env.YOUTUBE_TRANSCRIPT_IO_API_TOKEN;
+  if (!apiToken) {
+    throw new Error("Missing YOUTUBE_TRANSCRIPT_IO_API_TOKEN");
+  }
+  return apiToken;
+}
+
 export async function fetchYoutubeVideoDetailsPublic(
   youtubeId: string,
 ): Promise<YoutubeVideoDetails> {
@@ -100,92 +124,63 @@ export async function fetchYoutubeVideoDetailsPublic(
   };
 }
 
-function parseTranscriptXml(xml: string): string | null {
-  const texts: string[] = [];
-  const regex = /<text[^>]*>([\s\S]*?)<\/text>/g;
-  let match: RegExpExecArray | null;
+function normalizeTranscriptText(text: string | null | undefined) {
+  return text?.replace(/\s+/g, " ").trim() || null;
+}
 
-  while ((match = regex.exec(xml)) !== null) {
-    const decoded = match[1]
-      .replace(/&amp;/g, "&")
-      .replace(/&lt;/g, "<")
-      .replace(/&gt;/g, ">")
-      .replace(/&quot;/g, '"')
-      .replace(/&#39;/g, "'")
-      .replace(/<[^>]+>/g, "")
-      .trim();
-    if (decoded) {
-      texts.push(decoded);
-    }
+function buildTranscriptFromTrack(track: YoutubeTranscriptIoTrack | undefined) {
+  if (!track?.transcript?.length) {
+    return null;
   }
 
-  return texts.length > 0 ? texts.join(" ").replace(/\s+/g, " ").trim() : null;
+  const text = track.transcript
+    .map((entry) => entry.text?.trim() || "")
+    .filter(Boolean)
+    .join(" ");
+
+  return normalizeTranscriptText(text);
+}
+
+function extractTranscriptText(item: YoutubeTranscriptIoItem | undefined) {
+  const fullTranscript = normalizeTranscriptText(item?.text);
+  if (fullTranscript) {
+    return fullTranscript;
+  }
+
+  const englishTrack = item?.tracks?.find((track) => track.language === "en");
+  const englishTranscript = buildTranscriptFromTrack(englishTrack);
+  if (englishTranscript) {
+    return englishTranscript;
+  }
+
+  return buildTranscriptFromTrack(item?.tracks?.[0]);
 }
 
 export async function fetchPublicYoutubeTranscript(
   youtubeId: string,
 ): Promise<string | null> {
   try {
-    const pageResponse = await fetch(
-      `https://www.youtube.com/watch?v=${youtubeId}`,
-      {
-        headers: {
-          "User-Agent":
-            "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
-          "Accept-Language": "en-US,en;q=0.9",
-          Cookie: "CONSENT=PENDING+987",
-        },
+    const apiToken = getYoutubeTranscriptIoApiToken();
+    const response = await fetch(YOUTUBE_TRANSCRIPT_API_BASE, {
+      method: "POST",
+      headers: {
+        Authorization: `Basic ${apiToken}`,
+        "Content-Type": "application/json",
       },
-    );
+      body: JSON.stringify({ ids: [youtubeId] }),
+      cache: "no-store",
+    });
 
-    if (!pageResponse.ok) return null;
-
-    const html = await pageResponse.text();
-
-    // Extract captions data from the page's player response
-    const playerResponseMatch = html.match(
-      /ytInitialPlayerResponse\s*=\s*(\{.+?\})\s*;\s*(?:var\s|<\/script>)/,
-    );
-    if (!playerResponseMatch?.[1]) return null;
-
-    let playerResponse: {
-      captions?: {
-        playerCaptionsTracklistRenderer?: {
-          captionTracks?: { baseUrl?: string; languageCode?: string; kind?: string }[];
-        };
-      };
-    };
-
-    try {
-      playerResponse = JSON.parse(playerResponseMatch[1]);
-    } catch {
+    if (!response.ok) {
+      const errorText = await response.text();
+      console.error("youtube-transcript.io returned an error:", errorText);
       return null;
     }
 
-    const captionTracks =
-      playerResponse?.captions?.playerCaptionsTracklistRenderer?.captionTracks;
-    if (!captionTracks || captionTracks.length === 0) return null;
-
-    // Pick best track: prefer English non-ASR, then English ASR, then first non-ASR, then first
-    const scored = captionTracks.map((track) => {
-      let score = 0;
-      if (track.kind !== "asr") score += 2;
-      if (track.languageCode === "en") score += 1;
-      return { track, score };
-    });
-    scored.sort((a, b) => b.score - a.score);
-
-    const bestTrack = scored[0]?.track;
-    if (!bestTrack?.baseUrl) return null;
-
-    // Fetch the transcript XML
-    const transcriptResponse = await fetch(bestTrack.baseUrl);
-    if (!transcriptResponse.ok) return null;
-
-    const transcriptXml = await transcriptResponse.text();
-    return parseTranscriptXml(transcriptXml);
+    const items = (await response.json()) as YoutubeTranscriptIoItem[];
+    return extractTranscriptText(items[0]);
   } catch (error) {
-    console.error("Failed to fetch public YouTube transcript:", error);
+    console.error("Failed to fetch transcript from youtube-transcript.io:", error);
     return null;
   }
 }

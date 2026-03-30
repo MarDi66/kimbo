@@ -156,12 +156,10 @@ export async function createVideoFromUrl(
   }
 
   let transcript: string | null = null;
-  if (details.has_captions) {
-    try {
-      transcript = await fetchPublicYoutubeTranscript(youtubeId);
-    } catch (error) {
-      console.error("Failed to fetch public YouTube transcript:", error);
-    }
+  try {
+    transcript = await fetchPublicYoutubeTranscript(youtubeId);
+  } catch (error) {
+    console.error("Failed to fetch public YouTube transcript:", error);
   }
 
   const normalizedUserDescription = userDescription?.trim() || null;
@@ -218,7 +216,7 @@ export async function createVideoFromUrl(
   const captionsStatus = transcript
     ? "available"
     : details.has_captions
-      ? "available"
+      ? "unknown"
       : "unavailable";
 
   const insertPayload = {
