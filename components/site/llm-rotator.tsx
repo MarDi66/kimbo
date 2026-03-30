@@ -27,20 +27,26 @@ export function LlmRotator() {
     return () => clearInterval(interval);
   }, []);
 
-  const current = llms[index];
-
   return (
     <span
       className={`inline-flex items-center gap-2 transition-opacity duration-300 ${isVisible ? "opacity-100" : "opacity-0"}`}
     >
-      <Image
-        src={current.logo}
-        alt={current.name}
-        width={40}
-        height={40}
-        className={cn("size-8 rounded-md sm:size-10 lg:size-12", current.name === 'ChatGPT' && "dark:invert")}
-      />
-      {current.name}
+      {llms.map((llm, i) => (
+        <Image
+          key={llm.name}
+          src={llm.logo}
+          alt={llm.name}
+          width={40}
+          height={40}
+          priority
+          className={cn(
+            "size-8 rounded-md sm:size-10 lg:size-12",
+            llm.name === "ChatGPT" && "dark:invert",
+            i !== index && "hidden",
+          )}
+        />
+      ))}
+      {llms[index].name}
     </span>
   );
 }

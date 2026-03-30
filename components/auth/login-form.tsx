@@ -105,9 +105,6 @@ export function LoginForm() {
   return (
     <Card className="w-full border-border/70 bg-card/90 shadow-xl backdrop-blur">
       <CardHeader className="space-y-2 text-center">
-        <p className="text-xs font-medium uppercase tracking-[0.24em] text-muted-foreground">
-          {step === "email" ? "Step 1 of 2" : "Step 2 of 2"}
-        </p>
         <CardTitle className="text-2xl">
           {step === "email" ? "Welcome back" : "Enter your code"}
         </CardTitle>
@@ -153,7 +150,6 @@ export function LoginForm() {
         ) : (
           <form onSubmit={handleOtpSubmit} className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="otp">Verification code</Label>
               <InputOTP
                 id="otp"
                 maxLength={6}
@@ -184,9 +180,11 @@ export function LoginForm() {
                   <InputOTPSlot index={5} className={otpError ? "border-destructive" : ""} />
                 </InputOTPGroup>
               </InputOTP>
-              <p className={`text-sm ${otpError ? "text-destructive" : "text-muted-foreground"}`}>
-                {otpError || "Paste the code from your email or type it manually."}
-              </p>
+              {otpError && (
+                <p className="text-sm text-destructive">
+                  {otpError}
+                </p>
+              )}
             </div>
 
             <div className="flex flex-col gap-2 sm:flex-row">

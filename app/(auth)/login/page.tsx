@@ -37,12 +37,9 @@ export default async function LoginPage({
 
         <LoginForm />
 
-        <p className="text-center text-sm text-muted-foreground">
-          We&apos;ll email you a one-time code so you can sign in without a password.{" "}
-          <Link href="/" className="font-medium text-foreground underline-offset-4 hover:underline">
-            Back to homepage
-          </Link>
-        </p>
+        <Link href="/" className="flex justify-center text-sm font-medium text-foreground underline-offset-4 hover:underline">
+          Back to homepage
+        </Link>
       </div>
     </div>
   );
