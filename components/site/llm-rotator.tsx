@@ -5,7 +5,7 @@ import Image from "next/image";
 import { useEffect, useState } from "react";
 
 const llms = [
-  { name: "ChatGPT", logo: "/openai-logo.png" },
+  { name: "ChatGPT", logo: "/openai-logo.png", invertDark: true },
   { name: "Claude", logo: "/claude-logo.png" },
   { name: "Gemini", logo: "/gemini-logo.png" },
   { name: "Perplexity", logo: "/perplexity-png.png" },
@@ -16,15 +16,19 @@ export function LlmRotator() {
   const [isVisible, setIsVisible] = useState(true);
 
   useEffect(() => {
+    let timeout: NodeJS.Timeout;
     const interval = setInterval(() => {
       setIsVisible(false);
-      setTimeout(() => {
+      timeout = setTimeout(() => {
         setIndex((prev) => (prev + 1) % llms.length);
         setIsVisible(true);
       }, 300);
     }, 2500);
 
-    return () => clearInterval(interval);
+    return () => {
+      clearInterval(interval);
+      clearTimeout(timeout);
+    };
   }, []);
 
   return (
@@ -41,7 +45,7 @@ export function LlmRotator() {
           priority
           className={cn(
             "size-8 rounded-md sm:size-10 lg:size-12",
-            llm.name === "ChatGPT" && "dark:invert",
+            llm.invertDark && "dark:invert",
             i !== index && "hidden",
           )}
         />

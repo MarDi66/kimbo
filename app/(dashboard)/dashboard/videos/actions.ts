@@ -10,9 +10,12 @@ import { parseChaptersFromDescription } from "@/lib/chapters";
 import {
   fetchYoutubeTranscript,
   fetchYoutubeVideoDetails,
+  fetchYoutubeVideoDetailsPublic,
+  fetchPublicYoutubeTranscript,
   isYoutubeReauthRequiredError,
   withYoutubeAuthRetry,
 } from "@/lib/youtube";
+import { extractYoutubeVideoId } from "@/lib/youtube-url";
 import {
   generateHybridDraft,
   MAX_TRANSCRIPT_CHARS,
@@ -287,6 +290,190 @@ export async function createVideoFromYoutube(
 
   if (insertError || !video) {
     console.error("Failed to create YouTube video record:", insertError);
+    return { error: "Failed to create video" };
+  }
+
+  const hybridPayload = buildHybridInsertPayload(draft);
+  const { error: hybridError } = await supabase.from("hybrid_pages").insert({
+    video_id: video.id,
+    ...hybridPayload,
+  } as never);
+
+  if (hybridError) {
+    console.error("Failed to create hybrid page:", hybridError);
+  }
+
+  revalidatePath(`/dashboard/videos/${video.id}`);
+  revalidatePath("/dashboard/videos");
+  revalidatePath("/dashboard");
+
+  return {
+    success: true,
+    message: warning
+      ? "Video created successfully (without AI draft)"
+      : "Video created successfully",
+    videoId: video.id,
+    warning,
+    warningCode,
+  };
+}
+
+export async function createVideoFromUrl(
+  url: string,
+  userDescription?: string | null,
+): Promise<CreateVideoResult> {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    return { error: "Not authenticated" };
+  }
+
+  const youtubeId = extractYoutubeVideoId(url);
+  if (!youtubeId) {
+    return { error: "Invalid YouTube URL. Please paste a valid YouTube video link." };
+  }
+
+  const { data: existing } = await supabase
+    .from("videos")
+    .select("id")
+    .eq("user_id", user.id)
+    .eq("youtube_id", youtubeId)
+    .maybeSingle<{ id: string }>();
+
+  if (existing?.id) {
+    return {
+      error: "This YouTube video is already imported",
+      existingVideoId: existing.id,
+    };
+  }
+
+  let details: Awaited<ReturnType<typeof fetchYoutubeVideoDetailsPublic>>;
+  try {
+    details = await fetchYoutubeVideoDetailsPublic(youtubeId);
+  } catch (error) {
+    console.error("Failed to fetch YouTube video details:", error);
+    const message = error instanceof Error ? error.message : "";
+    if (message.includes("not found")) {
+      return { error: "Video not found. Make sure the video is public." };
+    }
+    return { error: "Unable to read YouTube video details. Please try again." };
+  }
+
+  let transcript: string | null = null;
+  if (details.has_captions) {
+    try {
+      transcript = await fetchPublicYoutubeTranscript(youtubeId);
+    } catch (error) {
+      console.error("Failed to fetch public YouTube transcript:", error);
+    }
+  }
+
+  const normalizedUserDescription = userDescription?.trim() || null;
+  let draft: HybridDraft | null = null;
+  let warning: CreateVideoResult["warning"];
+  let warningCode: CreateVideoResult["warningCode"];
+  const requiredDraftCredits =
+    transcript && transcript.length > MAX_TRANSCRIPT_CHARS ? 2 : 1;
+
+  let quotaResult:
+    | Awaited<ReturnType<typeof consumeAiQuota>>
+    | null = null;
+
+  try {
+    quotaResult = await consumeAiQuota({
+      userId: user.id,
+      action: "hybrid_draft",
+      credits: requiredDraftCredits,
+      requests: requiredDraftCredits,
+    });
+
+    if (!quotaResult.allowed) {
+      warningCode = quotaResult.denyReason || "quota_exceeded";
+      warning =
+        warningCode === "rate_limited"
+          ? "AI is currently rate limited. Your video was imported without AI draft generation."
+          : "You have reached your monthly AI credits. Your video was imported without AI draft generation.";
+    } else {
+      const generationResult = await generateHybridDraft({
+        title: details.title,
+        description: details.description || null,
+        transcript,
+        userDescription: normalizedUserDescription,
+      });
+
+      draft = generationResult.draft;
+
+      await addAiTokenUsage({
+        userId: user.id,
+        periodStart: quotaResult.periodStart,
+        usage: generationResult.totalUsage,
+      });
+    }
+  } catch (error) {
+    console.error("Hybrid draft generation/usage tracking failed:", error);
+    warningCode = "billing_unavailable";
+    warning =
+      "AI is temporarily unavailable. Your video was imported without AI draft generation.";
+  }
+
+  const slug = await ensureUniqueSlug(supabase, user.id, details.title);
+  const targetQuestion = draft?.target_question || fallbackTargetQuestion(details.title);
+  const chapters = parseChaptersFromDescription(details.description || null);
+  const captionsStatus = transcript
+    ? "available"
+    : details.has_captions
+      ? "available"
+      : "unavailable";
+
+  const insertPayload = {
+    user_id: user.id,
+    youtube_url: `https://www.youtube.com/watch?v=${youtubeId}`,
+    youtube_id: youtubeId,
+    video_provider: "youtube",
+    title: details.title,
+    slug,
+    description: details.description || null,
+    transcript,
+    chapters: chapters.length > 0 ? chapters : null,
+    thumbnail_url: details.thumbnail_url,
+    published_at: details.published_at,
+    duration_seconds: details.duration_seconds,
+    target_question: targetQuestion,
+    captions_status: captionsStatus,
+    status: "draft",
+  };
+
+  let { data: video, error: insertError } = await supabase
+    .from("videos")
+    .insert(insertPayload as never)
+    .select("id")
+    .single<{ id: string }>();
+
+  if (
+    insertError &&
+    insertError.code === "PGRST204" &&
+    insertError.message?.includes("video_provider")
+  ) {
+    const fallbackPayload = {
+      ...insertPayload,
+      video_provider: undefined,
+    };
+
+    const retry = await supabase
+      .from("videos")
+      .insert(fallbackPayload as never)
+      .select("id")
+      .single<{ id: string }>();
+
+    video = retry.data;
+    insertError = retry.error;
+  }
+
+  if (insertError || !video) {
+    console.error("Failed to create video record:", insertError);
     return { error: "Failed to create video" };
   }
 

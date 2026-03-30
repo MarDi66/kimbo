@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
 import { getAiQuotaSnapshot } from "@/lib/billing/ai-usage";
 import { YoutubeVideoPicker } from "@/components/videos/youtube-video-picker";
+import { YoutubeUrlImport } from "@/components/videos/youtube-url-import";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
@@ -55,12 +56,28 @@ export default async function NewVideoPage() {
         </Link>
       </div>
 
+      <YoutubeUrlImport
+        aiCreditsRemaining={aiQuota?.creditsRemaining ?? null}
+        aiCreditsLimit={aiQuota?.creditsLimit ?? null}
+      />
+
+      <div className="relative">
+        <div className="absolute inset-0 flex items-center">
+          <span className="w-full border-t" />
+        </div>
+        <div className="relative flex justify-center text-xs uppercase">
+          <span className="bg-background px-2 text-muted-foreground">
+            Or import from your channel
+          </span>
+        </div>
+      </div>
+
       {!youtubeAccount ? (
         <Card className="border-border/70 bg-card/80 backdrop-blur">
           <CardHeader className="space-y-2">
             <CardTitle>Connect YouTube</CardTitle>
             <p className="text-sm text-muted-foreground">
-              Connect your YouTube account to import your videos and captions.
+              Connect your YouTube account to browse and import your own videos with full caption access.
             </p>
           </CardHeader>
           <CardContent className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
