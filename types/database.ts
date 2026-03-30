@@ -242,47 +242,6 @@ export type Database = {
           updated_at?: string;
         };
       };
-      youtube_accounts: {
-        Row: {
-          id: string;
-          user_id: string;
-          google_subject: string;
-          channel_id: string | null;
-          channel_title: string | null;
-          refresh_token: string;
-          access_token: string | null;
-          access_token_expires_at: string | null;
-          scopes: string[];
-          created_at: string;
-          updated_at: string;
-        };
-        Insert: {
-          id?: string;
-          user_id: string;
-          google_subject: string;
-          channel_id?: string | null;
-          channel_title?: string | null;
-          refresh_token: string;
-          access_token?: string | null;
-          access_token_expires_at?: string | null;
-          scopes?: string[];
-          created_at?: string;
-          updated_at?: string;
-        };
-        Update: {
-          id?: string;
-          user_id?: string;
-          google_subject?: string;
-          channel_id?: string | null;
-          channel_title?: string | null;
-          refresh_token?: string;
-          access_token?: string | null;
-          access_token_expires_at?: string | null;
-          scopes?: string[];
-          created_at?: string;
-          updated_at?: string;
-        };
-      };
       hybrid_pages: {
         Row: {
           id: string;
