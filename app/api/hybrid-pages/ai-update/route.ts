@@ -15,6 +15,7 @@ import {
 } from "@/lib/transcript";
 import type { HybridPage, Video } from "@/types/database";
 import {
+  aiHybridModelOutputSchema,
   aiHybridUpdateRequestSchema,
   aiHybridUpdateResponseSchema,
   type HybridSection,
@@ -216,7 +217,7 @@ export async function POST(request: Request) {
   try {
     const result = await generateText({
       model,
-      output: Output.object({ schema: aiHybridUpdateResponseSchema }),
+      output: Output.object({ schema: aiHybridModelOutputSchema }),
       prompt,
     });
 
@@ -230,7 +231,7 @@ export async function POST(request: Request) {
     );
   }
 
-  const parsedOutput = aiHybridUpdateResponseSchema.safeParse(aiOutput);
+  const parsedOutput = aiHybridModelOutputSchema.safeParse(aiOutput);
 
   if (!parsedOutput.success) {
     console.error("AI response failed validation:", parsedOutput.error);
@@ -245,6 +246,20 @@ export async function POST(request: Request) {
     parsedOutput.data.updatedSections,
     transcriptChunks,
   );
+  const responsePayload = {
+    updatedSections,
+    summary,
+  };
+
+  const parsedResponse = aiHybridUpdateResponseSchema.safeParse(responsePayload);
+
+  if (!parsedResponse.success) {
+    console.error("Hybrid update response failed validation:", parsedResponse.error);
+    return NextResponse.json(
+      { error: "AI returned an invalid response format" },
+      { status: 502 },
+    );
+  }
 
   try {
     await addAiTokenUsage({
@@ -275,8 +290,5 @@ export async function POST(request: Request) {
     );
   }
 
-  return NextResponse.json({
-    updatedSections,
-    summary,
-  });
+  return NextResponse.json(parsedResponse.data);
 }
