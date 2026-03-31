@@ -5,71 +5,103 @@ import { Button } from "@/components/ui/button";
 export const metadata = {
   title: "Pricing - Kimbo",
   description:
-    "Kimbo is in early access and completely free. Use all features with no limits — no credit card required.",
+    "Start free or upgrade to Kimbo Pro for €9/month — 60 AI credits, AI-assisted editing, crawler analytics, and more.",
 };
 
 export default function PricingPage() {
-  const features = [
+  const freeFeatures = [
     "Unlimited video imports",
     "AI-powered page generation",
     "All content block types",
     "Schema.org structured data",
-    "Crawler analytics",
-    "AI-assisted editing",
     "Custom public URLs",
     "Full transcript support",
   ];
 
+  const proFeatures = [
+    "Everything in Free",
+    "60 AI credits / month",
+    "AI-assisted editing",
+    "Crawler analytics",
+    "10 requests/min rate limit",
+    "Priority support",
+  ];
+
   return (
-    <section className="mx-auto max-w-3xl px-4 sm:px-6">
+    <section className="mx-auto max-w-5xl px-4 sm:px-6">
       <div className="flex min-h-dvh flex-col items-center justify-center py-32">
         <p className="rounded-full border border-primary/20 bg-primary/10 px-3 py-1 text-xs font-medium uppercase tracking-widest text-primary">
-          Early access
+          Simple pricing
         </p>
 
         <h1 className="mt-6 text-center text-4xl font-semibold tracking-tight sm:text-5xl">
-          Free while we build
+          Start free, grow with Pro
         </h1>
 
         <p className="mt-4 max-w-xl text-center text-base leading-relaxed text-muted-foreground sm:text-lg">
-          Kimbo is in early access. Every feature is completely free — no credit
-          card, no limits, no catch.
+          Get started at no cost. Upgrade to Pro when you need AI credits and
+          advanced features.
         </p>
 
-        <div className="mt-12 w-full max-w-md rounded-2xl border border-border/70 bg-card/80 p-8 backdrop-blur">
-          <div className="text-center">
-            <p className="text-sm font-medium text-muted-foreground">
-              Current price
-            </p>
-            <p className="mt-2 text-5xl font-semibold tracking-tight">$0</p>
-            <p className="mt-1 text-sm text-muted-foreground">
-              Free for all features
-            </p>
+        <div className="mt-12 grid w-full max-w-3xl gap-6 sm:grid-cols-2">
+          {/* Free plan */}
+          <div className="rounded-2xl border border-border/70 bg-card/80 p-8 backdrop-blur">
+            <div className="text-center">
+              <p className="text-sm font-medium text-muted-foreground">Free</p>
+              <p className="mt-2 text-5xl font-semibold tracking-tight">€0</p>
+              <p className="mt-1 text-sm text-muted-foreground">
+                Free forever
+              </p>
+            </div>
+
+            <ul className="mt-8 space-y-3">
+              {freeFeatures.map((feature) => (
+                <li key={feature} className="flex items-center gap-3 text-sm">
+                  <CheckIcon
+                    className="size-4 shrink-0 text-primary"
+                    weight="bold"
+                  />
+                  {feature}
+                </li>
+              ))}
+            </ul>
+
+            <Button asChild variant="outline" size="lg" className="mt-8 w-full">
+              <Link href="/login">
+                Get started
+                <ArrowRightIcon className="size-4" />
+              </Link>
+            </Button>
           </div>
 
-          <ul className="mt-8 space-y-3">
-            {features.map((feature) => (
-              <li key={feature} className="flex items-center gap-3 text-sm">
-                <CheckIcon
-                  className="size-4 shrink-0 text-primary"
-                  weight="bold"
-                />
-                {feature}
-              </li>
-            ))}
-          </ul>
+          {/* Pro plan */}
+          <div className="rounded-2xl border-2 border-primary bg-card/80 p-8 backdrop-blur">
+            <div className="text-center">
+              <p className="text-sm font-medium text-primary">Pro</p>
+              <p className="mt-2 text-5xl font-semibold tracking-tight">€9</p>
+              <p className="mt-1 text-sm text-muted-foreground">per month</p>
+            </div>
 
-          <Button asChild size="lg" className="mt-8 w-full">
-            <Link href="/login">
-              Get started free
-              <ArrowRightIcon className="size-4" />
-            </Link>
-          </Button>
+            <ul className="mt-8 space-y-3">
+              {proFeatures.map((feature) => (
+                <li key={feature} className="flex items-center gap-3 text-sm">
+                  <CheckIcon
+                    className="size-4 shrink-0 text-primary"
+                    weight="bold"
+                  />
+                  {feature}
+                </li>
+              ))}
+            </ul>
+
+            <Button asChild size="lg" className="mt-8 w-full">
+              <Link href="/login">
+                Upgrade to Pro
+                <ArrowRightIcon className="size-4" />
+              </Link>
+            </Button>
+          </div>
         </div>
-
-        <p className="mt-6 text-center text-sm text-muted-foreground">
-          Paid plans will come later. Early users will be rewarded.
-        </p>
       </div>
     </section>
   );
