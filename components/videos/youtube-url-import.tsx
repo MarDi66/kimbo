@@ -1,12 +1,14 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState, useTransition, useEffect } from "react";
 import { useRouter } from "next/navigation";
+import { Video, Sparkles, FileText } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { createVideoFromUrl } from "@/app/(dashboard)/dashboard/videos/actions";
+import { DotLottieReact } from '@lottiefiles/dotlottie-react';
 
 export function YoutubeUrlImport({
   aiCreditsRemaining,
@@ -21,6 +23,8 @@ export function YoutubeUrlImport({
   const [error, setError] = useState<string | null>(null);
   const [isCreating, startTransition] = useTransition();
 
+  const [loadingStep, setLoadingStep] = useState(0);
+
   const hasAiCredits =
     aiCreditsRemaining === null ||
     aiCreditsRemaining === undefined ||
@@ -30,6 +34,25 @@ export function YoutubeUrlImport({
     aiCreditsRemaining != null && aiCreditsLimit != null
       ? `${aiCreditsRemaining}/${aiCreditsLimit} AI credits remaining`
       : null;
+
+  const steps = hasAiCredits
+    ? [
+        { icon: Video, label: "Fetching video details..." },
+        { icon: FileText, label: "Extracting transcript..." },
+        { icon: Sparkles, label: "Generating AI content..." },
+      ]
+    : [
+        { icon: Video, label: "Fetching video details..." },
+        { icon: FileText, label: "Extracting transcript..." },
+      ];
+
+  useEffect(() => {
+    if (!isCreating) return;
+    const interval = setInterval(() => {
+      setLoadingStep((prev) => (prev < steps.length - 1 ? prev + 1 : prev));
+    }, 3000);
+    return () => clearInterval(interval);
+  }, [isCreating, steps.length]);
 
   const handleSubmit = (event: React.FormEvent) => {
     event.preventDefault();
@@ -41,6 +64,7 @@ export function YoutubeUrlImport({
     }
 
     setError(null);
+    setLoadingStep(0);
 
     startTransition(async () => {
       const result = await createVideoFromUrl(
@@ -63,6 +87,62 @@ export function YoutubeUrlImport({
   };
 
   return (
+    <>
+      {isCreating && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-background/60 backdrop-blur-sm animate-in fade-in duration-300">
+          <div className="flex flex-col items-center gap-8 rounded-2xl border border-border bg-card p-10 shadow-xl animate-in zoom-in-95 duration-300">
+            <div className="relative flex items-center justify-center max-w-64">
+              <DotLottieReact
+                src="https://lottie.host/5ac44bd9-a62c-4423-8563-ef644af8dc68/moYMTerzIp.lottie"
+                loop
+                autoplay
+              />
+            </div>
+
+            <div className="flex flex-col items-center gap-3">
+              <h2 className="text-lg font-semibold tracking-tight">
+                Importing your video
+              </h2>
+              <div className="flex flex-col gap-2">
+                {steps.map((step, i) => {
+                  const StepIcon = step.icon;
+                  const isActive = i === loadingStep;
+                  const isDone = i < loadingStep;
+                  return (
+                    <div
+                      key={i}
+                      className={`flex items-center gap-2.5 text-sm transition-all duration-500 ${
+                        isActive
+                          ? "text-foreground"
+                          : isDone
+                            ? "text-muted-foreground"
+                            : "text-muted-foreground/40"
+                      }`}
+                    >
+                      {isDone ? (
+                        <svg className="h-4 w-4 text-primary" viewBox="0 0 16 16" fill="none">
+                          <circle cx="8" cy="8" r="8" fill="currentColor" opacity="0.15" />
+                          <path d="M5 8.5l2 2 4-4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+                        </svg>
+                      ) : isActive ? (
+                        <StepIcon className="h-4 w-4 animate-pulse" />
+                      ) : (
+                        <StepIcon className="h-4 w-4" />
+                      )}
+                      <span>{step.label}</span>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
+            <p className="text-xs text-muted-foreground">
+              This may take a moment — please don&apos;t close this page.
+            </p>
+          </div>
+        </div>
+      )}
+
     <Card>
       <CardHeader>
         <CardTitle>Import from URL</CardTitle>
@@ -125,5 +205,6 @@ export function YoutubeUrlImport({
         </form>
       </CardContent>
     </Card>
+    </>
   );
 }

@@ -6,10 +6,17 @@ import type { User } from "@supabase/supabase-js";
 import type { Profile } from "@/types/database";
 import { signOut } from "@/app/(auth)/actions";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import {
   ArrowSquareOutIcon,
+  CaretUpDownIcon,
   ChartBarIcon,
   CreditCardIcon,
   GearSixIcon,
@@ -99,46 +106,59 @@ export function AppSidebar({
         </ul>
       </nav>
 
-      <footer className="space-y-3 border-t border-border pt-4">
-        <div className="flex items-center gap-3 rounded-xl border border-border bg-card/60 p-3">
-          <Avatar className="h-10 w-10">
-            <AvatarFallback>{initials}</AvatarFallback>
-          </Avatar>
-          <div className="min-w-0">
-            <p className="truncate text-sm font-medium">{displayName}</p>
-            <p className="truncate text-xs text-muted-foreground">{user.email}</p>
-          </div>
-        </div>
-
-        <div className="space-y-2">
-          <Link
-            href="/dashboard/settings"
-            onClick={onNavigate}
-            className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
+      <footer>
+        <DropdownMenu>
+          <DropdownMenuTrigger
+            className="flex w-full items-center gap-3 rounded-xl border border-border bg-card/60 p-3 transition-colors hover:bg-accent focus-visible:outline-none"
           >
-            <UserIcon className="size-4" />
-            Profile settings
-          </Link>
+            <Avatar className="h-10 w-10 shrink-0">
+              <AvatarFallback>{initials}</AvatarFallback>
+            </Avatar>
+            <div className="min-w-0 text-left">
+              <p className="truncate text-sm font-medium">{displayName}</p>
+              <p className="truncate text-xs text-muted-foreground">{user.email}</p>
+            </div>
+            <CaretUpDownIcon className="ml-auto size-4 shrink-0 text-muted-foreground" />
+          </DropdownMenuTrigger>
 
-          {profile?.username ? (
-            <Link
-              href={`/${profile.username}`}
-              target="_blank"
-              onClick={onNavigate}
-              className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
+          <DropdownMenuContent side="top" sideOffset={8} className="w-56 rounded-xl">
+            <DropdownMenuItem render={<Link href="/dashboard/settings" onClick={onNavigate} />}>
+              <UserIcon className="size-4" />
+              Profile settings
+            </DropdownMenuItem>
+
+            {profile?.username ? (
+              <DropdownMenuItem
+                render={
+                  <Link
+                    href={`/${profile.username}`}
+                    target="_blank"
+                    onClick={onNavigate}
+                  />
+                }
+              >
+                <ArrowSquareOutIcon className="size-4" />
+                View public profile
+              </DropdownMenuItem>
+            ) : null}
+
+            <DropdownMenuSeparator />
+
+            <DropdownMenuItem
+              variant="destructive"
+              onClick={() => {
+                const form = document.createElement("form");
+                form.method = "POST";
+                form.action = "/api/auth/sign-out";
+                document.body.appendChild(form);
+                signOut();
+              }}
             >
-              <ArrowSquareOutIcon className="size-4" />
-              View public profile
-            </Link>
-          ) : null}
-
-          <form action={signOut}>
-            <Button type="submit" variant="ghost" className="w-full justify-start px-3">
               <SignOutIcon className="size-4" />
               Sign out
-            </Button>
-          </form>
-        </div>
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
       </footer>
     </aside>
   );
