@@ -113,25 +113,16 @@ export function TranscriptUpload({
     }
   };
 
-  const wordCount = transcript
-    ? transcript.split(/\s+/).filter((w) => w.length > 0).length
-    : 0;
-
   return (
     <div>
-      <div className="flex items-start justify-between mb-4">
-        <div>
+      {!transcript && (
+        <div className="mb-4">
           <div className="sr-only">Transcript</div>
           <div className="text-sm">
             Upload an SRT file to add captions/transcript to your video
           </div>
         </div>
-        {transcript && (
-          <span className="badge rounded-full bg-success/15 px-2 py-1 text-xs font-medium text-success">
-            {wordCount.toLocaleString()} words
-          </span>
-        )}
-      </div>
+      )}
       <div>
         {transcript ? (
           <div className="space-y-4">

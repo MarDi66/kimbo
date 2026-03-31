@@ -17,26 +17,6 @@ interface VideoEditPageProps {
   params: Promise<{ id: string }>;
 }
 
-function getCaptionsStatusMeta(status: Video["captions_status"]) {
-  switch (status) {
-    case "available":
-      return {
-        label: "Captions available",
-        className: "bg-success/15 text-success",
-      };
-    case "unavailable":
-      return {
-        label: "No captions",
-        className: "bg-warning/15 text-warning",
-      };
-    default:
-      return {
-        label: "Captions unknown",
-        className: "bg-base-200 text-base-content/70",
-      };
-  }
-}
-
 export default async function VideoEditPage({ params }: VideoEditPageProps) {
   const { id } = await params;
   const supabase = await createClient();
@@ -86,7 +66,6 @@ export default async function VideoEditPage({ params }: VideoEditPageProps) {
     ? video.transcript.split(/\s+/).filter((word) => word.length > 0).length
     : 0;
 
-  const captionsStatus = getCaptionsStatusMeta(video.captions_status);
   const quota = await getAiQuotaSnapshot(user.id).catch((error) => {
     console.error("Failed to load AI quota for video edit page:", error);
     return null;
@@ -137,7 +116,6 @@ export default async function VideoEditPage({ params }: VideoEditPageProps) {
             Source Transcript
           </h2>
           <div className="flex flex-wrap items-center gap-2">
-            <Badge className={captionsStatus.className}>{captionsStatus.label}</Badge>
             <Badge>
               {video.transcript
                 ? `${transcriptWordCount.toLocaleString()} transcript words`
