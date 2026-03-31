@@ -7,7 +7,13 @@ import {
   clearTranscript,
   type ActionState,
 } from "@/app/(dashboard)/dashboard/videos/actions";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from "@/components/ui/collapsible";
+import { cn } from "@/lib/utils";
 import {
   CaretDownIcon,
   FileTextIcon,
@@ -130,30 +136,35 @@ export function TranscriptUpload({
         {transcript ? (
           <div className="space-y-4">
             {/* Transcript Preview */}
-            <div className="relative">
-              <Button
+            <Collapsible
+              open={showTranscript}
+              onOpenChange={setShowTranscript}
+              className="relative"
+            >
+              <CollapsibleTrigger
                 type="button"
-                onClick={() => setShowTranscript(!showTranscript)}
-                className="mb-2 w-full justify-between"
+                className={cn(
+                  buttonVariants({ variant: "outline" }),
+                  "w-full justify-between",
+                )}
               >
-                <span className="badge flex items-center gap-2">
+                <span className="flex items-center gap-2">
                   <FileTextIcon className="h-4 w-4" />
                   {showTranscript ? "Hide Transcript" : "View Transcript"}
                 </span>
                 <CaretDownIcon
                   className={`h-4 w-4 transition-transform ${showTranscript ? "rotate-180" : ""}`}
                 />
-              </Button>
-
-              {showTranscript && (
+              </CollapsibleTrigger>
+              <CollapsibleContent className="pt-2">
                 <textarea
                   value={transcript}
                   readOnly
                   className="textarea min-h-50 resize-none bg-base-200/30 font-mono text-sm"
                   rows={10}
                 />
-              )}
-            </div>
+              </CollapsibleContent>
+            </Collapsible>
 
             {/* Actions */}
             <div className="flex flex-col gap-2 sm:flex-row">
@@ -169,6 +180,7 @@ export function TranscriptUpload({
                   />
                   <Button
                     type="button"
+                    variant="outline"
                     className="w-full"
                     disabled={isPending}
                   >
@@ -188,6 +200,7 @@ export function TranscriptUpload({
               </form>
               <Button
                 type="button"
+                variant="outline"
                 onClick={handleClearTranscript}
                 disabled={isClearing}
                 className="w-full sm:w-auto"
