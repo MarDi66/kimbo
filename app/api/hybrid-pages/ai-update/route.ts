@@ -2,11 +2,17 @@ import { NextResponse } from "next/server";
 import { generateText, Output, type LanguageModelUsage } from "ai";
 import { openai } from "@ai-sdk/openai";
 import { createClient } from "@/lib/supabase/server";
+import type { Chapter } from "@/lib/chapters";
 import { addAiTokenUsage, consumeAiQuota } from "@/lib/billing/ai-usage";
 import {
   deriveSectionsFromLegacyHybridPage,
   parseSectionsFromDb,
 } from "@/lib/hybrid-sections";
+import {
+  attachTranscriptCitationsToSections,
+  buildTranscriptChunks,
+  parseTranscriptSegments,
+} from "@/lib/transcript";
 import type { HybridPage, Video } from "@/types/database";
 import {
   aiHybridUpdateRequestSchema,
@@ -19,16 +25,38 @@ export const runtime = "nodejs";
 const model = openai("gpt-4o");
 const MAX_TRANSCRIPT_CONTEXT_CHARS = 12000;
 
-function truncateTranscript(transcript: string | null) {
-  if (!transcript) {
+function truncateTranscriptContext(params: {
+  transcript: string | null;
+  transcriptChunks: ReturnType<typeof buildTranscriptChunks>;
+}) {
+  if (params.transcriptChunks.length > 0) {
+    const lines: string[] = [];
+    let totalLength = 0;
+
+    for (const chunk of params.transcriptChunks) {
+      const line = `[${chunk.label}]${chunk.chapter_title ? ` (${chunk.chapter_title})` : ""} ${chunk.text}`;
+      const nextLength = totalLength + line.length + 1;
+
+      if (lines.length > 0 && nextLength > MAX_TRANSCRIPT_CONTEXT_CHARS) {
+        break;
+      }
+
+      lines.push(line);
+      totalLength = nextLength;
+    }
+
+    return lines.join("\n");
+  }
+
+  if (!params.transcript) {
     return "No transcript available.";
   }
 
-  if (transcript.length <= MAX_TRANSCRIPT_CONTEXT_CHARS) {
-    return transcript;
+  if (params.transcript.length <= MAX_TRANSCRIPT_CONTEXT_CHARS) {
+    return params.transcript;
   }
 
-  return `${transcript.slice(0, MAX_TRANSCRIPT_CONTEXT_CHARS)}\n\n[Transcript truncated for context length]`;
+  return `${params.transcript.slice(0, MAX_TRANSCRIPT_CONTEXT_CHARS)}\n\n[Transcript truncated for context length]`;
 }
 
 function buildPrompt(params: {
@@ -49,6 +77,7 @@ function buildPrompt(params: {
     "- You may add, remove, or reorder sections if needed.",
     '- Use concise "Simple Markdown" in content (plain text, bullets, numbered lists).',
     '- Do not add transcript or captions sections. Transcript is provided only as context.',
+    "- Do not fabricate details that are not present in the transcript context.",
     "- Prefer short, descriptive section titles and avoid filler.",
     "",
     `Video title:\n${params.videoTitle}`,
@@ -92,10 +121,12 @@ export async function POST(request: Request) {
 
   const { data: video, error: videoError } = await supabase
     .from("videos")
-    .select("id, user_id, title, transcript")
+    .select("id, user_id, title, transcript, transcript_segments, chapters")
     .eq("id", videoId)
     .eq("user_id", user.id)
-    .maybeSingle<Pick<Video, "id" | "user_id" | "title" | "transcript">>();
+    .maybeSingle<
+      Pick<Video, "id" | "user_id" | "title" | "transcript" | "transcript_segments" | "chapters">
+    >();
 
   if (videoError) {
     console.error("Failed to load video for AI update:", videoError);
@@ -162,11 +193,21 @@ export async function POST(request: Request) {
     );
   }
 
+  const transcriptChunks = buildTranscriptChunks({
+    segments: parseTranscriptSegments(video.transcript_segments),
+    chapters: Array.isArray(video.chapters)
+      ? (video.chapters as Chapter[])
+      : [],
+  });
+
   const prompt = buildPrompt({
     userPrompt,
     videoTitle: video.title,
     currentSections: fallbackSections,
-    transcript: truncateTranscript(video.transcript),
+    transcript: truncateTranscriptContext({
+      transcript: video.transcript,
+      transcriptChunks,
+    }),
   });
 
   let aiOutput: unknown;
@@ -199,7 +240,11 @@ export async function POST(request: Request) {
     );
   }
 
-  const { updatedSections, summary } = parsedOutput.data;
+  const { summary } = parsedOutput.data;
+  const updatedSections = attachTranscriptCitationsToSections(
+    parsedOutput.data.updatedSections,
+    transcriptChunks,
+  );
 
   try {
     await addAiTokenUsage({

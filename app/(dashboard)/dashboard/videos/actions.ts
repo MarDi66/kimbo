@@ -5,7 +5,17 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { slugify } from "@/lib/utils";
 import { parseSrt, validateSrt } from "@/lib/srt-parser";
-import { parseChaptersFromDescription } from "@/lib/chapters";
+import { parseChaptersFromDescription, type Chapter } from "@/lib/chapters";
+import {
+  buildHybridSectionsFromSource,
+  deriveSectionsFromLegacyHybridPage,
+  parseSectionsFromDb,
+} from "@/lib/hybrid-sections";
+import {
+  attachTranscriptCitationsToSections,
+  buildTranscriptChunks,
+  parseTranscriptSegments,
+} from "@/lib/transcript";
 import {
   fetchYoutubeVideoDetailsPublic,
   fetchPublicYoutubeTranscript,
@@ -17,7 +27,7 @@ import {
   type HybridDraft,
 } from "@/lib/ai/generate-hybrid-draft";
 import { addAiTokenUsage, consumeAiQuota } from "@/lib/billing/ai-usage";
-import type { Video } from "@/types/database";
+import type { HybridPage, Video } from "@/types/database";
 import {
   storedHybridSectionsSchema,
   type HybridSection,
@@ -28,6 +38,46 @@ export type ActionState = {
   success?: boolean;
   message?: string;
 };
+
+function parseChaptersFromVideo(chapters: unknown): Chapter[] {
+  return Array.isArray(chapters) ? (chapters as Chapter[]) : [];
+}
+
+async function updateHybridPageCitations(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  videoId: string,
+  transcriptChunks: ReturnType<typeof buildTranscriptChunks>,
+) {
+  const { data: hybridPage } = await supabase
+    .from("hybrid_pages")
+    .select("*")
+    .eq("video_id", videoId)
+    .maybeSingle<HybridPage>();
+
+  if (!hybridPage) return;
+
+  const currentSections = parseSectionsFromDb(hybridPage.sections);
+  const sections =
+    currentSections && currentSections.length > 0
+      ? currentSections
+      : deriveSectionsFromLegacyHybridPage(hybridPage);
+
+  if (sections.length === 0) return;
+
+  const updatedSections = attachTranscriptCitationsToSections(
+    sections,
+    transcriptChunks,
+  );
+
+  await supabase.from("hybrid_pages").upsert(
+    {
+      video_id: videoId,
+      sections: updatedSections,
+      updated_at: new Date().toISOString(),
+    } as never,
+    { onConflict: "video_id" },
+  );
+}
 
 // ============================================================================
 // Video Actions
@@ -73,9 +123,20 @@ function fallbackTargetQuestion(title: string) {
   return `What does this video teach about ${title.trim()}?`;
 }
 
-function buildHybridInsertPayload(draft: HybridDraft | null) {
+function buildHybridInsertPayload(
+  draft: HybridDraft | null,
+  sections: HybridSection[],
+) {
+  const normalizedSections =
+    sections.length > 0
+      ? sections
+      : draft
+        ? buildHybridSectionsFromSource(draft)
+        : [];
+
   if (!draft) {
     return {
+      sections: normalizedSections,
       introduction: null,
       summary: null,
       who_its_for: null,
@@ -94,6 +155,7 @@ function buildHybridInsertPayload(draft: HybridDraft | null) {
   }
 
   return {
+    sections: normalizedSections,
     introduction: draft.introduction,
     summary: draft.summary,
     who_its_for: draft.who_its_for,
@@ -156,12 +218,22 @@ export async function createVideoFromUrl(
   }
 
   let transcript: string | null = null;
+  let transcriptSegments: ReturnType<typeof parseTranscriptSegments> = [];
+  let transcriptLanguage: string | null = null;
   try {
-    transcript = await fetchPublicYoutubeTranscript(youtubeId);
+    const transcriptResult = await fetchPublicYoutubeTranscript(youtubeId);
+    transcript = transcriptResult.text;
+    transcriptSegments = transcriptResult.segments;
+    transcriptLanguage = transcriptResult.language;
   } catch (error) {
     console.error("Failed to fetch public YouTube transcript:", error);
   }
 
+  const chapters = parseChaptersFromDescription(details.description || null);
+  const transcriptChunks = buildTranscriptChunks({
+    segments: transcriptSegments,
+    chapters,
+  });
   const normalizedUserDescription = userDescription?.trim() || null;
   let draft: HybridDraft | null = null;
   let warning: CreateVideoResult["warning"];
@@ -212,7 +284,12 @@ export async function createVideoFromUrl(
 
   const slug = await ensureUniqueSlug(supabase, user.id, details.title);
   const targetQuestion = draft?.target_question || fallbackTargetQuestion(details.title);
-  const chapters = parseChaptersFromDescription(details.description || null);
+  const draftSections = draft
+    ? attachTranscriptCitationsToSections(
+        buildHybridSectionsFromSource(draft),
+        transcriptChunks,
+      )
+    : [];
   const captionsStatus = transcript
     ? "available"
     : details.has_captions
@@ -228,6 +305,8 @@ export async function createVideoFromUrl(
     slug,
     description: details.description || null,
     transcript,
+    transcript_segments: transcriptSegments,
+    transcript_language: transcriptLanguage,
     chapters: chapters.length > 0 ? chapters : null,
     thumbnail_url: details.thumbnail_url,
     published_at: details.published_at,
@@ -268,7 +347,7 @@ export async function createVideoFromUrl(
     return { error: "Failed to create video" };
   }
 
-  const hybridPayload = buildHybridInsertPayload(draft);
+  const hybridPayload = buildHybridInsertPayload(draft, draftSections);
   const { error: hybridError } = await supabase.from("hybrid_pages").insert({
     video_id: video.id,
     ...hybridPayload,
@@ -341,24 +420,46 @@ export async function uploadTranscript(
 
   // Parse SRT to extract transcript text
   const parsed = parseSrt(content);
+  const transcriptSegments = parsed.entries.map((entry) => ({
+    start_seconds: entry.startTime,
+    end_seconds: entry.endTime,
+    text: entry.text,
+  }));
 
   // Verify video ownership
   const { data: video } = await supabase
     .from("videos")
-    .select("id, duration_seconds")
+    .select("id, duration_seconds, api_video_language, transcript_language, chapters")
     .eq("id", videoId)
     .eq("user_id", user.id)
-    .single<Pick<Video, "id" | "duration_seconds">>();
+    .single<
+      Pick<
+        Video,
+        | "id"
+        | "duration_seconds"
+        | "api_video_language"
+        | "transcript_language"
+        | "chapters"
+      >
+    >();
 
   if (!video) {
     return { error: "Video not found" };
   }
+
+  const transcriptChunks = buildTranscriptChunks({
+    segments: transcriptSegments,
+    chapters: parseChaptersFromVideo(video.chapters),
+  });
 
   // Update video with transcript
   const { error } = await supabase
     .from("videos")
     .update({
       transcript: parsed.text,
+      transcript_segments: transcriptSegments,
+      transcript_language:
+        video.transcript_language || video.api_video_language || null,
       duration_seconds: video.duration_seconds || Math.round(parsed.duration),
       updated_at: new Date().toISOString(),
     } as never)
@@ -368,6 +469,8 @@ export async function uploadTranscript(
   if (error) {
     return { error: error.message };
   }
+
+  await updateHybridPageCitations(supabase, videoId, transcriptChunks);
 
   revalidatePath(`/dashboard/videos/${videoId}`);
 
@@ -392,6 +495,8 @@ export async function clearTranscript(videoId: string): Promise<ActionState> {
     .from("videos")
     .update({
       transcript: null,
+      transcript_segments: [],
+      transcript_language: null,
       updated_at: new Date().toISOString(),
     } as never)
     .eq("id", videoId)
@@ -400,6 +505,8 @@ export async function clearTranscript(videoId: string): Promise<ActionState> {
   if (error) {
     return { error: error.message };
   }
+
+  await updateHybridPageCitations(supabase, videoId, []);
 
   revalidatePath(`/dashboard/videos/${videoId}`);
 
@@ -662,10 +769,10 @@ export async function updateHybridPageIntroduction(
   // Verify video ownership
   const { data: video } = await supabase
     .from("videos")
-    .select("id")
+    .select("id, transcript_segments, chapters")
     .eq("id", videoId)
     .eq("user_id", user.id)
-    .single();
+    .single<Pick<Video, "id" | "transcript_segments" | "chapters">>();
 
   if (!video) {
     return { error: "Video not found" };
@@ -715,10 +822,10 @@ export async function updateHybridPageTakeaways(
   // Verify video ownership
   const { data: video } = await supabase
     .from("videos")
-    .select("id")
+    .select("id, transcript_segments, chapters")
     .eq("id", videoId)
     .eq("user_id", user.id)
-    .single();
+    .single<Pick<Video, "id" | "transcript_segments" | "chapters">>();
 
   if (!video) {
     return { error: "Video not found" };
@@ -1038,21 +1145,30 @@ export async function updateHybridPageSections(
 
   const { data: video } = await supabase
     .from("videos")
-    .select("id")
+    .select("id, transcript_segments, chapters")
     .eq("id", videoId)
     .eq("user_id", user.id)
-    .single();
+    .single<Pick<Video, "id" | "transcript_segments" | "chapters">>();
 
   if (!video) {
     return { error: "Video not found" };
   }
+
+  const transcriptChunks = buildTranscriptChunks({
+    segments: parseTranscriptSegments(video.transcript_segments),
+    chapters: parseChaptersFromVideo(video.chapters),
+  });
+  const sectionsWithCitations = attachTranscriptCitationsToSections(
+    parsed.data,
+    transcriptChunks,
+  );
 
   const { error } = await supabase
     .from("hybrid_pages")
     .upsert(
       {
         video_id: videoId,
-        sections: parsed.data,
+        sections: sectionsWithCitations,
         updated_at: new Date().toISOString(),
       } as never,
       { onConflict: "video_id" },

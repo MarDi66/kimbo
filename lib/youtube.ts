@@ -1,3 +1,10 @@
+import {
+  normalizeLanguageTag,
+  normalizeTranscriptSegments,
+  transcriptSegmentsToText,
+} from "@/lib/transcript";
+import type { TranscriptSegment } from "@/types/transcript";
+
 const YOUTUBE_API_BASE = "https://www.googleapis.com/youtube/v3";
 const YOUTUBE_TRANSCRIPT_API_BASE =
   "https://www.youtube-transcript.io/api/transcripts";
@@ -17,6 +24,8 @@ export type YoutubeVideoDetails = YoutubeVideoListItem & {
 };
 
 type YoutubeTranscriptIoTrackLine = {
+  start?: string;
+  dur?: string;
   text?: string;
 };
 
@@ -25,9 +34,22 @@ type YoutubeTranscriptIoTrack = {
   transcript?: YoutubeTranscriptIoTrackLine[];
 };
 
+type YoutubeTranscriptIoLanguage = {
+  label?: string;
+  languageCode?: string;
+};
+
 type YoutubeTranscriptIoItem = {
   text?: string;
+  title?: string;
+  languages?: YoutubeTranscriptIoLanguage[];
   tracks?: YoutubeTranscriptIoTrack[];
+};
+
+export type YoutubeTranscriptResult = {
+  text: string | null;
+  segments: TranscriptSegment[];
+  language: string | null;
 };
 
 async function fetchJson<T>(url: string, options?: RequestInit): Promise<T> {
@@ -128,37 +150,81 @@ function normalizeTranscriptText(text: string | null | undefined) {
   return text?.replace(/\s+/g, " ").trim() || null;
 }
 
-function buildTranscriptFromTrack(track: YoutubeTranscriptIoTrack | undefined) {
+function buildTranscriptSegmentsFromTrack(track: YoutubeTranscriptIoTrack | undefined) {
   if (!track?.transcript?.length) {
-    return null;
+    return [];
   }
 
-  const text = track.transcript
-    .map((entry) => entry.text?.trim() || "")
-    .filter(Boolean)
-    .join(" ");
+  return normalizeTranscriptSegments(
+    track.transcript
+      .map((entry) => {
+        const start = Number(entry.start);
+        const duration = Number(entry.dur);
+        const text = entry.text?.trim() || "";
 
-  return normalizeTranscriptText(text);
+        if (!text || !Number.isFinite(start) || !Number.isFinite(duration)) {
+          return null;
+        }
+
+        return {
+          start_seconds: start,
+          end_seconds: start + Math.max(duration, 0),
+          text,
+        };
+      })
+      .filter((entry): entry is TranscriptSegment => entry !== null),
+  );
 }
 
-function extractTranscriptText(item: YoutubeTranscriptIoItem | undefined) {
+function buildTranscriptResult(
+  segments: TranscriptSegment[],
+  language: string | null,
+  fullText?: string | null,
+): YoutubeTranscriptResult {
+  return {
+    text: normalizeTranscriptText(fullText) || transcriptSegmentsToText(segments),
+    segments,
+    language: normalizeLanguageTag(language),
+  };
+}
+
+function extractTranscript(item: YoutubeTranscriptIoItem | undefined): YoutubeTranscriptResult {
+  const transcriptLanguage =
+    normalizeLanguageTag(item?.languages?.[0]?.languageCode) ||
+    normalizeLanguageTag(item?.tracks?.[0]?.language);
   const fullTranscript = normalizeTranscriptText(item?.text);
   if (fullTranscript) {
-    return fullTranscript;
+    const englishTrack = item?.tracks?.find((track) =>
+      normalizeLanguageTag(track.language)?.startsWith("en"),
+    );
+    const segments = buildTranscriptSegmentsFromTrack(englishTrack || item?.tracks?.[0]);
+    const language =
+      normalizeLanguageTag(englishTrack?.language) || transcriptLanguage;
+
+    return buildTranscriptResult(segments, language, fullTranscript);
   }
 
-  const englishTrack = item?.tracks?.find((track) => track.language === "en");
-  const englishTranscript = buildTranscriptFromTrack(englishTrack);
-  if (englishTranscript) {
-    return englishTranscript;
+  const englishTrack = item?.tracks?.find((track) =>
+    normalizeLanguageTag(track.language)?.startsWith("en"),
+  );
+  const englishSegments = buildTranscriptSegmentsFromTrack(englishTrack);
+  if (englishSegments.length > 0) {
+    return buildTranscriptResult(
+      englishSegments,
+      normalizeLanguageTag(englishTrack?.language) || transcriptLanguage,
+    );
   }
 
-  return buildTranscriptFromTrack(item?.tracks?.[0]);
+  const fallbackTrack = item?.tracks?.[0];
+  return buildTranscriptResult(
+    buildTranscriptSegmentsFromTrack(fallbackTrack),
+    normalizeLanguageTag(fallbackTrack?.language) || transcriptLanguage,
+  );
 }
 
 export async function fetchPublicYoutubeTranscript(
   youtubeId: string,
-): Promise<string | null> {
+): Promise<YoutubeTranscriptResult> {
   try {
     const apiToken = getYoutubeTranscriptIoApiToken();
     const response = await fetch(YOUTUBE_TRANSCRIPT_API_BASE, {
@@ -174,13 +240,21 @@ export async function fetchPublicYoutubeTranscript(
     if (!response.ok) {
       const errorText = await response.text();
       console.error("youtube-transcript.io returned an error:", errorText);
-      return null;
+      return {
+        text: null,
+        segments: [],
+        language: null,
+      };
     }
 
     const items = (await response.json()) as YoutubeTranscriptIoItem[];
-    return extractTranscriptText(items[0]);
+    return extractTranscript(items[0]);
   } catch (error) {
     console.error("Failed to fetch transcript from youtube-transcript.io:", error);
-    return null;
+    return {
+      text: null,
+      segments: [],
+      language: null,
+    };
   }
 }

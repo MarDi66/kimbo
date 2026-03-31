@@ -179,6 +179,8 @@ export type Database = {
           slug: string;
           description: string | null;
           transcript: string | null;
+          transcript_segments: Json;
+          transcript_language: string | null;
           chapters: Json | null;
           thumbnail_url: string | null;
           published_at: string | null;
@@ -205,6 +207,8 @@ export type Database = {
           slug: string;
           description?: string | null;
           transcript?: string | null;
+          transcript_segments?: Json;
+          transcript_language?: string | null;
           chapters?: Json | null;
           thumbnail_url?: string | null;
           published_at?: string | null;
@@ -231,6 +235,8 @@ export type Database = {
           slug?: string;
           description?: string | null;
           transcript?: string | null;
+          transcript_segments?: Json;
+          transcript_language?: string | null;
           chapters?: Json | null;
           thumbnail_url?: string | null;
           published_at?: string | null;

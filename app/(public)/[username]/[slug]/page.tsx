@@ -2,17 +2,30 @@ import { notFound } from "next/navigation";
 import { headers } from "next/headers";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
+import type { Chapter } from "@/lib/chapters";
 import {
   getHybridSections,
   getSectionAnchorId,
   getSummaryFromSections,
 } from "@/lib/hybrid-sections";
+import {
+  buildTimestampUrl,
+  buildTranscriptChunks,
+  normalizeLanguageTag,
+  parseTranscriptSegments,
+} from "@/lib/transcript";
 import type { Metadata } from "next";
 import type { Profile, Video, HybridPage } from "@/types/database";
 import Image from "next/image";
 import { PublicPageAnalytics } from "@/components/analytics/public-page-analytics";
 import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from "@/components/ui/collapsible";
+import {
   ArrowSquareOutIcon,
+  BooksIcon,
   CheckIcon,
   PlayIcon,
   QuestionIcon,
@@ -78,10 +91,7 @@ function formatChapterTimestamp(totalSeconds: number) {
 }
 
 function buildChapterLink(url: string | undefined, seconds: number) {
-  if (!url) return null;
-  if (!url.includes("youtube.com/watch")) return null;
-  const separator = url.includes("?") ? "&" : "?";
-  return `${url}${separator}t=${seconds}s`;
+  return buildTimestampUrl(url, seconds);
 }
 
 function formatDurationIso(totalSeconds: number | null) {
@@ -103,6 +113,22 @@ function buildSeekToAction(url: string | undefined) {
     target: `${url}${separator}t={seek_to_second_number}s`,
     "startOffset-input": "required name=seek_to_second_number",
   };
+}
+
+function getPageLanguage(video: Pick<Video, "transcript_language" | "api_video_language">) {
+  return normalizeLanguageTag(video.transcript_language || video.api_video_language) || "en";
+}
+
+function getLanguageLabel(language: string) {
+  try {
+    const displayNames = new Intl.DisplayNames(["en"], {
+      type: "language",
+    });
+
+    return displayNames.of(language.split("-")[0]) || language;
+  } catch {
+    return language;
+  }
 }
 
 async function logCrawlerVisit(
@@ -175,6 +201,7 @@ export async function generateMetadata({
     sectionSummary ||
     video.description ||
     video.target_question;
+  const pageLanguage = getPageLanguage(video);
 
   const canonicalUrl = `${process.env.NEXT_PUBLIC_APP_URL}/${username}/${slug}`;
   const markdownUrl = `${canonicalUrl}.md`;
@@ -228,6 +255,7 @@ export async function generateMetadata({
       ...(metaEmbedUrl ? { "og:video:type": "text/html" } : {}),
       "og:video:width": "1280",
       "og:video:height": "720",
+      "content-language": pageLanguage,
     },
     robots: {
       index: true,
@@ -317,7 +345,7 @@ export default async function HybridPageView({ params }: { params: Params }) {
     ? []
     : ((hybridPage?.faq as { question: string; answer: string }[]) || []);
   const chapters =
-    (video.chapters as { start_seconds: number; title: string }[]) || [];
+    (video.chapters as Chapter[]) || [];
 
   const provider = video.video_provider || "youtube";
   const embedUrl =
@@ -338,8 +366,13 @@ export default async function HybridPageView({ params }: { params: Params }) {
     provider === "api_video" ? "Watch full video" : "Watch on YouTube";
 
   const canonicalUrl = `${process.env.NEXT_PUBLIC_APP_URL}/${username}/${slug}`;
+  const captionFilePath = `/${username}/${slug}.vtt`;
+  const captionUrl = `${canonicalUrl}.vtt`;
   const markdownFilePath = `/${username}/${slug}.md`;
   const authorName = profile.display_name || profile.username;
+  const pageLanguage = getPageLanguage(video);
+  const transcriptLanguageLabel = getLanguageLabel(pageLanguage);
+  const transcriptSegments = parseTranscriptSegments(video.transcript_segments);
   type RelatedVideo = Pick<
     Video,
     "id" | "slug" | "title" | "thumbnail_url" | "published_at" | "created_at"
@@ -375,9 +408,15 @@ export default async function HybridPageView({ params }: { params: Params }) {
       })
     : null;
   const showUpdatedDate = updatedDate && updatedDate !== publishedDate;
-  const transcriptWordCount = video.transcript
-    ? video.transcript.split(/\s+/).filter(Boolean).length
-    : 0;
+  const transcriptChunks = buildTranscriptChunks({
+    segments: transcriptSegments,
+    chapters,
+  });
+  const hasTranscript = transcriptChunks.length > 0 || Boolean(video.transcript);
+  const transcriptWordCount = (video.transcript ||
+    transcriptSegments.map((segment) => segment.text).join(" "))
+    .split(/\s+/)
+    .filter(Boolean).length;
 
   const tocItems: { id: string; label: string }[] = [];
 
@@ -427,7 +466,7 @@ export default async function HybridPageView({ params }: { params: Params }) {
   if (chapters.length > 0) {
     tocItems.push({ id: "chapters", label: "Chapters" });
   }
-  if (video.transcript) {
+  if (hasTranscript) {
     tocItems.push({ id: "transcript", label: "Transcript" });
   }
 
@@ -474,7 +513,7 @@ export default async function HybridPageView({ params }: { params: Params }) {
           sectionSummary ||
           video.description ||
           video.target_question,
-        inLanguage: "en-US",
+        inLanguage: pageLanguage,
         isPartOf: {
           "@type": "WebSite",
           "@id": `${process.env.NEXT_PUBLIC_APP_URL}/#website`,
@@ -503,7 +542,20 @@ export default async function HybridPageView({ params }: { params: Params }) {
         uploadDate: video.published_at || video.created_at,
         contentUrl,
         embedUrl,
+        inLanguage: pageLanguage,
         duration: formatDurationIso(video.duration_seconds),
+        ...(video.transcript ? { transcript: video.transcript } : {}),
+        ...(transcriptSegments.length > 0
+          ? {
+              caption: {
+                "@type": "MediaObject",
+                contentUrl: captionUrl,
+                encodingFormat: "text/vtt",
+                inLanguage: pageLanguage,
+                name: `${video.title} captions`,
+              },
+            }
+          : {}),
         author: {
           "@type": "Person",
           name: authorName,
@@ -542,6 +594,7 @@ export default async function HybridPageView({ params }: { params: Params }) {
           name: "Kimbo",
           url: process.env.NEXT_PUBLIC_APP_URL,
         },
+        inLanguage: pageLanguage,
         datePublished: video.published_at || video.created_at,
         dateModified: video.updated_at,
         mainEntityOfPage: {
@@ -560,7 +613,6 @@ export default async function HybridPageView({ params }: { params: Params }) {
                   ? `Steps: ${steps.map((s, i) => `${i + 1}. ${s.title}: ${s.description}`).join(" ")}`
                   : null,
               ]),
-          video.transcript,
         ]
           .filter(Boolean)
           .join("\n\n"),
@@ -735,11 +787,12 @@ export default async function HybridPageView({ params }: { params: Params }) {
                   className="h-full w-full"
                   poster={video.thumbnail_url || undefined}
                 >
-                  {video.transcript && (
+                  {transcriptSegments.length > 0 && (
                     <track
                       kind="captions"
-                      label="English"
-                      srcLang="en"
+                      label={`${transcriptLanguageLabel} captions`}
+                      srcLang={pageLanguage}
+                      src={captionFilePath}
                       default
                     />
                   )}
@@ -899,6 +952,55 @@ export default async function HybridPageView({ params }: { params: Params }) {
                   <div className="mt-3 whitespace-pre-wrap leading-relaxed text-muted-foreground">
                     {section.content}
                   </div>
+                  {section.citations && section.citations.length > 0 && (
+                    <Collapsible className="mt-4 rounded-lg border border-border/80 bg-muted/40">
+                      <CollapsibleTrigger className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left text-sm font-medium text-foreground">
+                        <span className="flex items-center gap-2">
+                          <BooksIcon className="h-4 w-4 text-primary" />
+                          Transcript citations
+                        </span>
+                        <span className="text-xs text-muted-foreground">
+                          Show sources
+                        </span>
+                      </CollapsibleTrigger>
+                      <CollapsibleContent className="border-t border-border/80 px-4 py-4">
+                        <ul className="space-y-3">
+                          {section.citations.map((citation) => {
+                            const watchUrl = buildTimestampUrl(
+                              contentUrl,
+                              citation.start_seconds,
+                            );
+
+                            return (
+                              <li key={`${section.id}-${citation.anchor_id}`}>
+                                <div className="flex flex-wrap items-center gap-2 text-sm">
+                                  <a
+                                    href={`#${citation.anchor_id}`}
+                                    className="font-medium text-primary hover:underline"
+                                  >
+                                    {citation.label}
+                                  </a>
+                                  {watchUrl && (
+                                    <a
+                                      href={watchUrl}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      className="text-muted-foreground hover:text-foreground hover:underline"
+                                    >
+                                      Watch from here
+                                    </a>
+                                  )}
+                                </div>
+                                <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
+                                  {citation.excerpt}
+                                </p>
+                              </li>
+                            );
+                          })}
+                        </ul>
+                      </CollapsibleContent>
+                    </Collapsible>
+                  )}
                 </section>
               ))}
 
@@ -1131,16 +1233,69 @@ export default async function HybridPageView({ params }: { params: Params }) {
             )}
 
             {/* Transcript */}
-            {video.transcript && (
+            {hasTranscript && (
               <section id="transcript" className="scroll-mt-20">
-                <h2 className="text-xl font-semibold text-foreground sm:text-2xl">
-                  Full Transcript
-                </h2>
-                <div className="mt-4 max-h-96 overflow-y-auto rounded-lg border border-border p-4">
-                  <p className="whitespace-pre-wrap text-sm leading-relaxed text-muted-foreground">
-                    {video.transcript}
-                  </p>
-                </div>
+                <Collapsible className="mt-0 rounded-lg border border-border/80 bg-muted/30">
+                  <CollapsibleTrigger className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left">
+                    <span className="text-xl font-semibold text-foreground sm:text-2xl">
+                      Full Transcript
+                    </span>
+                    <span className="text-xs text-muted-foreground">
+                      Show transcript
+                    </span>
+                  </CollapsibleTrigger>
+                  <CollapsibleContent className="border-t border-border/80 px-4 py-4">
+                    <div className="max-h-[32rem] space-y-4 overflow-y-auto pr-1">
+                      {transcriptChunks.length > 0 ? (
+                        transcriptChunks.map((chunk) => {
+                          const chunkUrl = buildTimestampUrl(
+                            contentUrl,
+                            chunk.start_seconds,
+                          );
+
+                          return (
+                            <article
+                              key={chunk.anchor_id}
+                              id={chunk.anchor_id}
+                              className="rounded-lg border border-border bg-background p-4"
+                            >
+                              <div className="flex flex-wrap items-center gap-2 text-sm">
+                                {chunkUrl ? (
+                                  <a
+                                    href={chunkUrl}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="font-mono font-medium text-primary hover:underline"
+                                  >
+                                    {chunk.label}
+                                  </a>
+                                ) : (
+                                  <span className="font-mono font-medium text-foreground">
+                                    {chunk.label}
+                                  </span>
+                                )}
+                                {chunk.chapter_title && (
+                                  <span className="rounded-full bg-base-200 px-2 py-0.5 text-xs text-base-content/70">
+                                    {chunk.chapter_title}
+                                  </span>
+                                )}
+                              </div>
+                              <p className="mt-3 whitespace-pre-wrap text-sm leading-relaxed text-muted-foreground">
+                                {chunk.text}
+                              </p>
+                            </article>
+                          );
+                        })
+                      ) : (
+                        <div className="rounded-lg border border-border bg-background p-4">
+                          <p className="whitespace-pre-wrap text-sm leading-relaxed text-muted-foreground">
+                            {video.transcript}
+                          </p>
+                        </div>
+                      )}
+                    </div>
+                  </CollapsibleContent>
+                </Collapsible>
               </section>
             )}
 

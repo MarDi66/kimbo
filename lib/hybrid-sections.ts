@@ -4,6 +4,21 @@ import {
   type HybridSection,
 } from "@/types/hybrid-sections";
 
+type HybridSectionSource = {
+  summary?: string | null;
+  introduction?: string | null;
+  who_its_for?: string | null;
+  key_takeaways?: unknown;
+  key_outcomes?: unknown;
+  steps?: unknown;
+  tools_mentioned?: unknown;
+  constraints?: unknown;
+  time_required_minutes?: number | null;
+  troubleshooting?: unknown;
+  final_checklist?: unknown;
+  faq?: unknown;
+};
+
 function asStringArray(value: unknown): string[] {
   if (!Array.isArray(value)) return [];
 
@@ -136,14 +151,20 @@ export function deriveSectionsFromLegacyHybridPage(
     return [];
   }
 
-  const keyTakeaways = asStringArray(hybridPage.key_takeaways);
-  const keyOutcomes = asStringArray(hybridPage.key_outcomes);
-  const steps = asStepsArray(hybridPage.steps);
-  const toolsMentioned = asToolsArray(hybridPage.tools_mentioned);
-  const constraints = asStringArray(hybridPage.constraints);
-  const troubleshooting = asTroubleshootingArray(hybridPage.troubleshooting);
-  const finalChecklist = asStringArray(hybridPage.final_checklist);
-  const faq = asFaqArray(hybridPage.faq);
+  return buildHybridSectionsFromSource(hybridPage);
+}
+
+export function buildHybridSectionsFromSource(
+  source: HybridSectionSource,
+): HybridSection[] {
+  const keyTakeaways = asStringArray(source.key_takeaways);
+  const keyOutcomes = asStringArray(source.key_outcomes);
+  const steps = asStepsArray(source.steps);
+  const toolsMentioned = asToolsArray(source.tools_mentioned);
+  const constraints = asStringArray(source.constraints);
+  const troubleshooting = asTroubleshootingArray(source.troubleshooting);
+  const finalChecklist = asStringArray(source.final_checklist);
+  const faq = asFaqArray(source.faq);
 
   const sections: HybridSection[] = [];
 
@@ -151,21 +172,21 @@ export function deriveSectionsFromLegacyHybridPage(
     id: "summary",
     title: "Summary",
     type: "summary",
-    content: hybridPage.summary || "",
+    content: source.summary || "",
   });
 
   addSection(sections, {
     id: "introduction",
     title: "Introduction",
     type: "notes",
-    content: hybridPage.introduction || "",
+    content: source.introduction || "",
   });
 
   addSection(sections, {
     id: "who-its-for",
     title: "Who It's For",
     type: "notes",
-    content: hybridPage.who_its_for || "",
+    content: source.who_its_for || "",
   });
 
   addSection(sections, {
@@ -207,8 +228,8 @@ export function deriveSectionsFromLegacyHybridPage(
     id: "time-required",
     title: "Time Required",
     type: "summary",
-    content: hybridPage.time_required_minutes
-      ? `About ${hybridPage.time_required_minutes} minutes`
+    content: source.time_required_minutes
+      ? `About ${source.time_required_minutes} minutes`
       : "",
   });
 

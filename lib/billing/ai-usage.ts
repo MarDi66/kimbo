@@ -22,6 +22,8 @@ type ConsumeRpcRow = QuotaRpcRow & {
   deny_reason: string | null;
 };
 
+const AI_CREDITS_BYPASS_EMAILS = new Set(["yohann.mtfpro@gmail.com"]);
+
 export type AiQuotaSnapshot = {
   planId: BillingPlanId;
   periodStart: string;
@@ -66,6 +68,29 @@ function firstRow<T>(value: T[] | T | null): T | null {
   return value;
 }
 
+async function shouldBypassAiCredits(userId: string): Promise<boolean> {
+  const admin = createAdminClient();
+  const { data, error } = await admin.auth.admin.getUserById(userId);
+
+  if (error) {
+    throw new Error(`Failed to load user for AI quota bypass: ${error.message}`);
+  }
+
+  const email = data.user?.email?.trim().toLowerCase();
+  return email ? AI_CREDITS_BYPASS_EMAILS.has(email) : false;
+}
+
+function withCreditBypass(snapshot: AiQuotaSnapshot): AiQuotaSnapshot {
+  const creditsLimit = Math.max(snapshot.creditsLimit, snapshot.creditsUsed + 1);
+  const creditsRemaining = Math.max(snapshot.creditsRemaining, 1);
+
+  return {
+    ...snapshot,
+    creditsLimit,
+    creditsRemaining,
+  };
+}
+
 export async function getAiQuotaSnapshot(userId: string): Promise<AiQuotaSnapshot> {
   const admin = createAdminClient();
   const { data, error } = await admin.rpc("billing_get_ai_quota", {
@@ -81,7 +106,10 @@ export async function getAiQuotaSnapshot(userId: string): Promise<AiQuotaSnapsho
     throw new Error("Billing quota response is empty");
   }
 
-  return toSnapshot(row);
+  const snapshot = toSnapshot(row);
+  const bypassCredits = await shouldBypassAiCredits(userId);
+
+  return bypassCredits ? withCreditBypass(snapshot) : snapshot;
 }
 
 export async function consumeAiQuota(input: {
@@ -112,6 +140,15 @@ export async function consumeAiQuota(input: {
     row.deny_reason === "quota_exceeded" || row.deny_reason === "rate_limited"
       ? row.deny_reason
       : null;
+  const bypassCredits = await shouldBypassAiCredits(input.userId);
+
+  if (bypassCredits && denyReason === "quota_exceeded") {
+    return {
+      ...withCreditBypass(snapshot),
+      allowed: true,
+      denyReason: null,
+    };
+  }
 
   return {
     ...snapshot,

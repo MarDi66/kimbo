@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { transcriptCitationsSchema } from "@/types/transcript";
 
 export const hybridSectionSchema = z.object({
   id: z.string().trim().min(1).max(120),
@@ -10,6 +11,7 @@ export const hybridSectionSchema = z.object({
     .max(40)
     .regex(/^[a-z0-9-]+$/),
   content: z.string().trim().min(1).max(20000),
+  citations: transcriptCitationsSchema.optional(),
 });
 
 function withUniqueIds<T extends z.ZodType<readonly unknown[]>>(schema: T) {

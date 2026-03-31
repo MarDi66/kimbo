@@ -25,6 +25,15 @@ function buildMarkdownRewritePath(request: NextRequest) {
     }
   }
 
+  // Explicit captions endpoint: /:username/:slug.vtt
+  const captionsMatch = pathname.match(/^\/([^/]+)\/([^/]+)\.vtt$/);
+  if (captionsMatch) {
+    const [, username, slug] = captionsMatch;
+    if (!RESERVED_ROOT_SEGMENTS.has(username)) {
+      return `/${username}/${slug}/captions`;
+    }
+  }
+
   // AI crawlers requesting human page should receive markdown directly.
   const userAgent = request.headers.get("user-agent") || "";
   const isAiCrawler = AI_CRAWLER_PATTERN.test(userAgent);
