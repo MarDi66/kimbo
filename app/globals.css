@@ -451,6 +451,15 @@
   }
 }
 
+@keyframes border-travel {
+  from {
+    offset-distance: 0%;
+  }
+  to {
+    offset-distance: 100%;
+  }
+}
+
 @keyframes gradient-flow {
   0% {
     background-position: 0% 100%;

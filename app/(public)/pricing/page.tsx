@@ -75,31 +75,41 @@ export default function PricingPage() {
           </div>
 
           {/* Pro plan */}
-          <div className="rounded-2xl border-2 border-primary bg-card/80 p-8 backdrop-blur">
-            <div className="text-center">
-              <p className="text-sm font-medium text-primary">Pro</p>
-              <p className="mt-2 text-5xl font-semibold tracking-tight">€9</p>
-              <p className="mt-1 text-sm text-muted-foreground">per month</p>
+          <div className="relative rounded-2xl border border-primary/10 bg-card/80 p-8 backdrop-blur">
+            <div className="pointer-events-none absolute -inset-px rounded-[inherit] border border-transparent [mask-clip:padding-box,border-box] mask-intersect mask-[linear-gradient(transparent,transparent),linear-gradient(#000,#000)]">
+              <div className="absolute aspect-square w-15 rounded-full bg-primary blur-sm animate-[border-travel_10s_linear_infinite] [offset-path:rect(0_auto_auto_0_round_16px)] [offset-rotate:0deg]" />
             </div>
+            <div className="relative z-10">
+              <div className="text-center">
+                <p className="text-sm font-medium text-primary">Pro</p>
+                <p className="mt-2 text-5xl font-semibold tracking-tight">
+                  €9
+                </p>
+                <p className="mt-1 text-sm text-muted-foreground">per month</p>
+              </div>
 
-            <ul className="mt-8 space-y-3">
-              {proFeatures.map((feature) => (
-                <li key={feature} className="flex items-center gap-3 text-sm">
-                  <CheckIcon
-                    className="size-4 shrink-0 text-primary"
-                    weight="bold"
-                  />
-                  {feature}
-                </li>
-              ))}
-            </ul>
+              <ul className="mt-8 space-y-3">
+                {proFeatures.map((feature) => (
+                  <li
+                    key={feature}
+                    className="flex items-center gap-3 text-sm"
+                  >
+                    <CheckIcon
+                      className="size-4 shrink-0 text-primary"
+                      weight="bold"
+                    />
+                    {feature}
+                  </li>
+                ))}
+              </ul>
 
-            <Button asChild size="lg" className="mt-8 w-full">
-              <Link href="/login">
-                Upgrade to Pro
-                <ArrowRightIcon className="size-4" />
-              </Link>
-            </Button>
+              <Button asChild size="lg" className="mt-8 w-full">
+                <Link href="/login">
+                  Upgrade to Pro
+                  <ArrowRightIcon className="size-4" />
+                </Link>
+              </Button>
+            </div>
           </div>
         </div>
       </div>
