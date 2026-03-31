@@ -2,20 +2,16 @@ import Link from "next/link";
 import {
   ArrowRightIcon,
   ChartBarIcon,
-  CodeIcon,
   CursorClickIcon,
-  EyeIcon,
   GlobeIcon,
   PencilSimpleLineIcon,
-  RobotIcon,
   SparkleIcon,
-  StackIcon,
-  TextAlignLeftIcon,
   VideoCameraIcon,
 } from "@phosphor-icons/react/ssr";
 import { LlmRotator } from "@/components/site/llm-rotator";
 import { ScrollToCenterLink } from "@/components/site/scroll-to-center-link";
 import { AnimatedStepCard } from "@/components/site/animated-step-card";
+import { FeaturesGrid } from "@/components/site/features-grid";
 import { PageBlocksGrid } from "@/components/site/page-blocks-grid";
 import { Button } from "@/components/ui/button";
 import {
@@ -83,45 +79,6 @@ export default function HomePage() {
       title: "Track AI discovery",
       description:
         "See which AI bots visit your pages — ChatGPT, Perplexity, Claude, Google, and more.",
-    },
-  ];
-
-  const features = [
-    {
-      icon: StackIcon,
-      title: "Structured sections",
-      description:
-        "Summaries, key takeaways, step-by-step guides, FAQs, checklists, tools, and troubleshooting — all generated from your video.",
-    },
-    {
-      icon: CodeIcon,
-      title: "Schema.org markup",
-      description:
-        "Every page includes JSON-LD structured data (VideoObject, HowTo, FAQPage) so search engines understand your content.",
-    },
-    {
-      icon: RobotIcon,
-      title: "Built for AI crawlers",
-      description:
-        "Pages are optimized for GPTBot, ClaudeBot, PerplexityBot, Google-Extended, and other LLM crawlers.",
-    },
-    {
-      icon: TextAlignLeftIcon,
-      title: "Full transcript",
-      description:
-        "Upload or auto-import captions. The transcript is parsed, indexed, and available as a citable source for AI.",
-    },
-    {
-      icon: SparkleIcon,
-      title: "AI-powered editing",
-      description:
-        "Refine any section with natural language prompts. Ask AI to rewrite, shorten, expand, or reformat your content.",
-    },
-    {
-      icon: EyeIcon,
-      title: "Crawler analytics",
-      description:
-        "Track visits from AI bots over time. See which pages get crawled most and how often they're re-indexed.",
     },
   ];
 
@@ -300,20 +257,7 @@ export default function HomePage() {
                 Everything you need for AI discoverability
               </h2>
             </div>
-
-            <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              {features.map((feature) => (
-                <div key={feature.title} className="space-y-3">
-                  <div className="inline-flex rounded-xl bg-primary/10 p-3 text-primary">
-                    <feature.icon className="size-5" />
-                  </div>
-                  <h3 className="text-base font-semibold">{feature.title}</h3>
-                  <p className="text-sm leading-relaxed text-muted-foreground">
-                    {feature.description}
-                  </p>
-                </div>
-              ))}
-            </div>
+            <FeaturesGrid />
           </section>
 
           {/* Who it's for */}
