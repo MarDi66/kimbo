@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { transcriptCitationsSchema } from "@/types/transcript";
+import { TONES } from "@/lib/tones";
 
 export const hybridSectionSchema = z.object({
   id: z.string().trim().min(1).max(120),
@@ -58,6 +59,7 @@ export const aiHybridUpdateRequestSchema = z.object({
   videoId: z.string().uuid(),
   userPrompt: z.string().trim().min(4).max(4000),
   currentSections: storedHybridSectionsSchema.optional(),
+  tone: z.enum(TONES).optional(),
 });
 
 export const aiHybridUpdateResponseSchema = z.object({

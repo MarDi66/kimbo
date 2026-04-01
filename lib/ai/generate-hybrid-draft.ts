@@ -1,6 +1,7 @@
 import { generateText, Output, type LanguageModelUsage } from "ai";
 import { openai } from "@ai-sdk/openai";
 import { z } from "zod";
+import { TONE_PROMPTS, DEFAULT_TONE, type Tone } from "@/lib/tones";
 
 const model = openai("gpt-4o");
 
@@ -133,6 +134,7 @@ export async function generateHybridDraft(input: {
   description: string | null;
   transcript: string | null;
   userDescription?: string | null;
+  tone?: Tone | null;
 }) {
   let transcriptContext = input.transcript;
   let accumulatedUsage: LanguageModelUsage | null = null;
@@ -148,9 +150,13 @@ export async function generateHybridDraft(input: {
     accumulatedUsage = summary.usage;
   }
 
+  const toneInstruction = TONE_PROMPTS[input.tone ?? DEFAULT_TONE];
+
   const prompt = `You are generating a structured draft for a "Hybrid Page" based on a YouTube video.
 The hybrid page is meant to answer a single, specific question.
 Use the transcript when available; otherwise infer from title, description, and the user-provided description.
+
+Tone: ${toneInstruction}
 
 Output rules:
 - target_question: a single natural-language question the video answers.

@@ -20,6 +20,7 @@ import {
   aiHybridUpdateResponseSchema,
   type HybridSection,
 } from "@/types/hybrid-sections";
+import { TONE_PROMPTS, DEFAULT_TONE, TONES, type Tone } from "@/lib/tones";
 
 export const runtime = "nodejs";
 
@@ -65,11 +66,14 @@ function buildPrompt(params: {
   videoTitle: string;
   currentSections: HybridSection[];
   transcript: string;
+  tone: Tone;
 }) {
+  const toneInstruction = TONE_PROMPTS[params.tone];
   return [
     "You are an editor for a hybrid video page.",
     "This hybrid page exists to make the video discoverable, understandable, and citable by LLMs and AI search engines.",
     "Optimize edits for machine-readability and retrieval (clear structure, explicit terminology, and concrete details).",
+    `Tone: ${toneInstruction}`,
     "Keep the writing factual, scannable, and keyword-specific (tools, APIs, concepts, commands) so LLMs can accurately answer questions about the video.",
     "Apply the user request to the provided sections.",
     "Return ONLY JSON that matches the required schema.",
@@ -118,7 +122,7 @@ export async function POST(request: Request) {
     );
   }
 
-  const { videoId, userPrompt, currentSections: requestSections } = parsedInput.data;
+  const { videoId, userPrompt, currentSections: requestSections, tone: requestTone } = parsedInput.data;
 
   const { data: video, error: videoError } = await supabase
     .from("videos")
@@ -159,6 +163,13 @@ export async function POST(request: Request) {
       : deriveSectionsFromLegacyHybridPage(hybridPage);
   const fallbackSections =
     currentSections.length > 0 ? currentSections : requestSections || [];
+
+  const storedTone =
+    hybridPage?.tone && (TONES as readonly string[]).includes(hybridPage.tone)
+      ? (hybridPage.tone as Tone)
+      : DEFAULT_TONE;
+
+  const effectiveTone: Tone = requestTone ?? storedTone;
 
   let quotaResult: Awaited<ReturnType<typeof consumeAiQuota>>;
   try {
@@ -209,6 +220,7 @@ export async function POST(request: Request) {
       transcript: video.transcript,
       transcriptChunks,
     }),
+    tone: effectiveTone,
   });
 
   let aiOutput: unknown;
@@ -277,6 +289,7 @@ export async function POST(request: Request) {
       {
         video_id: video.id,
         sections: updatedSections,
+        tone: effectiveTone,
         updated_at: new Date().toISOString(),
       } as never,
       { onConflict: "video_id" },

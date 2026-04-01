@@ -268,6 +268,7 @@ export type Database = {
           schema_data: Json | null;
           meta_title: string | null;
           meta_description: string | null;
+          tone: string | null;
           created_at: string;
           updated_at: string;
         };
@@ -290,6 +291,7 @@ export type Database = {
           schema_data?: Json | null;
           meta_title?: string | null;
           meta_description?: string | null;
+          tone?: string | null;
           created_at?: string;
           updated_at?: string;
         };
@@ -312,6 +314,7 @@ export type Database = {
           schema_data?: Json | null;
           meta_title?: string | null;
           meta_description?: string | null;
+          tone?: string | null;
           created_at?: string;
           updated_at?: string;
         };

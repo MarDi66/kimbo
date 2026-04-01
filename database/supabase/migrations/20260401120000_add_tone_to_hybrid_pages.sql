@@ -1,0 +1,2 @@
+ALTER TABLE public.hybrid_pages
+  ADD COLUMN IF NOT EXISTS tone TEXT DEFAULT NULL;

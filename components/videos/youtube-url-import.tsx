@@ -9,6 +9,7 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { createVideoFromUrl } from "@/app/(dashboard)/dashboard/videos/actions";
 import { DotLottieReact } from '@lottiefiles/dotlottie-react';
+import { TONES, TONE_LABELS, TONE_DESCRIPTIONS, DEFAULT_TONE, type Tone } from "@/lib/tones";
 
 export function YoutubeUrlImport({
   aiCreditsRemaining,
@@ -20,6 +21,7 @@ export function YoutubeUrlImport({
   const router = useRouter();
   const [url, setUrl] = useState("");
   const [description, setDescription] = useState("");
+  const [tone, setTone] = useState<Tone>(DEFAULT_TONE);
   const [error, setError] = useState<string | null>(null);
   const [isCreating, startTransition] = useTransition();
 
@@ -70,6 +72,7 @@ export function YoutubeUrlImport({
       const result = await createVideoFromUrl(
         trimmedUrl,
         description.trim() || null,
+        tone,
       );
 
       if (result.error) {
@@ -179,6 +182,23 @@ export function YoutubeUrlImport({
               placeholder="Add context to help AI generate better content..."
               disabled={isCreating}
             />
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="tone">Tone</Label>
+            <select
+              id="tone"
+              value={tone}
+              onChange={(e) => setTone(e.target.value as Tone)}
+              disabled={isCreating}
+              className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              {TONES.map((t) => (
+                <option key={t} value={t}>
+                  {TONE_LABELS[t]} — {TONE_DESCRIPTIONS[t]}
+                </option>
+              ))}
+            </select>
           </div>
 
           {!hasAiCredits && quotaLabel && (

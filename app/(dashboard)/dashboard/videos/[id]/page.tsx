@@ -7,6 +7,7 @@ import { getAiQuotaSnapshot } from "@/lib/billing/ai-usage";
 import type { HybridPage, Profile, Video } from "@/types/database";
 import { PublishToggle, TranscriptUpload, SectionsEditor } from "@/components/hybrid-page";
 import { getHybridSections } from "@/lib/hybrid-sections";
+import { TONES, DEFAULT_TONE, type Tone } from "@/lib/tones";
 import { Badge } from "@/components/ui/badge";
 
 export const metadata: Metadata = {
@@ -57,6 +58,10 @@ export default async function VideoEditPage({ params }: VideoEditPageProps) {
   }
 
   const initialSections = getHybridSections(hybridPage);
+  const initialTone: Tone =
+    hybridPage?.tone && (TONES as readonly string[]).includes(hybridPage.tone)
+      ? (hybridPage.tone as Tone)
+      : DEFAULT_TONE;
 
   const publicUrl = profile?.username
     ? `/${profile.username}/${video.slug}`
@@ -105,6 +110,7 @@ export default async function VideoEditPage({ params }: VideoEditPageProps) {
       <SectionsEditor
         videoId={video.id}
         initialSections={initialSections}
+        initialTone={initialTone}
         isAiAvailable={isAiAvailable}
         quotaMessage={quotaMessage}
         upgradeUrl="/dashboard/billing"

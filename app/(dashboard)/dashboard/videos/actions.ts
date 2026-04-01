@@ -32,6 +32,7 @@ import {
   storedHybridSectionsSchema,
   type HybridSection,
 } from "@/types/hybrid-sections";
+import { TONES, type Tone } from "@/lib/tones";
 
 export type ActionState = {
   error?: string;
@@ -126,6 +127,7 @@ function fallbackTargetQuestion(title: string) {
 function buildHybridInsertPayload(
   draft: HybridDraft | null,
   sections: HybridSection[],
+  tone: Tone,
 ) {
   const normalizedSections =
     sections.length > 0
@@ -137,6 +139,7 @@ function buildHybridInsertPayload(
   if (!draft) {
     return {
       sections: normalizedSections,
+      tone,
       introduction: null,
       summary: null,
       who_its_for: null,
@@ -156,6 +159,7 @@ function buildHybridInsertPayload(
 
   return {
     sections: normalizedSections,
+    tone,
     introduction: draft.introduction,
     summary: draft.summary,
     who_its_for: draft.who_its_for,
@@ -176,6 +180,7 @@ function buildHybridInsertPayload(
 export async function createVideoFromUrl(
   url: string,
   userDescription?: string | null,
+  tone?: Tone | null,
 ): Promise<CreateVideoResult> {
   const supabase = await createClient();
   const {
@@ -235,6 +240,8 @@ export async function createVideoFromUrl(
     chapters,
   });
   const normalizedUserDescription = userDescription?.trim() || null;
+  const normalizedTone: Tone =
+    tone && (TONES as readonly string[]).includes(tone) ? tone : "professional";
   let draft: HybridDraft | null = null;
   let warning: CreateVideoResult["warning"];
   let warningCode: CreateVideoResult["warningCode"];
@@ -265,6 +272,7 @@ export async function createVideoFromUrl(
         description: details.description || null,
         transcript,
         userDescription: normalizedUserDescription,
+        tone: normalizedTone,
       });
 
       draft = generationResult.draft;
@@ -347,7 +355,7 @@ export async function createVideoFromUrl(
     return { error: "Failed to create video" };
   }
 
-  const hybridPayload = buildHybridInsertPayload(draft, draftSections);
+  const hybridPayload = buildHybridInsertPayload(draft, draftSections, normalizedTone);
   const { error: hybridError } = await supabase.from("hybrid_pages").insert({
     video_id: video.id,
     ...hybridPayload,

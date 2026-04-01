@@ -25,6 +25,8 @@ import {
   aiHybridUpdateResponseSchema,
   type HybridSection,
 } from "@/types/hybrid-sections";
+import { ToneSelector } from "./tone-selector";
+import { DEFAULT_TONE, type Tone } from "@/lib/tones";
 import { Badge } from "../ui/badge";
 import { Input } from "../ui/input";
 import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from "../ui/select";
@@ -38,6 +40,7 @@ import { Field, FieldLabel, FieldSet } from "../ui/field";
 interface SectionsEditorProps {
   videoId: string;
   initialSections: HybridSection[];
+  initialTone?: Tone;
   isAiAvailable?: boolean;
   upgradeUrl?: string;
   quotaMessage?: string | null;
@@ -69,11 +72,13 @@ const SECTION_TYPES = [
 export function SectionsEditor({
   videoId,
   initialSections,
+  initialTone,
   isAiAvailable = true,
   upgradeUrl = "/dashboard/billing",
   quotaMessage,
 }: SectionsEditorProps) {
   const [sections, setSections] = useState<HybridSection[]>(initialSections);
+  const [currentTone, setCurrentTone] = useState<Tone>(initialTone ?? DEFAULT_TONE);
   const [openItems, setOpenItems] = useState<string[]>([]);
   const [isSaving, startSaveTransition] = useTransition();
 
@@ -218,6 +223,16 @@ export function SectionsEditor({
     }
   };
 
+  // --- Tone update callback ---
+
+  const handleToneSectionsUpdated = useCallback(
+    (updatedSections: HybridSection[], tone: Tone) => {
+      setSections(updatedSections);
+      setCurrentTone(tone);
+    },
+    [],
+  );
+
   // --- Render ---
 
   return (
@@ -272,6 +287,15 @@ export function SectionsEditor({
           </Button>
         </div>
       </div>
+
+      {/* Tone selector */}
+      <ToneSelector
+        videoId={videoId}
+        currentTone={currentTone}
+        currentSections={sections}
+        isAiAvailable={isAiAvailable}
+        onSectionsUpdated={handleToneSectionsUpdated}
+      />
 
       {/* AI prompt */}
       {showAiPrompt && (
