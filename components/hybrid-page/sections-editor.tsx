@@ -1,14 +1,12 @@
 "use client";
 
-import { FormEvent, useCallback, useMemo, useState, useTransition } from "react";
-import Link from "next/link";
+import { useCallback, useMemo, useState, useTransition } from "react";
 import {
   CaretDownIcon,
   CaretUpIcon,
   FloppyDiskIcon,
   PencilSimpleIcon,
   PlusIcon,
-  SparkleIcon,
   SpinnerGapIcon,
   TrashIcon,
 } from "@phosphor-icons/react";
@@ -21,10 +19,7 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 import { updateHybridPageSections } from "@/app/(dashboard)/dashboard/videos/actions";
-import {
-  aiHybridUpdateResponseSchema,
-  type HybridSection,
-} from "@/types/hybrid-sections";
+import type { HybridSection } from "@/types/hybrid-sections";
 import { ToneSelector } from "./tone-selector";
 import { DEFAULT_TONE, type Tone } from "@/lib/tones";
 import { Badge } from "../ui/badge";
@@ -42,8 +37,6 @@ interface SectionsEditorProps {
   initialSections: HybridSection[];
   initialTone?: Tone;
   isAiAvailable?: boolean;
-  upgradeUrl?: string;
-  quotaMessage?: string | null;
 }
 
 // ---------------------------------------------------------------------------
@@ -74,20 +67,11 @@ export function SectionsEditor({
   initialSections,
   initialTone,
   isAiAvailable = true,
-  upgradeUrl = "/dashboard/billing",
-  quotaMessage,
 }: SectionsEditorProps) {
   const [sections, setSections] = useState<HybridSection[]>(initialSections);
   const [currentTone, setCurrentTone] = useState<Tone>(initialTone ?? DEFAULT_TONE);
   const [openItems, setOpenItems] = useState<string[]>([]);
   const [isSaving, startSaveTransition] = useTransition();
-
-  // AI prompt state
-  const [showAiPrompt, setShowAiPrompt] = useState(false);
-  const [aiPrompt, setAiPrompt] = useState("");
-  const [aiLoading, setAiLoading] = useState(false);
-  const [aiError, setAiError] = useState<string | null>(null);
-  const [aiUpgradeUrl, setAiUpgradeUrl] = useState<string | null>(null);
 
   const hasUnsavedChanges = useMemo(() => {
     if (sections.length !== initialSections.length) return true;
@@ -151,78 +135,6 @@ export function SectionsEditor({
     });
   }, [sections, videoId]);
 
-  // --- AI update ---
-
-  const handleAiSubmit = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    const trimmed = aiPrompt.trim();
-    if (trimmed.length < 4) {
-      setAiError("Please provide more detail about the update you want.");
-      return;
-    }
-
-    setAiLoading(true);
-    setAiError(null);
-    setAiUpgradeUrl(null);
-
-    try {
-      const response = await fetch("/api/hybrid-pages/ai-update", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          videoId,
-          userPrompt: trimmed,
-          currentSections: sections,
-        }),
-      });
-
-      const payload = await response.json().catch(() => null);
-
-      if (!response.ok) {
-        const errorCode =
-          payload && typeof payload?.code === "string" ? payload.code : null;
-        const serverUpgradeUrl =
-          payload && typeof payload?.upgradeUrl === "string"
-            ? payload.upgradeUrl
-            : null;
-
-        if (errorCode === "quota_exceeded") {
-          setAiError(
-            "You have reached your monthly AI quota. Upgrade your plan to continue.",
-          );
-          setAiUpgradeUrl(serverUpgradeUrl || upgradeUrl);
-          return;
-        }
-        if (errorCode === "rate_limited") {
-          setAiError("Too many AI requests. Please try again in a minute.");
-          return;
-        }
-
-        setAiError(
-          (payload && typeof payload?.error === "string"
-            ? payload.error
-            : null) || "Failed to update with AI",
-        );
-        return;
-      }
-
-      const parsed = aiHybridUpdateResponseSchema.safeParse(payload);
-      if (!parsed.success) {
-        setAiError("Received an invalid response from the AI.");
-        return;
-      }
-
-      setSections(parsed.data.updatedSections);
-      setAiPrompt("");
-      setShowAiPrompt(false);
-      toast.success("AI updated your sections. Review & save when ready.");
-    } catch {
-      setAiError("Unable to reach AI service. Please try again.");
-    } finally {
-      setAiLoading(false);
-    }
-  };
-
   // --- Tone update callback ---
 
   const handleToneSectionsUpdated = useCallback(
@@ -252,17 +164,6 @@ export function SectionsEditor({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          {isAiAvailable && (
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => setShowAiPrompt((v) => !v)}
-            >
-              <SparkleIcon className="h-4 w-4" />
-              {showAiPrompt ? "Hide AI" : "AI Edit"}
-            </Button>
-          )}
           <Button
             type="button"
             variant="outline"
@@ -297,98 +198,17 @@ export function SectionsEditor({
         onSectionsUpdated={handleToneSectionsUpdated}
       />
 
-      {/* AI prompt */}
-      {showAiPrompt && (
-        <div className="rounded-lg border border-primary/20 bg-primary/5 p-4">
-          <form onSubmit={handleAiSubmit} className="space-y-3">
-            <label htmlFor="ai-prompt" className="text-sm font-medium text-base-content">
-              Describe the edits you want AI to make
-            </label>
-            <textarea
-              id="ai-prompt"
-              value={aiPrompt}
-              onChange={(e) => setAiPrompt(e.target.value)}
-              placeholder="e.g. Rewrite the summary for beginners, shorten the FAQ, and add a tools section."
-              disabled={aiLoading}
-              rows={3}
-              className="textarea w-full resize-y text-sm"
-            />
-            {aiError && (
-              <p className="text-sm text-error">{aiError}</p>
-            )}
-            {aiUpgradeUrl && (
-              <Link
-                href={aiUpgradeUrl}
-                className="link inline-flex text-sm text-warning"
-              >
-                Upgrade your plan
-              </Link>
-            )}
-            <div className="flex items-center gap-2">
-              <Button
-                type="submit"
-                size="sm"
-                disabled={aiLoading || aiPrompt.trim().length < 4}
-              >
-                {aiLoading ? (
-                  <>
-                    <SpinnerGapIcon className="h-4 w-4 animate-spin" />
-                    Updating…
-                  </>
-                ) : (
-                  <>
-                    <SparkleIcon className="h-4 w-4" />
-                    Send to AI
-                  </>
-                )}
-              </Button>
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                onClick={() => setShowAiPrompt(false)}
-              >
-                Cancel
-              </Button>
-            </div>
-          </form>
-        </div>
-      )}
-
-      {/* AI unavailable banner */}
-      {!isAiAvailable && (
-        <div className="rounded-lg border border-warning/30 bg-warning/10 p-4 text-sm text-warning">
-          <p>
-            {quotaMessage ||
-              "AI edits are unavailable because your monthly credits are exhausted."}
-          </p>
-          <Link href={upgradeUrl} className="link mt-1 inline-flex text-sm">
-            Upgrade to Pro
-          </Link>
-        </div>
-      )}
-
-      {/* Loading skeleton for AI */}
-      {aiLoading && (
-        <div className="space-y-2">
-          <div className="skeleton h-12 w-full rounded-lg" />
-          <div className="skeleton h-12 w-full rounded-lg" />
-          <div className="skeleton h-12 w-3/4 rounded-lg" />
-        </div>
-      )}
-
       {/* Sections list */}
-      {!aiLoading && sections.length === 0 && (
+      {sections.length === 0 && (
         <div className="rounded-lg border border-dashed border-base-300 p-8 text-center">
           <PencilSimpleIcon className="mx-auto h-8 w-8 text-base-content/30" />
           <p className="mt-2 text-sm text-base-content/60">
-            No sections yet. Add one manually or use AI to generate a first
-            draft.
+            No sections yet. Add one manually to get started.
           </p>
         </div>
       )}
 
-      {!aiLoading && sections.length > 0 && (
+      {sections.length > 0 && (
         <Accordion
           value={openItems}
           onValueChange={setOpenItems}

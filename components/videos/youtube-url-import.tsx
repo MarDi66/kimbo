@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { createVideoFromUrl } from "@/app/(dashboard)/dashboard/videos/actions";
 import { DotLottieReact } from '@lottiefiles/dotlottie-react';
 import { TONES, TONE_LABELS, TONE_DESCRIPTIONS, DEFAULT_TONE, type Tone } from "@/lib/tones";
@@ -186,19 +187,18 @@ export function YoutubeUrlImport({
 
           <div className="space-y-2">
             <Label htmlFor="tone">Tone</Label>
-            <select
-              id="tone"
-              value={tone}
-              onChange={(e) => setTone(e.target.value as Tone)}
-              disabled={isCreating}
-              className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              {TONES.map((t) => (
-                <option key={t} value={t}>
-                  {TONE_LABELS[t]} — {TONE_DESCRIPTIONS[t]}
-                </option>
-              ))}
-            </select>
+            <Select value={tone} onValueChange={(val) => setTone(val as Tone)} disabled={isCreating}>
+              <SelectTrigger id="tone" className="w-full">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {TONES.map((t) => (
+                  <SelectItem key={t} value={t}>
+                    {TONE_LABELS[t]} — {TONE_DESCRIPTIONS[t]}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
 
           {!hasAiCredits && quotaLabel && (

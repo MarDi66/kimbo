@@ -11,6 +11,5 @@ export { ChaptersEditor } from "./chapters-editor";
 export { VideoDetailsEditor } from "./video-details-editor";
 export { PublishToggle } from "./publish-toggle";
 export { TranscriptUpload } from "./transcript-upload";
-export { AIUpdateEditor } from "./ai-update-editor";
 export { SectionsEditor } from "./sections-editor";
 export { ToneSelector } from "./tone-selector";

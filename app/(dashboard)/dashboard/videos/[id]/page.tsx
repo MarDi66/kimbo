@@ -76,15 +76,6 @@ export default async function VideoEditPage({ params }: VideoEditPageProps) {
     return null;
   });
   const isAiAvailable = quota ? quota.creditsRemaining > 0 : true;
-  const quotaMessage = quota
-    ? `AI credits used: ${quota.creditsUsed}/${quota.creditsLimit}. Resets on ${new Date(
-        quota.periodEnd,
-      ).toLocaleDateString("en-US", {
-        month: "short",
-        day: "numeric",
-        year: "numeric",
-      })}.`
-    : null;
 
   return (
     <div className="space-y-4 md:space-y-8">
@@ -112,8 +103,6 @@ export default async function VideoEditPage({ params }: VideoEditPageProps) {
         initialSections={initialSections}
         initialTone={initialTone}
         isAiAvailable={isAiAvailable}
-        quotaMessage={quotaMessage}
-        upgradeUrl="/dashboard/billing"
       />
 
       <section className="space-y-3">
