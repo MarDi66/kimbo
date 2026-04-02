@@ -15,6 +15,16 @@ export type BlogFrontmatter = {
   imageAlt?: string;
 };
 
+export type FAQItem = {
+  question: string;
+  answer: string;
+};
+
+export type HowToData = {
+  name: string;
+  steps: { name: string; text: string }[];
+};
+
 export type BlogPost = {
   slug: string;
   frontmatter: BlogFrontmatter;
@@ -58,6 +68,70 @@ export function getBlogPost(slug: string): BlogPost | null {
     content,
     readingTime: estimateReadingTime(content),
   };
+}
+
+function stripMarkdownInline(text: string): string {
+  return text
+    .replace(/\*\*(.+?)\*\*/g, "$1")
+    .replace(/\*(.+?)\*/g, "$1")
+    .replace(/`(.+?)`/g, "$1")
+    .replace(/\[(.+?)\]\(.+?\)/g, "$1");
+}
+
+export function extractFAQs(content: string): FAQItem[] {
+  const faqHeadingMatch = content.match(/^## .*(?:frequently asked questions|faq)/im);
+  if (!faqHeadingMatch || faqHeadingMatch.index === undefined) return [];
+
+  const afterHeading = content.slice(
+    faqHeadingMatch.index + faqHeadingMatch[0].length,
+  );
+  const nextH2 = afterHeading.match(/^## /m);
+  const faqSection =
+    nextH2?.index !== undefined
+      ? afterHeading.slice(0, nextH2.index)
+      : afterHeading;
+
+  return faqSection
+    .split(/^### /m)
+    .slice(1)
+    .map((block) => {
+      const lines = block.trim().split("\n");
+      const question = lines[0].trim();
+      const answer = stripMarkdownInline(
+        lines
+          .slice(1)
+          .join("\n")
+          .trim()
+          .replace(/\n{2,}/g, " "),
+      );
+      return { question, answer };
+    })
+    .filter((item) => item.question && item.answer);
+}
+
+export function extractHowToSteps(content: string): HowToData | null {
+  const sections = content.split(/^## /m).slice(1);
+
+  for (const section of sections) {
+    const lines = section.split("\n");
+    const heading = lines[0].trim();
+    const body = lines.slice(1).join("\n");
+
+    const numberedH3s = [...body.matchAll(/^### \d+\.\s+(.+)$/gm)];
+    if (numberedH3s.length < 3) continue;
+
+    const parts = body.split(/^### \d+\.\s+.+$/m).slice(1);
+    const steps = numberedH3s.map((match, i) => ({
+      name: stripMarkdownInline(match[1].trim()),
+      text: stripMarkdownInline(
+        (parts[i] || "").trim().split("\n\n")[0].trim(),
+      ),
+    }));
+
+    return { name: stripMarkdownInline(heading), steps };
+  }
+
+  return null;
 }
 
 export function getAllBlogPosts(): BlogPostMeta[] {

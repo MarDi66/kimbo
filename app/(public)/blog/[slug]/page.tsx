@@ -4,7 +4,12 @@ import Image from "next/image";
 import type { Metadata } from "next";
 import { MDXRemote } from "next-mdx-remote/rsc";
 import remarkGfm from "remark-gfm";
-import { getBlogPost, getBlogSlugs } from "@/lib/blog";
+import {
+  getBlogPost,
+  getBlogSlugs,
+  extractFAQs,
+  extractHowToSteps,
+} from "@/lib/blog";
 import { blogMdxComponents } from "@/components/blog/mdx-components";
 import { BlogCta } from "@/components/blog/blog-cta";
 import {
@@ -97,80 +102,114 @@ export default async function BlogPostPage({
     ? new Date(frontmatter.updatedAt)
     : null;
 
+  const faqs = extractFAQs(content);
+  const howTo = extractHowToSteps(content);
+
+  const jsonLdGraph: Record<string, unknown>[] = [
+    {
+      "@type": "Article",
+      "@id": `${canonicalUrl}#article`,
+      headline: frontmatter.title,
+      description: frontmatter.description,
+      url: canonicalUrl,
+      datePublished: frontmatter.publishedAt,
+      ...(frontmatter.updatedAt
+        ? { dateModified: frontmatter.updatedAt }
+        : {}),
+      author: {
+        "@type": "Person",
+        name: frontmatter.author,
+      },
+      publisher: {
+        "@type": "Organization",
+        "@id": `${baseUrl}/#organization`,
+        name: "Kimbo",
+        logo: {
+          "@type": "ImageObject",
+          url: `${baseUrl}/kimbo_logo.webp`,
+        },
+      },
+      ...(frontmatter.image
+        ? {
+            image: {
+              "@type": "ImageObject",
+              url: frontmatter.image,
+              width: 1200,
+              height: 630,
+            },
+          }
+        : {}),
+      mainEntityOfPage: {
+        "@type": "WebPage",
+        "@id": canonicalUrl,
+      },
+      isPartOf: {
+        "@type": "WebSite",
+        "@id": `${baseUrl}/#website`,
+      },
+      inLanguage: "en",
+      ...(frontmatter.tags
+        ? { keywords: frontmatter.tags.join(", ") }
+        : {}),
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": `${canonicalUrl}#breadcrumb`,
+      itemListElement: [
+        {
+          "@type": "ListItem",
+          position: 1,
+          name: "Home",
+          item: baseUrl,
+        },
+        {
+          "@type": "ListItem",
+          position: 2,
+          name: "Blog",
+          item: `${baseUrl}/blog`,
+        },
+        {
+          "@type": "ListItem",
+          position: 3,
+          name: frontmatter.title,
+          item: canonicalUrl,
+        },
+      ],
+    },
+  ];
+
+  if (faqs.length > 0) {
+    jsonLdGraph.push({
+      "@type": "FAQPage",
+      "@id": `${canonicalUrl}#faq`,
+      mainEntity: faqs.map((faq) => ({
+        "@type": "Question",
+        name: faq.question,
+        acceptedAnswer: {
+          "@type": "Answer",
+          text: faq.answer,
+        },
+      })),
+    });
+  }
+
+  if (howTo) {
+    jsonLdGraph.push({
+      "@type": "HowTo",
+      "@id": `${canonicalUrl}#howto`,
+      name: howTo.name,
+      step: howTo.steps.map((step, i) => ({
+        "@type": "HowToStep",
+        position: i + 1,
+        name: step.name,
+        text: step.text,
+      })),
+    });
+  }
+
   const jsonLd = {
     "@context": "https://schema.org",
-    "@graph": [
-      {
-        "@type": "Article",
-        "@id": `${canonicalUrl}#article`,
-        headline: frontmatter.title,
-        description: frontmatter.description,
-        url: canonicalUrl,
-        datePublished: frontmatter.publishedAt,
-        ...(frontmatter.updatedAt
-          ? { dateModified: frontmatter.updatedAt }
-          : {}),
-        author: {
-          "@type": "Person",
-          name: frontmatter.author,
-        },
-        publisher: {
-          "@type": "Organization",
-          "@id": `${baseUrl}/#organization`,
-          name: "Kimbo",
-          logo: {
-            "@type": "ImageObject",
-            url: `${baseUrl}/kimbo_logo.webp`,
-          },
-        },
-        ...(frontmatter.image
-          ? {
-              image: {
-                "@type": "ImageObject",
-                url: frontmatter.image,
-                width: 1200,
-                height: 630,
-              },
-            }
-          : {}),
-        mainEntityOfPage: {
-          "@type": "WebPage",
-          "@id": canonicalUrl,
-        },
-        isPartOf: {
-          "@type": "WebSite",
-          "@id": `${baseUrl}/#website`,
-        },
-        inLanguage: "en",
-        ...(frontmatter.tags
-          ? { keywords: frontmatter.tags.join(", ") }
-          : {}),
-      },
-      {
-        "@type": "BreadcrumbList",
-        "@id": `${canonicalUrl}#breadcrumb`,
-        itemListElement: [
-          {
-            "@type": "ListItem",
-            position: 1,
-            name: "Home",
-            item: baseUrl,
-          },
-          {
-            "@type": "ListItem",
-            position: 2,
-            name: "Blog",
-            item: `${baseUrl}/blog`,
-          },
-          {
-            "@type": "ListItem",
-            position: 3,
-            name: frontmatter.title,
-            item: canonicalUrl,
-          },
-        ],
-      },
-    ],
+    "@graph": jsonLdGraph,
   };
 
   return (
