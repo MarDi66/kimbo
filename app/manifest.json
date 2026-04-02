@@ -1,6 +1,9 @@
 {
-  "name": "kimbo",
-  "short_name": "kimbo",
+  "name": "Kimbo",
+  "short_name": "Kimbo",
+  "description": "Turn videos into AI-readable pages. Get discovered and cited by ChatGPT, Perplexity, Claude, and other AI search engines.",
+  "start_url": "/",
+  "scope": "/",
   "icons": [
     {
       "src": "/web-app-manifest-192x192.png",

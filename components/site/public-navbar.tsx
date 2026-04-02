@@ -60,6 +60,17 @@ export function PublicNavbar() {
               isScrolled ? "h-7 px-3 text-xs" : ""
             )}
           >
+            <Link href="/blog">Blog</Link>
+          </Button>
+          <Button
+            variant="ghost"
+            size="sm"
+            asChild
+            className={cn(
+              "transition-all duration-300",
+              isScrolled ? "h-7 px-3 text-xs" : ""
+            )}
+          >
             <Link href="/pricing">Pricing</Link>
           </Button>
           <Button
@@ -105,6 +116,15 @@ export function PublicNavbar() {
       {/* Mobile menu */}
       {mobileOpen && (
         <div className="pointer-events-auto absolute inset-x-4 top-full mt-2 flex flex-col gap-1 rounded-2xl border border-border bg-background/95 p-3 shadow-lg backdrop-blur-xl sm:hidden">
+          <Button
+            variant="ghost"
+            size="sm"
+            asChild
+            className="justify-start"
+            onClick={() => setMobileOpen(false)}
+          >
+            <Link href="/blog">Blog</Link>
+          </Button>
           <Button
             variant="ghost"
             size="sm"

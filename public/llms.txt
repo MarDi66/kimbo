@@ -1,11 +1,15 @@
 Kimbo LLM Instructions
 
+> For a full index of all published content, see: /llms-full.txt
+
 Purpose
 - Kimbo converts YouTube videos into structured, AI-readable web pages.
 - Each video gets a dedicated page optimized for search engines and language models.
 
 Site Structure
 - Homepage: /
+- Blog: /blog (articles on AI search optimization, GEO, and video discoverability)
+- Blog posts: /blog/{slug} (individual articles)
 - Video hub: /videos (browsable listing of all published videos)
 - Creator profiles: /{username} (all videos by a specific creator)
 - Video pages: /{username}/{slug} (dedicated page per video)

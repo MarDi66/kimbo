@@ -22,6 +22,16 @@ export async function generateMetadata(): Promise<Metadata> {
       siteName: "Kimbo",
       type: "website",
     },
+    robots: {
+      index: true,
+      follow: true,
+      googleBot: {
+        index: true,
+        follow: true,
+        "max-image-preview": "large" as const,
+        "max-snippet": -1,
+      },
+    },
   };
 }
 

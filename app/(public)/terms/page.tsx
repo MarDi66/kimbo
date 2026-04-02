@@ -1,9 +1,24 @@
 import Link from "next/link";
+import type { Metadata } from "next";
 
-export const metadata = {
-  title: "Terms of Service - Kimbo",
+const baseUrl = process.env.NEXT_PUBLIC_APP_URL;
+
+export const metadata: Metadata = {
+  title: "Terms of Service",
   description:
     "Read the terms and conditions that govern your use of the Kimbo platform.",
+  alternates: {
+    canonical: `${baseUrl}/terms`,
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-snippet": -1,
+    },
+  },
 };
 
 export default function TermsOfServicePage() {

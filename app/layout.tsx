@@ -17,6 +17,9 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(
+    process.env.NEXT_PUBLIC_APP_URL || "https://kimbo.ai",
+  ),
   title: {
     default: "Kimbo - Make Your Videos Discoverable by AI",
     template: "%s | Kimbo",
@@ -29,6 +32,15 @@ export const metadata: Metadata = {
     "video discoverability",
     "ChatGPT citations",
     "AI-readable content",
+    "GEO",
+    "generative engine optimization",
+    "AI citations",
+    "video SEO",
+    "video to text",
+    "AI search engine",
+    "LLM discoverability",
+    "Perplexity citations",
+    "Claude citations",
   ],
 };
 

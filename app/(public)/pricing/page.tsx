@@ -1,14 +1,83 @@
 import Link from "next/link";
+import type { Metadata } from "next";
 import { ArrowRightIcon, CheckIcon } from "@phosphor-icons/react/ssr";
 import { Button } from "@/components/ui/button";
 
-export const metadata = {
-  title: "Pricing - Kimbo",
+const baseUrl = process.env.NEXT_PUBLIC_APP_URL;
+
+export const metadata: Metadata = {
+  title: "Pricing",
   description:
     "Start free or upgrade to Kimbo Pro for €9/month — 60 AI credits, AI-assisted editing, crawler analytics, and more.",
+  alternates: {
+    canonical: `${baseUrl}/pricing`,
+  },
+  openGraph: {
+    title: "Pricing",
+    description:
+      "Start free or upgrade to Kimbo Pro for €9/month — 60 AI credits, AI-assisted editing, crawler analytics, and more.",
+    url: `${baseUrl}/pricing`,
+    siteName: "Kimbo",
+    type: "website",
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+    },
+  },
 };
 
 export default function PricingPage() {
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "@id": `${baseUrl}/pricing`,
+    url: `${baseUrl}/pricing`,
+    name: "Pricing",
+    description:
+      "Start free or upgrade to Kimbo Pro for €9/month — 60 AI credits, AI-assisted editing, crawler analytics, and more.",
+    isPartOf: {
+      "@type": "WebSite",
+      "@id": `${baseUrl}/#website`,
+    },
+    mainEntity: {
+      "@type": "SoftwareApplication",
+      "@id": `${baseUrl}/#application`,
+      name: "Kimbo",
+      applicationCategory: "BusinessApplication",
+      operatingSystem: "Web",
+      offers: [
+        {
+          "@type": "Offer",
+          name: "Free",
+          price: "0",
+          priceCurrency: "EUR",
+          description:
+            "Unlimited video imports, AI-powered page generation, all content block types, Schema.org structured data, custom public URLs, full transcript support.",
+        },
+        {
+          "@type": "Offer",
+          name: "Pro",
+          price: "9",
+          priceCurrency: "EUR",
+          priceSpecification: {
+            "@type": "UnitPriceSpecification",
+            price: "9",
+            priceCurrency: "EUR",
+            unitText: "MONTH",
+          },
+          description:
+            "Everything in Free plus 60 AI credits/month, AI-assisted editing, crawler analytics, 10 requests/min rate limit, priority support.",
+        },
+      ],
+    },
+  };
+
   const freeFeatures = [
     "Unlimited video imports",
     "AI-powered page generation",
@@ -28,6 +97,11 @@ export default function PricingPage() {
   ];
 
   return (
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
     <section className="mx-auto max-w-5xl px-4 sm:px-6">
       <div className="flex min-h-dvh flex-col items-center justify-center py-32">
         <p className="rounded-full border border-primary/20 bg-primary/10 px-3 py-1 text-xs font-medium uppercase tracking-widest text-primary">
@@ -114,5 +188,6 @@ export default function PricingPage() {
         </div>
       </div>
     </section>
+    </>
   );
 }

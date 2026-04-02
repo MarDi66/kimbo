@@ -1,7 +1,23 @@
-export const metadata = {
-  title: "Privacy Policy - Kimbo",
+import type { Metadata } from "next";
+
+const baseUrl = process.env.NEXT_PUBLIC_APP_URL;
+
+export const metadata: Metadata = {
+  title: "Privacy Policy",
   description:
     "Learn how Kimbo collects, uses, and protects your personal information.",
+  alternates: {
+    canonical: `${baseUrl}/privacy`,
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-snippet": -1,
+    },
+  },
 };
 
 export default function PrivacyPolicyPage() {

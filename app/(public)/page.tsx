@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { Metadata } from "next";
 import {
   ArrowRightIcon,
   ChartBarIcon,
@@ -21,30 +22,109 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 
+const baseUrl = process.env.NEXT_PUBLIC_APP_URL;
+
+export const metadata: Metadata = {
+  alternates: {
+    canonical: baseUrl,
+    types: { "text/plain": `${baseUrl}/llms.txt` },
+  },
+  openGraph: {
+    title: "Kimbo - Make Your Videos Discoverable by AI",
+    description:
+      "Turn videos into structured, crawlable pages that AI search engines can cite. Get discovered by ChatGPT, Perplexity, Claude, and more.",
+    url: baseUrl,
+    siteName: "Kimbo",
+    images: [
+      {
+        url: `${baseUrl}/og-image.png`,
+        width: 1200,
+        height: 630,
+        alt: "Kimbo - Make Your Videos Discoverable by AI",
+      },
+    ],
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Kimbo - Make Your Videos Discoverable by AI",
+    description:
+      "Turn videos into structured, crawlable pages that AI search engines can cite.",
+    images: [`${baseUrl}/og-image.png`],
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+    },
+  },
+};
+
 const jsonLd = {
   "@context": "https://schema.org",
   "@graph": [
     {
       "@type": "Organization",
-      "@id": `${process.env.NEXT_PUBLIC_APP_URL}/#organization`,
+      "@id": `${baseUrl}/#organization`,
       name: "Kimbo",
-      url: process.env.NEXT_PUBLIC_APP_URL,
+      url: baseUrl,
       logo: {
         "@type": "ImageObject",
-        url: `${process.env.NEXT_PUBLIC_APP_URL}/kimbo_logo.webp`,
+        url: `${baseUrl}/kimbo_logo.webp`,
       },
       description:
         "Turn videos into AI-readable pages. Kimbo creates structured hybrid pages so your content gets cited by ChatGPT, Perplexity, Claude, and other AI search engines.",
     },
     {
       "@type": "WebSite",
-      "@id": `${process.env.NEXT_PUBLIC_APP_URL}/#website`,
-      url: process.env.NEXT_PUBLIC_APP_URL,
+      "@id": `${baseUrl}/#website`,
+      url: baseUrl,
       name: "Kimbo",
       description:
         "Turn videos into AI-readable pages. Get discovered and cited by ChatGPT, Perplexity, Claude, and other AI search engines.",
       publisher: {
-        "@id": `${process.env.NEXT_PUBLIC_APP_URL}/#organization`,
+        "@id": `${baseUrl}/#organization`,
+      },
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": `${baseUrl}/#application`,
+      name: "Kimbo",
+      applicationCategory: "BusinessApplication",
+      operatingSystem: "Web",
+      url: baseUrl,
+      description:
+        "Turn YouTube videos into structured, AI-readable pages optimized for discovery by ChatGPT, Perplexity, Claude, and other AI search engines.",
+      offers: [
+        {
+          "@type": "Offer",
+          name: "Free",
+          price: "0",
+          priceCurrency: "EUR",
+          description:
+            "Unlimited video imports, AI-powered page generation, structured data, custom public URLs.",
+        },
+        {
+          "@type": "Offer",
+          name: "Pro",
+          price: "9",
+          priceCurrency: "EUR",
+          priceSpecification: {
+            "@type": "UnitPriceSpecification",
+            price: "9",
+            priceCurrency: "EUR",
+            unitText: "MONTH",
+          },
+          description:
+            "60 AI credits/month, AI-assisted editing, crawler analytics, priority support.",
+        },
+      ],
+      provider: {
+        "@id": `${baseUrl}/#organization`,
       },
     },
   ],

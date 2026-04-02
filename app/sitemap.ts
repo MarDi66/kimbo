@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { getAllBlogPosts } from "@/lib/blog";
 import type { Video, Profile } from "@/types/database";
 
 type SitemapVideo = Pick<
@@ -85,11 +86,55 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     );
 
     const urls: MetadataRoute.Sitemap = [
-      { url: baseUrl, lastModified: new Date() },
-      { url: `${baseUrl}/videos`, lastModified: new Date() },
-      { url: `${baseUrl}/privacy`, lastModified: new Date() },
-      { url: `${baseUrl}/terms`, lastModified: new Date() },
+      {
+        url: baseUrl,
+        lastModified: new Date(),
+        changeFrequency: "weekly",
+        priority: 1.0,
+      },
+      {
+        url: `${baseUrl}/videos`,
+        lastModified: new Date(),
+        changeFrequency: "daily",
+        priority: 0.8,
+      },
+      {
+        url: `${baseUrl}/pricing`,
+        lastModified: new Date(),
+        changeFrequency: "monthly",
+        priority: 0.6,
+      },
+      {
+        url: `${baseUrl}/privacy`,
+        lastModified: new Date(),
+        changeFrequency: "yearly",
+        priority: 0.3,
+      },
+      {
+        url: `${baseUrl}/terms`,
+        lastModified: new Date(),
+        changeFrequency: "yearly",
+        priority: 0.3,
+      },
+      {
+        url: `${baseUrl}/blog`,
+        lastModified: new Date(),
+        changeFrequency: "weekly",
+        priority: 0.8,
+      },
     ];
+
+    const blogPosts = getAllBlogPosts();
+    for (const post of blogPosts) {
+      urls.push({
+        url: `${baseUrl}/blog/${post.slug}`,
+        lastModified: new Date(
+          post.frontmatter.updatedAt || post.frontmatter.publishedAt,
+        ),
+        changeFrequency: "monthly",
+        priority: 0.7,
+      });
+    }
 
     const creatorUrls = new Set<string>();
     for (const video of videos) {
@@ -99,7 +144,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       const creatorUrl = `${baseUrl}/${profile.username}`;
       if (!creatorUrls.has(creatorUrl)) {
         creatorUrls.add(creatorUrl);
-        urls.push({ url: creatorUrl, lastModified: new Date() });
+        urls.push({
+          url: creatorUrl,
+          lastModified: new Date(),
+          changeFrequency: "weekly",
+          priority: 0.7,
+        });
       }
 
       const lastModified =
@@ -107,6 +157,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       urls.push({
         url: `${creatorUrl}/${video.slug}`,
         lastModified: lastModified ? new Date(lastModified) : new Date(),
+        changeFrequency: "monthly",
+        priority: 0.7,
       });
     }
 
